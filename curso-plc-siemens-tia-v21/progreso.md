@@ -1,0 +1,61 @@
+# Progreso del curso — PLC Siemens con TIA Portal V21
+
+**Estado: Fase 1 completa — esperando "aprobado, sigue"**
+
+Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y hallazgos sobre V21), `syllabus.md` (perfil, skill tree, arco narrativo, temario de 25 lecciones, proyecto final, decisiones abiertas D1-D12) y este archivo. La carpeta `modulos/` todavía no existe: se crea en Fase 2.
+
+## Lecciones
+
+| # | Módulo | Lección | Archivo previsto | Estado |
+|---|---|---|---|---|
+| L01 | M01 Fundamentos y entorno | TIA Portal V21: instalación, licencias y un proyecto bien cuidado | modulos/M01-L01-entorno-tia-v21-licencias.md | pendiente |
+| L02 | M01 Fundamentos y entorno | El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000) | modulos/M01-L02-scan-cycle-y-obs.md | pendiente |
+| L03 | M01 Fundamentos y entorno | Hardware, direccionamiento y tabla de tags a partir de una lista de E/S | modulos/M01-L03-hardware-y-tags.md | pendiente |
+| L04 | M02 Ladder bien hecho | Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos | modulos/M02-L04-logica-de-bits-lad.md | pendiente |
+| L05 | M02 Ladder bien hecho | Temporizadores y contadores IEC como multiinstancia | modulos/M02-L05-timers-y-contadores.md | pendiente |
+| L06 | M02 Ladder bien hecho | Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados | modulos/M02-L06-ladder-mantenible.md | pendiente |
+| L07 | M03 Programación estructurada | FC y FB: interfaces, Temp y Static | modulos/M03-L07-fc-fb-interfaces.md | pendiente |
+| L08 | M03 Programación estructurada | Bloques de datos: globales, de instancia, optimizados y retentivos | modulos/M03-L08-bloques-de-datos.md | pendiente |
+| L09 | M03 Programación estructurada | PLC data types (UDT) y objetos de control estándar | modulos/M03-L09-udt-objetos-estandar.md | pendiente |
+| L10 | M03 Programación estructurada | Máquinas de estado: estados con nombre, transiciones gestionadas y modos | modulos/M03-L10-maquinas-de-estado.md | pendiente |
+| L11 | M04 SCL | SCL esencial: sintaxis, IF, CASE y REGION | modulos/M04-L11-scl-esencial.md | pendiente |
+| L12 | M04 SCL | Arreglos, bucles y procesamiento analógico en SCL | modulos/M04-L12-arreglos-bucles-analogicas.md | pendiente |
+| L13 | M04 SCL | Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados | modulos/M04-L13-elegir-lenguaje-y-librerias.md | pendiente |
+| L14 | M05 Pruebas y diagnóstico | S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba | modulos/M05-L14-plcsim-v21-pruebas.md | pendiente |
+| L15 | M05 Pruebas y diagnóstico | Tablas de observación y forzado, Trace y comparación online/offline | modulos/M05-L15-watch-force-trace-compare.md | pendiente |
+| L16 | M05 Pruebas y diagnóstico | Diagnóstico de fallas: buffer, OB de error, eventos simulados y tipos de descarga | modulos/M05-L16-diagnostico-y-descargas.md | pendiente |
+| L17 | M06 HMI con WinCC Unified | Primera HMI WinCC Unified conectada a PLCSIM | modulos/M06-L17-hmi-unified-primera-pantalla.md | pendiente |
+| L18 | M06 HMI con WinCC Unified | Navegación, plantillas y faceplates ligados a UDT | modulos/M06-L18-navegacion-y-faceplates.md | pendiente |
+| L19 | M06 HMI con WinCC Unified | Alarmas: discretas, analógicas, clases y alarmas desde el PLC | modulos/M06-L19-alarmas-unified.md | pendiente |
+| L20 | M07 PROFINET e integración | PROFINET básico: IP, nombre de dispositivo, GSDML y topología | modulos/M07-L20-profinet-basico.md | pendiente |
+| L21 | M07 PROFINET e integración | Comunicación PLC-PLC con I-device | modulos/M07-L21-plc-plc-i-device.md | pendiente |
+| L22 | M08 Proyecto final y portafolio | Especificación, arquitectura y plan de pruebas del proyecto final | modulos/M08-L22-proyecto-final-especificacion-y-pruebas.md | pendiente |
+| L23 | M08 Proyecto final y portafolio | Portafolio en GitHub: SIMATIC SD, README, diagramas y video demo | modulos/M08-L23-portafolio-github.md | pendiente |
+| L24 | M09 IA en automatización | MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering Agent: qué son y qué riesgos tienen | modulos/M09-L24-ia-mcp-openness-talk2tia.md | pendiente |
+| L25 | M09 IA en automatización | Laboratorio seguro: análisis de solo lectura con Talk2Tia sobre una copia en PLCSIM | modulos/M09-L25-laboratorio-ia-solo-lectura.md | pendiente |
+
+## Pendientes para Fase 2 (antes de escribir lecciones)
+
+- Leer completas las páginas V21 de: tablas de observación y forzado, Trace, comparación online/offline, buffer de diagnóstico, asignación de nombre de dispositivo PROFINET, instalación de GSDML, alarmas y faceplates en Unified. Marcar "[verificado en V20, pendiente confirmar en V21]" donde no existan.
+- Verificar requisitos de sistema de V21/V21.1, alcance del trial (¿incluye Openness?) y licencia de S7-PLCSIM.
+- Verificar si I-device funciona entre dos instancias de S7-PLCSIM estándar (decisión D3).
+- Verificar compatibilidad de Talk2Tia con V21.1 (decisión D4).
+- Aplicar las decisiones D1-D12 que apruebes.
+
+## Bitácora
+
+| Fecha | Evento |
+|---|---|
+| 2026-12-21 | Fase 1: lectura de contexto del alumno (README, índice de Bee, lista de videos de Hegamurl). Sin memoria persistente previa del agente. |
+| 2026-12-21 | Investigación: documentación oficial V21/V21.1 (What's new, Readme de updates, PLCSIM V21, WinCC Unified, Openness, PROFINET), guías de programación y estilo de Siemens, manual de ciclo S7-1500, guía de migración S7-1200 G2, comunicado de prensa V21.1, página del Eigen Engineering Agent; Talk2Tia (repositorio y documentación) y especificación MCP; blog público de PLC Skill Tree; 15 transcripciones de Hegamurl con marcas de tiempo. |
+| 2026-12-21 | Incidencias: créditos de Firecrawl agotados a mitad de la investigación (se continuó con WebFetch, Tavily y Apify); YouTube directo bloqueado (captcha); 8 videos de Hegamurl sin subtítulo en inglés (citados sin minuto). |
+| 2026-12-21 | Ronda recursiva (Deep): huecos de PROFINET/I-device, S7-1200 G2 y PLCSIM, Openness, ciclo de scan, estructura oficial SCE y Skill Tree. |
+| 2026-12-21 | Entregados `fuentes.md`, `syllabus.md` y `progreso.md`. Estado: esperando "aprobado, sigue". |
+
+## Revisión del líder del curso (2026-12-21)
+
+Verificación independiente de las afirmaciones que sostienen el temario:
+
+- **Confirmado**: comunicado de Siemens del 19-nov-2026 (press.siemens.com, también replicado por Siemens China y DailyAutomation). V21.1 continúa la línea V21, separa software y licencia, elimina las actualizaciones de proyecto dentro de la línea, agrega programación multinúcleo en S7-1500, extiende SIMATIC Source Documents y se conecta al Eigen Engineering Agent. Descarga desde fines de nov-2026 (S04).
+- **Confirmado**: repositorio insideapp-srl/talk2tia: v1.3.0, licencia MIT, "TIA Portal V21", 125 herramientas MCP, modo `--read-only`, requiere el grupo de Windows "Siemens TIA Openness". El README advierte que los cambios son en vivo sobre el proyecto abierto, lo que confirma que el laboratorio debe usar una copia (O01).
+- **Hueco detectado, pendiente para Fase 2 (L24)**: según AnyAutomation (blog, nov-2026), Siemens publica en GitHub "skills" de Openness para asistentes de programación con IA. No está en el inventario. Hay que localizar el repositorio oficial de Siemens y leerlo antes de escribir L24; si se confirma, entra como fuente A.
