@@ -1,0 +1,758 @@
+<blockquote>
+<p>Módulo M05 · Prerrequisitos: L03, L04 (recomendado L10) · Duración
+estimada: 3 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC
+Unified) + S7-PLCSIM V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ul>
+<li>Arrancar una instancia simulada de la <code>PLC_Estacion</code> (CPU
+1511-1 PN) en S7-PLCSIM V21, guardarla en un <em>workspace</em> y saber
+qué hace y qué no hace un PLC simulado.</li>
+<li>Estimular entradas y leer salidas con SIM tables (tablas de
+simulación).</li>
+<li>Convertir casos de prueba en secuencias (Sequences) repetibles y
+revisar el Activity Log.</li>
+<li>Entregar un plan de pruebas de la estación con al menos 6 casos
+ejecutables.</li>
+</ul>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L03: proyecto <code>EstacionLlenado</code> con la
+<code>PLC_Estacion</code> configurada y la tabla de tags
+<code>IO_Estacion</code>.</li>
+<li>L04: lógica de bits de la banda (arranque/paro, stopper).</li>
+<li>Ideal: L10 (máquina de estados de <code>FB_Station</code>), porque
+las secuencias de esta lección recorren los estados <code>IDLE</code> →
+<code>RELEASE</code>.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>En Studio 5000 probablemente probaste tu semáforo "a mano": forzabas
+un bit, veías la lámpara, y listo. En una integradora eso no alcanza: el
+cliente pregunta qué pasa si falta la botella, si el sensor se queda
+pegado o si alguien presiona paro a mitad del llenado. La diferencia
+entre un programador y un integrador es que el segundo
+<strong>demuestra</strong> que la máquina se comporta bien en esos
+casos, y lo puede repetir después de cada cambio.</p>
+<p>S7-PLCSIM V21 trae dos herramientas para eso: las SIM tables, para
+estimular la PLC a mano, y las secuencias, para reproducir un proceso
+externo de forma automática. Siemens lo describe así: S7-PLCSIM permite
+depurar y validar programas sin hardware real y usar las herramientas de
+STEP 7 (tablas de observación, estado del programa, funciones online y
+de diagnóstico) contra la instancia simulada (S50, cap. 4).</p>
+<h2
+id="qué-es-s7-plcsim-v21-y-en-qué-se-diferencia-del-que-ves-en-bee">Qué
+es S7-PLCSIM V21 (y en qué se diferencia del que ves en Bee)</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Concepto</th>
+<th>Qué dice Siemens para V21</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Familias simuladas</td>
+<td>S7-1500, S7-1200, <strong>S7-1200 G2</strong>, ET 200SP, ET 200pro,
+S7-1500R/H, Software Controller</td>
+<td>S50, cap. 4</td>
+</tr>
+<tr class="even">
+<td>Workspace</td>
+<td>Contiene varias instancias y vistas de simulación (SIM views) con
+SIM tables, eventos y secuencias. Se guarda, se abre y se borra desde la
+carpeta en el Explorador</td>
+<td>S50, 4.1-4.2</td>
+</tr>
+<tr class="odd">
+<td>Proyectos viejos</td>
+<td>Los proyectos de S7-PLCSIM V17 o anteriores <strong>no</strong> se
+convierten a workspace</td>
+<td>S50, 4.2</td>
+</tr>
+<tr class="even">
+<td>Instancias estándar</td>
+<td>Se pueden encender como máximo <strong>dos</strong> instancias
+estándar a la vez</td>
+<td>S50, 5.2</td>
+</tr>
+<tr class="odd">
+<td>Tipo de licencia de la instancia</td>
+<td>S7-1500, S7-1200 G2, ET 200SP, ET 200pro, S7-1500R/H y Software
+Controller pueden configurarse como instancia <em>Standard</em> o
+<em>Advanced</em>; la S7-1200 clásica solo como <em>Standard</em>. En el
+curso usas siempre <em>Standard</em> (D3)</td>
+<td>S50, 5.3</td>
+</tr>
+<tr class="even">
+<td>Comunicación</td>
+<td>Modo "S7-PLCSIM Softbus (internal only)" para simulación local; los
+modos TCP/IP son solo para instancias Advanced</td>
+<td>S50, 5.5</td>
+</tr>
+<tr class="odd">
+<td>Novedades V21</td>
+<td>Activity Log, pestaña Global Properties, secuencias en formato de
+tabla, vista Essentials ampliada</td>
+<td>S05, S50</td>
+</tr>
+<tr class="even">
+<td>Licencia</td>
+<td>No necesitas licencias adicionales de PLCSIM si arrancas la
+simulación con "Online &gt; Simulation" desde STEP 7</td>
+<td>S51, cap. 3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Importante para tus libros de apoyo: Bee (cap. 7) trabaja con la
+interfaz de PLCSIM de V17, organizada en proyectos de simulación. En V21
+la interfaz se organiza en workspaces, SIM views y una pestaña Library a
+la derecha. Los conceptos (tabla de simulación, secuencia, eventos) se
+mantienen; los botones no. Hegamurl sí graba con PLCSIM V20 y
+<strong>con una S7-1500</strong> (H09, H10), la misma familia que tu CPU
+base y con la organización que describe el manual V21, así que sus
+videos te sirven para ubicarte visualmente.</p>
+<h3 id="lo-que-un-plc-simulado-no-es">Lo que un PLC simulado NO es</h3>
+<p>Según Siemens (S50, 4.7), un PLC simulado puede comportarse distinto
+a uno real:</p>
+<ul>
+<li>El tiempo de ciclo y el momento exacto de las acciones no son los de
+un firmware real, porque PLCSIM corre en Windows. No valides tiempos
+críticos solo con PLCSIM.</li>
+<li>No simula todos los mensajes del buffer de diagnóstico (por ejemplo,
+batería o EPROM), aunque sí la mayoría de los errores de programa.</li>
+<li>No simula protección de acceso ni protección contra copia.</li>
+<li>No simula funciones que requieren tarjeta de memoria (data logging,
+recetas en tarjeta).</li>
+<li>El servidor web solo funciona con instancias Advanced en modo
+TCP/IP.</li>
+</ul>
+<p>Tómalo como regla de integrador: <strong>PLCSIM valida lógica, no
+tiempos ni hardware.</strong></p>
+<blockquote>
+<p>Regla de seguridad del curso: en todo el curso el único destino de
+descarga es S7-PLCSIM. Descargar a una CPU real en planta requiere un
+procedimiento de cambio aprobado y la autorización del responsable de la
+máquina; nunca lo hagas "para probar".</p>
+</blockquote>
+<h2 id="arrancar-la-simulación-de-la-plc_estacion">Arrancar la
+simulación de la PLC_Estacion</h2>
+<p>Siemens documenta dos caminos equivalentes en V21:</p>
+<ol type="1">
+<li>En el árbol del proyecto selecciona <code>PLC_Estacion</code> y
+elige <strong>Online &gt; Simulation &gt; Start</strong> (S53, "Starting
+the simulation").</li>
+<li>Botón "Start simulation" de la barra de herramientas, o clic derecho
+en la PLC &gt; "Start simulation" (S50, 4.1).</li>
+</ol>
+<p>En los diálogos de STEP 7 quizá tengas que: elegir la interfaz PG/PC
+"PLCSIM", aceptar el soporte de simulación, confiar en el dispositivo,
+presionar "Start search" y luego "Load" y "Finish" (S50, 4.1 y 5.1). Si
+S7-PLCSIM no estaba abierto, se crea un workspace con el nombre del
+proyecto TIA; si ya estaba abierto, la instancia se agrega al workspace
+actual. Ojo: arrancar la simulación dos veces para la misma PLC crea
+<strong>dos</strong> instancias (S50, nota en 4.2).</p>
+<h3
+id="antes-de-la-primera-sesión-control-de-acceso-y-registro-del-entorno">Antes
+de la primera sesión: control de acceso y registro del entorno</h3>
+<p>Con tu licencia de STEP 7 Professional no hay un paso de licencia
+extra para PLCSIM: el manual de instalación V21 indica que no necesitas
+licencias adicionales de PLCSIM cuando arrancas la simulación con
+"Online &gt; Simulation" (S51). Lo que sí debes preparar es que PLCSIM
+pueda <strong>leer y escribir</strong> tags de la CPU. El manual de
+PLCSIM V21 lo hace depender del firmware (S50, 8.2):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Firmware de la CPU</th>
+<th>Qué configurar en STEP 7 (S50, 8.2)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S7-1500 V3.0 o anterior</td>
+<td>En "Access control", elegir "Full access (no protection)" o "Read
+access"</td>
+</tr>
+<tr class="even">
+<td><strong>S7-1500 V3.1 o posterior</strong> (tu 1511-1 PN con FW
+V4.1)</td>
+<td>Opción A: desactivar el control de acceso. Opción B: con control de
+acceso activo, en "Security settings" &gt; "Users and Roles" dar al
+usuario anónimo (habilitado) acceso completo o solo lectura</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para el curso basta la opción A <strong>solo en el proyecto de
+simulación</strong>; en un proyecto que va a planta, el control de
+acceso lo define la política de seguridad del cliente. Después anota en
+<code>ENTORNO.md</code>: versión de TIA (V21 y su Update), edición de
+STEP 7 (Professional), versión de PLCSIM, CPU (1511-1 PN) y
+firmware.</p>
+<p>Hegamurl muestra el mismo arranque en V20 con una S7-1500 y advierte
+que, mientras simulas, la descarga va solo por la interfaz de PLCSIM
+(H09, 06:45-08:38 y 10:30).</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> el procedimiento de arranque es
+el mismo y la G2 también admite instancia <em>Standard</em> (S50, 5.3).
+La tabla de control de acceso de S50 8.2 no trae una fila para la G2
+(lista S7-1500 y S7-1200 clásica hasta V4.7) [no verificado para G2]: si
+tu SIM table no escribe, revisa ahí primero. El Readme de PLCSIM V21
+documenta además una restricción para "Upload as new station" con
+instancias G2 (1212/1214, V4.1), que exige poner la instancia en modo de
+comunicación "TCP/IP" (S05); cómo se combina eso con que los modos
+TCP/IP sean de instancias Advanced (S50, 5.5) no lo verifiqué.</p>
+</blockquote>
+<h2 id="sim-tables-estimular-la-máquina-a-mano">SIM tables: estimular la
+máquina a mano</h2>
+<p>Una SIM table contiene tags, direcciones de E/S y de memoria para
+monitorear y modificar una instancia simulada; Siemens la describe como
+"similar" a una tabla de observación de STEP 7 (S50, 6.2.1). Datos clave
+de V21:</p>
+<ul>
+<li>Se crea en una SIM view desde la pestaña <strong>Library</strong>
+(clic en "+" junto a "SIM Table"). Hasta 16 SIM tables por SIM view y
+hasta 8 SIM views por workspace.</li>
+<li>En la pestaña <strong>Properties</strong> se define la vinculación a
+la instancia (Instance binding), las columnas visibles y la carga de
+tags: con "Load Selected Tags" cargas de golpe entradas, salidas o
+memoria.</li>
+<li>La pestaña <strong>Tags</strong> permite agregar tags de PLC y de
+DB. Limitación: de estructuras anidadas solo agregas hasta el primer
+nivel.</li>
+<li>Para modificar un valor escribes en la celda "Monitor/Modify State"
+y presionas Enter; para cambiar varios a la vez usas la columna
+"Consistent Modify".</li>
+<li>Puedes monitorear hasta 3 SIM tables al mismo tiempo.</li>
+<li>Si el nombre de la PLC aparece en rojo, la tabla perdió su vínculo
+con la instancia: corrígelo en Properties.</li>
+<li><strong>Los valores forzados desde STEP 7 mandan sobre
+PLCSIM</strong> (S50, 6.2.3). Si un valor "no te obedece" en la SIM
+table, revisa la tabla de forzado (L15).</li>
+</ul>
+<p>Diferencia práctica con una tabla de observación (Watch table): la
+SIM table vive en el simulador y actúa como si fuera el proceso (escribe
+en las entradas). La tabla de observación vive en el proyecto TIA y
+sirve igual con una CPU real (L15).</p>
+<h2 id="secuencias-el-proceso-externo-en-una-tabla">Secuencias: el
+proceso externo en una tabla</h2>
+<p>Una secuencia simula el comportamiento de los dispositivos externos
+frente a tu programa en ejecución; se guarda con el workspace y se
+repite cuantas veces quieras (S50, 6.3). Lo que debes saber:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Comportamiento documentado en V21 (S50, 6.3)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Creación</td>
+<td>SIM view &gt; Library &gt; "+" junto a "Sequence"; en Properties
+eliges nombre, "Instance Binding" e intervalo por defecto (mínimo 5
+ms)</td>
+</tr>
+<tr class="even">
+<td>Filas</td>
+<td>Primera fila: "Start" o "Wait for condition"; filas intermedias:
+"Set to value" (por defecto), "Wait for condition" o "Control
+frequency"; última fila: "Stop"</td>
+</tr>
+<tr class="odd">
+<td>Tiempo</td>
+<td>"Start" empieza en 00:00:00:000; cada fila siguiente usa 500 ms por
+defecto</td>
+</tr>
+<tr class="even">
+<td>Ejecución</td>
+<td>Botón play abajo a la derecha. Si la instancia está en STOP o
+pausada, play la pone en RUN</td>
+</tr>
+<tr class="odd">
+<td>Exclusividad</td>
+<td>Solo una secuencia en ejecución por instancia (también H10,
+14:15)</td>
+</tr>
+<tr class="even">
+<td>Edición</td>
+<td>Solo se modifica con la secuencia detenida; puedes deshabilitar
+filas (icono de ojo) y repetir en bucle con un número de
+iteraciones</td>
+</tr>
+<tr class="odd">
+<td>Advanced</td>
+<td>S7-PLCSIM no admite secuencias para instancias Advanced</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hegamurl crea secuencias en V20 (H10, 03:46-04:44) y recomienda una
+<strong>secuencia de inicialización</strong> que deje las entradas en un
+estado conocido antes de cada prueba (H10, 10:28-12:25). Adóptala: es lo
+que hace repetible una prueba.</p>
+<h3 id="activity-log">Activity Log</h3>
+<p>El Activity Log registra en orden cronológico los eventos y cambios
+de estado mientras usas PLCSIM; se guarda localmente en
+<code>%AppData%\Siemens\Automation\PLCSIM VXX\Logs</code> y por defecto
+oculta datos del usuario ("Activity Log data sanitization") (S50, 4.3)
+[fuente única: S50/S05, mismo fabricante]. Úsalo como evidencia de qué
+hiciste en la sesión de pruebas, no como registro del proceso.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Tres casos de prueba sobre <code>FB_Station</code>. Usa los nombres
+de <code>convenciones.md</code>.</p>
+<p><strong>Preparación</strong></p>
+<ol type="1">
+<li>Compila <code>PLC_Estacion</code> (hardware y software) y arranca la
+simulación (Online &gt; Simulation &gt; Start). Pon la instancia en
+RUN.</li>
+<li>En PLCSIM, en la SIM view por defecto, crea la SIM table
+<code>ST_Estacion</code> y carga las entradas y salidas con "Load
+Selected Tags".</li>
+<li>Pon <code>stopPb</code> = 1 (botón NC sin presionar) y
+<code>eStopOk</code> = 1. <strong>Qué observar:</strong> si olvidas
+esto, la máquina nunca arranca; es el error NC de L04 visto desde la
+prueba.</li>
+</ol>
+<p><strong>Caso 1: ciclo normal</strong> (secuencia
+<code>SEQ_01_CicloNormal</code>)</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Fila</th>
+<th>Acción</th>
+<th>Tag</th>
+<th>Parámetro</th>
+<th>Intención</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Start</td>
+<td>—</td>
+<td>—</td>
+<td>Inicio</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Set to value</td>
+<td><code>autoSel</code></td>
+<td>1</td>
+<td>Modo automático</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Set to value</td>
+<td><code>startPb</code></td>
+<td>1</td>
+<td>Pulso de marcha</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Set to value</td>
+<td><code>startPb</code></td>
+<td>0</td>
+<td>Soltar botón</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Set to value</td>
+<td><code>bottleAtFill</code></td>
+<td>1</td>
+<td>Llega botella a B2</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Set to value</td>
+<td><code>capperDown</code></td>
+<td>1 (tras el tiempo de llenado de la receta)</td>
+<td>Cilindro abajo</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Set to value</td>
+<td><code>capperUp</code></td>
+<td>1 / <code>capperDown</code> 0</td>
+<td>Cilindro arriba</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Set to value</td>
+<td><code>bottleAtFill</code> 0, <code>bottleAtExit</code> 1</td>
+<td>—</td>
+<td>Sale la botella</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Stop</td>
+<td>—</td>
+<td>—</td>
+<td>Fin</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ajusta el tiempo de cada fila a tu receta. <strong>Resultado
+esperado:</strong> en una tabla de observación (L15) ves
+<code>FB_Station</code> recorrer <code>WAIT_BOTTLE</code> (10),
+<code>POSITION</code> (20), <code>FILL</code> (30), <code>CAP</code>
+(40), <code>RELEASE</code> (50) y volver a esperar botella;
+<code>fillValveOpen</code> solo está en 1 durante <code>FILL</code>.</p>
+<p><strong>Caso 2: botella faltante.</strong> Igual que el caso 1, pero
+sin la fila 5. <strong>Esperado:</strong> la banda sigue en
+<code>WAIT_BOTTLE</code>; si programaste supervisión de atasco (L05), al
+vencer el tiempo pasa a <code>FAULT</code> (900) y
+<code>lampFault</code> = 1.</p>
+<p><strong>Caso 3: sensor de nivel congelado.</strong> Fija
+<code>tankLevelRaw</code> a un valor constante con "Set to value" al
+inicio y no lo cambies durante el llenado. <strong>Esperado:</strong> si
+<code>FB_Tank</code> (L12) supervisa que el nivel baje al abrir la
+válvula, la máquina debe ir a <code>FAULT</code>; si no lo detecta,
+encontraste un hueco en la especificación, que también es un buen
+resultado de prueba.</p>
+<p>Al terminar, abre el Activity Log y ubica la hora de cada
+ejecución.</p>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable que hace crecer <code>EstacionLlenado</code>:</p>
+<ol type="1">
+<li>Workspace de PLCSIM guardado con el nombre
+<code>EstacionLlenado_pruebas</code> (Workspace &gt; Save as). Guárdalo
+con la instancia en STOP o apagada (ver Errores comunes).</li>
+<li>Secuencia <code>SEQ_00_Init</code> que ponga todas las entradas en
+su estado de reposo (<code>stopPb</code> = 1, <code>eStopOk</code> = 1,
+sensores en 0).</li>
+<li>Al menos 6 secuencias: ciclo normal, botella faltante, nivel
+congelado, paro a mitad de <code>FILL</code>, paro de emergencia
+(<code>eStopOk</code> = 0) durante <code>CAP</code>, y reinicio desde
+<code>FAULT</code> con <code>resetPb</code>.</li>
+<li>Archivo <code>pruebas/plan-pruebas.md</code> en tu repositorio con
+la plantilla de abajo, llenada con resultado y fecha. Lo retomas en
+L22.</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Probar solo el camino feliz.</strong> Los casos de falla son
+los que el cliente revisa en la prueba de aceptación.</li>
+<li><strong>Guardar el workspace con la instancia en RUN.</strong>
+Siemens documenta que la instancia puede no encender al reabrir el
+workspace si se guardó en RUN con escrituras frecuentes a la tarjeta SD
+virtual; apaga o pasa a STOP antes de guardar (S50, 8.3).</li>
+<li><strong>Tags que no aparecen en PLCSIM.</strong> Si quitaste
+"Accessible from HMI" a un tag, después de descargar no estará
+disponible en PLCSIM (S50, 8.20).</li>
+<li><strong>No poder escribir tags desde PLCSIM.</strong> Con S7-1500 FW
+V3.1 o posterior hay que desactivar el control de acceso o dar permisos
+al usuario anónimo para que PLCSIM lea y escriba (S50, 8.2). Ver la
+tabla de arriba.</li>
+<li><strong>Dejar la PC en suspensión.</strong> La simulación puede
+detenerse y perderse la comunicación con STEP 7 (S50, 8.29).</li>
+<li><strong>Confundir PLCSIM con PLCSIM Advanced.</strong> Comunicación
+con equipos externos reales, servidor web y escalado de tiempo virtual
+son de instancias Advanced (S50, 5.5 y 5.7; H09, 03:51-04:49).</li>
+<li><strong>NTP o DHCP en la CPU.</strong> No se puede descargar a una
+instancia con sincronización NTP activa, ni simular instancias estándar
+con IP por DHCP (S50, 8.5 y 8.37).</li>
+<li><strong>Más de una secuencia por instancia.</strong> Solo corre una
+a la vez (S50, 6.3; H10, 14:15).</li>
+</ul>
+<h2 id="plantilla-caso-de-prueba-en-plcsim">Plantilla: caso de prueba en
+PLCSIM</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ID</td>
+<td>P-01</td>
+</tr>
+<tr class="even">
+<td>Nombre</td>
+<td>Ciclo normal en automático</td>
+</tr>
+<tr class="odd">
+<td>Precondición</td>
+<td><code>SEQ_00_Init</code> ejecutada; CPU en RUN; estado
+<code>IDLE</code></td>
+</tr>
+<tr class="even">
+<td>Secuencia PLCSIM</td>
+<td><code>SEQ_01_CicloNormal</code></td>
+</tr>
+<tr class="odd">
+<td>Pasos manuales</td>
+<td>Ninguno / describir</td>
+</tr>
+<tr class="even">
+<td>Criterio de aceptación</td>
+<td>Estados 10→20→30→40→50→10 sin pasar por 900;
+<code>fillValveOpen</code> = 1 solo en 30</td>
+</tr>
+<tr class="odd">
+<td>Evidencia</td>
+<td>Captura de tabla de observación o Trace (L15), hora en Activity
+Log</td>
+</tr>
+<tr class="even">
+<td>Resultado</td>
+<td>Pasa / No pasa</td>
+</tr>
+<tr class="odd">
+<td>Observaciones</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Y una lista rápida antes de cada sesión:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Control de acceso de la CPU
+configurado para PLCSIM (S50, 8.2) y entorno anotado en
+<code>ENTORNO.md</code></label></li>
+<li><label><input type="checkbox" />Proyecto compilado (hardware y
+software) y descargado a la instancia correcta</label></li>
+<li><label><input type="checkbox" />Interfaz PG/PC en PLCSIM, sin CPU
+real conectada</label></li>
+<li><label><input type="checkbox" />Tabla de forzado vacía
+(L15)</label></li>
+<li><label><input type="checkbox" /><code>SEQ_00_Init</code>
+ejecutada</label></li>
+<li><label><input type="checkbox" />Workspace guardado con la instancia
+en STOP</label></li>
+</ul>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>S7-PLCSIM V21 simula la S7-1500 (y la S7-1200 G2) como instancia
+<em>Standard</em> y se usa sin licencia adicional si lo arrancas desde
+STEP 7 (S50, S51). Con FW V3.1 o posterior, ajusta el control de acceso
+para que PLCSIM lea y escriba.</li>
+<li>La SIM table simula el proceso; la tabla de observación observa el
+programa. Los forzados de STEP 7 tienen prioridad sobre PLCSIM.</li>
+<li>Una secuencia es un caso de prueba repetible: inicialización +
+estímulos + criterio de aceptación.</li>
+<li>PLCSIM valida lógica, no tiempos ni hardware.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Qué cubre S7-PLCSIM (estándar) que no cubre, y qué necesitarías de
+S7-PLCSIM Advanced?</li>
+<li>¿En qué se diferencia una SIM table de una tabla de
+observación?</li>
+<li>Tienes dos secuencias ligadas a la misma instancia. ¿Puedes
+correrlas en paralelo?</li>
+<li>En tu SIM table pones <code>bottleAtFill</code> = 1 y el valor
+regresa a 0. Menciona dos causas posibles. ¿Y si la SIM table no deja
+escribir nada en tu 1511-1 PN con FW V4.1?</li>
+<li>¿Qué registra el Activity Log y dónde se guarda?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>PLCSIM estándar simula la CPU, SIM tables, secuencias y eventos, con
+comunicación local por Softbus. Para comunicarte con redes físicas
+reales (modos TCP/IP), usar el servidor web o escalar el tiempo virtual
+necesitas instancias Advanced (S50, 4.7, 5.5, 5.7).</li>
+<li>La SIM table vive en PLCSIM y actúa sobre la instancia como si fuera
+el proceso; la tabla de observación vive en el proyecto TIA y funciona
+igual contra una CPU real. Siemens dice que la SIM table es "similar" a
+una tabla de observación (S50, 6.2.1).</li>
+<li>No. Solo una secuencia por instancia a la vez; el botón de inicio se
+desactiva para las demás (S50, 6.3; H10, 14:15).</li>
+<li>(a) Hay un forzado activo desde STEP 7, que tiene prioridad sobre
+PLCSIM; (b) una secuencia en ejecución escribe ese tag. También puede
+ser que la tabla perdió el vínculo con la instancia (nombre en rojo). Si
+no deja escribir nada, revisa el control de acceso: con S7-1500 V3.1 o
+posterior, desactívalo o da acceso completo al usuario anónimo (S50,
+8.2).</li>
+<li>Los eventos y cambios de estado significativos de la sesión de
+PLCSIM, en orden cronológico; se guarda localmente en
+<code>%AppData%\Siemens\Automation\PLCSIM VXX\Logs</code>, por idioma y
+fecha (S50, 4.3).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>, cap. 7, págs. 213-236 (PLCSIM, tablas, capa de
+mapeo de entradas, interfaz de simulación). Ojo: describe la interfaz de
+V17; en V21 cambia la organización (workspaces, SIM views, pestaña
+Library).</li>
+<li><strong>Hegamurl</strong>, H09 "PLC Simulation (PLCSIM S7-1500
+V20)": 00:59-01:55 (variantes de PLCSIM), 06:45-08:38 (comunicación
+externa deshabilitada al simular), 15:21-16:17 (SIM tables), 17:15
+(guardar workspace). Usa S7-1500, igual que tu CPU base.</li>
+<li><strong>Hegamurl</strong>, H10 "PLC Simulation Sequences":
+03:46-04:44 (crear secuencia), 10:28-12:25 (secuencia de
+inicialización), 14:15 (una sola secuencia activa).</li>
+<li><strong>Hegamurl</strong>, H02 (V15, interfaz antigua): 10:15
+(cargar tags del proyecto) y 14:59 (secuencias con condición de
+disparo), solo como referencia histórica.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación / ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Online &gt; Simulation &gt; Start</td>
+<td>Verificado en V21</td>
+<td>S53 (Starting the simulation), S50 4.1</td>
+</tr>
+<tr class="even">
+<td>Botón y menú contextual "Start simulation"; diálogos (PLCSIM, Start
+search, Load, Finish)</td>
+<td>Verificado en V21</td>
+<td>S50 4.1, 5.1</td>
+</tr>
+<tr class="odd">
+<td>Workspace, SIM views, pestañas Library/Properties/Tags, "Load
+Selected Tags", "Consistent Modify"</td>
+<td>Verificado en V21</td>
+<td>S50 4.2, 6.1-6.2</td>
+</tr>
+<tr class="even">
+<td>Límites: 2 instancias estándar, 8 SIM views, 16 elementos, 3 SIM
+tables monitoreadas</td>
+<td>Verificado en V21</td>
+<td>S50 5.2, 6.1, 6.2.3</td>
+</tr>
+<tr class="odd">
+<td>Acciones de secuencia, 500 ms por defecto, mínimo 5 ms, una por
+instancia</td>
+<td>Verificado en V21</td>
+<td>S50 6.3</td>
+</tr>
+<tr class="even">
+<td>Activity Log y su ruta</td>
+<td>Verificado en V21 [fuente única, oficial]</td>
+<td>S50 4.3, S05</td>
+</tr>
+<tr class="odd">
+<td>Sin licencia adicional de PLCSIM con Online &gt; Simulation</td>
+<td>Verificado en V21 [fuente única, oficial]</td>
+<td>S51 cap. 3</td>
+</tr>
+<tr class="even">
+<td>Tipos de licencia de instancia (Standard/Advanced) por familia,
+incluida S7-1500</td>
+<td>Verificado en V21</td>
+<td>S50 5.3</td>
+</tr>
+<tr class="odd">
+<td>Control de acceso para lectura/escritura de PLCSIM en S7-1500 V3.1 o
+posterior</td>
+<td>Verificado en V21</td>
+<td>S50 8.2</td>
+</tr>
+<tr class="even">
+<td>Firmware V4.1 de la CPU 1511-1 PN</td>
+<td>Ver L16 (hoja de datos, extracto)</td>
+<td>S88, S01</td>
+</tr>
+<tr class="odd">
+<td>Formato exacto del parámetro de "Wait for condition"</td>
+<td>No verificado: revisa la ayuda en PLCSIM</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Control de acceso para lectura/escritura en S7-1200 G2</td>
+<td>No verificado para G2 (el manual cubre S7-1500 y S7-1200
+clásica)</td>
+<td>S50 8.2</td>
+</tr>
+<tr class="odd">
+<td>Restricción "Upload as new station" con instancia G2</td>
+<td>Verificado en V21 (Readme)</td>
+<td>S05</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S50</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
+(A5E46238743-AJ)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S51</td>
+<td>Siemens AG</td>
+<td>Installation, Programming and Operating Manual, TIA Portal V21,
+11/2025 (licencias y simulación)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/774/109989774/att_1350725/v1/Install_STEP7_WinCC_V21_enUS.pdf">https://cache.industry.siemens.com/dl/files/774/109989774/att_1350725/v1/Install_STEP7_WinCC_V21_enUS.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S53</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21 Help: Starting the simulation / Testing the user
+program</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation">https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation</a></td>
+</tr>
+<tr class="even">
+<td>S05</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM Readme V21</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf">https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S88</td>
+<td>Siemens AG (hoja de datos generada por Siemens, copia de
+distribuidor)</td>
+<td>Datasheet 6ES7511-1AL03-0AB0, CPU 1511-1 PN (FW V4.1); solo extracto
+del buscador</td>
+<td><a
+href="https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf">https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>H09</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)</td>
+<td><a
+href="https://www.youtube.com/watch?v=tG7XShPeHG8">https://www.youtube.com/watch?v=tG7XShPeHG8</a></td>
+</tr>
+<tr class="odd">
+<td>H10</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation Sequences (PLCSIM S7-1500 V20)</td>
+<td><a
+href="https://www.youtube.com/watch?v=Xw1Wt-HuHis">https://www.youtube.com/watch?v=Xw1Wt-HuHis</a></td>
+</tr>
+<tr class="even">
+<td>H02</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation (PLCSIM S7-1500), V15</td>
+<td><a
+href="https://www.youtube.com/watch?v=c6RNn3z00Fs">https://www.youtube.com/watch?v=c6RNn3z00Fs</a></td>
+</tr>
+<tr class="odd">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17), cap. 7</td>
+<td>Libro del alumno</td>
+</tr>
+</tbody>
+</table></div>

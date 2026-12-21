@@ -1,0 +1,654 @@
+<blockquote>
+<p>Módulo M02 · Prerrequisitos: L04, L05 · Duración estimada: 3 h ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Aplicar las reglas de nombres y comentarios de la guía de estilo de
+Siemens, y documentar las excepciones que decida el proyecto.</li>
+<li>Encontrar en minutos todos los lugares donde se lee o escribe un
+tag, con la lista de referencias cruzadas de V21.</li>
+<li>Detectar un acceso solapado (overlapping access), la causa típica de
+una salida que "se apaga sola".</li>
+<li>Revisar tu programa con una lista de verificación de mantenibilidad
+antes de entregarlo.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L04 y L05: <code>FB_Station</code> con marcha/paro, atasco,
+temporizadores y contador como multiinstancias.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>Tu programa lo va a leer, a las 3 de la mañana y con la línea parada,
+un técnico de mantenimiento que no lo escribió. Hans Schrynemakers lo
+resume en criterios para programas fáciles de diagnosticar: lógica
+modular, poco anidamiento, datos agrupados en estructuras, nombres
+cortos y claros, escrituras fáciles de rastrear con referencias
+cruzadas, buena documentación y nada de lógica muerta (K04). Tú vienes
+de mantenimiento: sabes lo que es abrir un programa sin títulos ni
+comentarios. En una integradora, un programa así no pasa la revisión
+aunque funcione.</p>
+<h2 id="nombres-las-reglas-de-siemens-y-las-del-proyecto">Nombres: las
+reglas de Siemens y las del proyecto</h2>
+<p>La Programming Styleguide de Siemens distingue
+<strong>reglas</strong> (obligatorias) y
+<strong>recomendaciones</strong> (S10). Las que más pesan en Ladder:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Regla o recomendación (S10)</th>
+<th>Tipo</th>
+<th>En la estación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identificadores en inglés (EE. UU.) que reflejen significado y
+propósito</td>
+<td>Regla</td>
+<td><code>bottleAtFill</code>, no <code>sensor2</code> ni
+<code>botellaLlenado</code></td>
+</tr>
+<tr class="even">
+<td>camelCase: inicial minúscula, cada palabra nueva con mayúscula, sin
+separadores</td>
+<td>Regla</td>
+<td><code>stopperExtend</code></td>
+</tr>
+<tr class="odd">
+<td>No usar dos identificadores que solo difieran en mayúsculas</td>
+<td>Regla</td>
+<td>No conviven <code>jamTimer</code> y <code>JamTimer</code></td>
+</tr>
+<tr class="even">
+<td>Sin caracteres especiales ni espacios (á, ñ, ü)</td>
+<td>Regla</td>
+<td><code>tankLevelRaw</code>, nunca <code>nivelTanqueAño</code></td>
+</tr>
+<tr class="odd">
+<td>Máximo 24 caracteres</td>
+<td>Recomendación</td>
+<td><code>bottleAtInfeed</code> (14)</td>
+</tr>
+<tr class="even">
+<td>Abreviaturas estándar: Min, Max, Act, Prev, Pos, Ris (flanco de
+subida), Fal (de bajada), Old, Sim</td>
+<td>Recomendación</td>
+<td><code>levelMax</code>, <code>posAct</code></td>
+</tr>
+<tr class="odd">
+<td>Nombres de bloque empiezan con mayúscula</td>
+<td>Regla</td>
+<td><code>FB_Station</code>, <code>Main</code></td>
+</tr>
+<tr class="even">
+<td>Prefijo <code>inst</code> para instancias; <code>stat</code> para
+Static; <code>temp</code> para Temp</td>
+<td>Regla</td>
+<td><code>instJamTimer</code>, <code>statJam</code></td>
+</tr>
+<tr class="odd">
+<td>Constantes en MAYÚSCULAS con guion bajo</td>
+<td>Regla</td>
+<td><code>FILL</code>, <code>MAX_BOTTLES</code></td>
+</tr>
+<tr class="even">
+<td>Tablas de tags y de observación en PascalCase</td>
+<td>Regla</td>
+<td><code>IoEstacion</code> según S10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dos decisiones del curso se apartan de la guía, y la propia guía dice
+qué hacer en ese caso: <strong>cada desviación se documenta</strong>, y
+en proyectos de cliente mandan las reglas del cliente, también
+documentadas (S10, regla "documenting rule violations"):</p>
+<ol type="1">
+<li>Los bloques llevan prefijo de tipo con guion bajo
+(<code>FB_Station</code>, <code>FC_ScaleAnalog</code>,
+<code>DB_Hmi</code>), una convención muy usada para leer el tipo en el
+árbol del proyecto; S10 recomienda no usar separadores.</li>
+<li>La tabla de tags se llama <code>IO_Estacion</code> (no
+<code>IoEstacion</code>), para que coincida con la lista de E/S del
+tablero.</li>
+</ol>
+<p>Anota ambas en el comentario de <code>FB_Station</code> y en el
+README del portafolio (L23). Eso es lo que hace un integrador: no
+"romper" la guía en silencio, sino decidir y dejarlo escrito.</p>
+<p>Del lado de Rockwell: K02 señala que en Studio 5000 los nombres de
+rutinas solo deben ser únicos dentro de su programa, mientras que en TIA
+Portal los nombres de OB, FB, FC y DB son únicos en todo el proyecto
+[fuente única]. Si traes la costumbre de repetir nombres como "Logic" en
+varios programas, aquí chocará.</p>
+<h2 id="comentarios-que-sirven">Comentarios que sirven</h2>
+<p>La guía de programación de Siemens enumera los niveles de comentario
+en LAD: comentario de bloque, título de red, comentario de red y
+comentarios en instrucciones; y recomienda usarlos porque el
+<strong>título de red se sigue viendo aunque la red esté
+contraída</strong> (S09, cap. 2.10). La guía de estilo pide además un
+encabezado en el comentario de cada bloque con: biblioteca, PLC probado
+con versión de firmware, versión de TIA Portal y restricciones de uso
+(S10).</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Nivel</th>
+<th>Mal</th>
+<th>Bien</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Título de red</td>
+<td>"Red 4"</td>
+<td>"Supervisión de atasco en B2"</td>
+</tr>
+<tr class="even">
+<td>Comentario de red</td>
+<td>"TON de 10 s" (repite la instrucción)</td>
+<td>"Si B2 sigue ocupado 10 s con la banda en marcha, la botella está
+atorada: se enclava <code>statJam</code> y se para la banda"</td>
+</tr>
+<tr class="odd">
+<td>Comentario de tag</td>
+<td>"Entrada 0.1"</td>
+<td>"S2 Botón de paro, NC: 1 = no presionado"</td>
+</tr>
+<tr class="even">
+<td>Encabezado de bloque</td>
+<td>(vacío)</td>
+<td>"Estación de llenado; probado en CPU 1511-1 PN FW V4.1 (PLCSIM); TIA
+Portal V21; llamar solo desde <code>Main</code>"</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regla práctica: el comentario explica el <strong>porqué</strong> y la
+consecuencia en la máquina; la instrucción ya dice el
+<strong>qué</strong>. Hegamurl muestra dónde se escribe el título de red
+en H01 (10:25).</p>
+<h2 id="referencias-cruzadas-en-v21">Referencias cruzadas en V21</h2>
+<p>La lista de referencias cruzadas muestra qué objetos se usan, dónde y
+cómo se relacionan; desde cada entrada saltas al lugar de uso con un
+enlace (S36). Formas de abrirla, según la documentación de V21
+(S36):</p>
+<ul>
+<li>Menú <strong>Tools &gt; Cross-reference</strong>.</li>
+<li>Clic derecho sobre el objeto &gt;
+<strong>"Cross-references"</strong>.</li>
+<li>Seleccionar el objeto en el árbol del proyecto y presionar
+<strong>F11</strong>.</li>
+<li>Vista rápida: clic derecho &gt; <strong>"Cross-reference
+information"</strong>, que abre en la ventana de inspección la pestaña
+<strong>Info &gt; Cross-references</strong>.</li>
+</ul>
+<p>En la vista del inspector, la columna <strong>Access</strong> indica
+el tipo de acceso (lectura, escritura, llamada) y "Reference location"
+la red exacta (S36). Para el técnico de mantenimiento, esta es la
+pregunta clave: "¿quién escribe <code>conveyorRun</code>?". En un
+programa bien hecho, la respuesta es una sola red.</p>
+<p>V21 agrega filtros nuevos a la búsqueda global para bloques de
+programa, que permiten filtrar por código y por interfaces y encontrar
+tags y señales usados en el código, incluso a través de los límites de
+los bloques (S01). La ubicación exacta de esos filtros no se verificó
+[ruta no verificada en V21].</p>
+<p>Una advertencia de K04 que conviene conocer: si pasas una estructura
+completa a un bloque, la lista de referencias cruzadas ya no muestra qué
+miembro usa ese bloque y el rastreo se complica [fuente única]. Lo
+retomarás en L09 al diseñar interfaces con UDT.</p>
+<h2 id="accesos-solapados-la-salida-que-se-apaga-sola">Accesos
+solapados: la salida que se apaga sola</h2>
+<p>Un <strong>acceso solapado</strong> ocurre cuando la dirección de un
+tag cae total o parcialmente dentro del espacio de direcciones de otro:
+por ejemplo, un tag de tipo Byte en el byte de salidas que contiene el
+bit de <code>conveyorRun</code> (S36; Hegamurl lo explica en H14,
+04:13). La referencia cruzada de <code>conveyorRun</code> no muestra esa
+escritura, porque el programa nunca nombra <code>conveyorRun</code>:
+escribe el byte completo.</p>
+<p>Procedimiento en V21 (S36):</p>
+<ol type="1">
+<li>Abre la lista de referencias cruzadas del objeto y pulsa el botón
+<strong>"Check overlapping accesses"</strong> de la barra de
+herramientas. Los objetos con acceso solapado se marcan con un símbolo
+en la columna Object.</li>
+<li>Selecciona el objeto marcado y pulsa <strong>"Show overlapping
+access"</strong>. Se abre una segunda ventana con los accesos
+solapados.</li>
+<li>Activa <strong>"Write access only"</strong> para ver solo los que
+escriben.</li>
+</ol>
+<p>Limitaciones documentadas: funciona con un solo objeto seleccionado y
+la vista no se guarda; al reabrir la lista hay que repetir los pasos
+(S36). Hegamurl muestra la misma función en una versión anterior (H14,
+05:38).</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Vas a provocar el problema y encontrarlo como lo haría
+mantenimiento.</p>
+<ol type="1">
+<li>Abre el Device overview y anota la dirección del byte de salidas del
+módulo DQ 16x24VDC/0.5A HF que contiene <code>conveyorRun</code> (canal
+0). Las direcciones de los canales se derivan de la dirección de inicio
+del módulo (S73); la tuya es la de tu ejemplo y puede variar.</li>
+<li>Crea una tabla de tags <code>Demo_L06</code> con un tag
+<code>outByteDemo</code> de tipo Byte en esa dirección de byte.</li>
+<li>En <code>FB_Station</code> agrega al final una red sin título:
+contacto <code>resetPb</code> → <code>MOVE</code> <code>16#00</code> →
+<code>"outByteDemo"</code>.</li>
+<li>Carga a PLCSIM. Arranca la banda (L04/L05) y espera a que
+<code>conveyorRun</code> = 1.</li>
+<li>Da un pulso en <code>resetPb</code>.
+<ul>
+<li>Esperado: la banda se apaga "sola" durante el pulso y otras salidas
+del mismo byte también caen. <code>statConveyorMem</code> sigue en 1: la
+lógica de la banda no la apagó.</li>
+</ul></li>
+<li>Diagnóstico como técnico: clic derecho sobre
+<code>conveyorRun</code> &gt; "Cross-references".
+<ul>
+<li>Esperado: una sola escritura (la red de asignación en
+<code>FB_Station</code>). La lista no explica el síntoma.</li>
+</ul></li>
+<li>Pulsa "Check overlapping accesses", selecciona
+<code>conveyorRun</code>, "Show overlapping access" y marca "Write
+access only".
+<ul>
+<li>Esperado: aparece <code>outByteDemo</code> con su escritura en la
+red del <code>MOVE</code>. Causa encontrada.</li>
+</ul></li>
+<li>Borra la red y la tabla <code>Demo_L06</code>. Repite el paso 7: no
+debe haber solapamientos.</li>
+</ol>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable: <code>FB_Station</code> revisado con la lista de
+verificación de esta lección, con evidencia.</p>
+<ol type="1">
+<li>Aplica la lista de verificación a todo el proyecto y corrige cada
+hallazgo.</li>
+<li>Escribe el encabezado de <code>FB_Station</code> (biblioteca, PLC y
+firmware, versión de TIA, restricciones) e incluye las dos desviaciones
+documentadas.</li>
+<li>Para cada salida de <code>IO_Estacion</code>, abre "Cross-reference
+information" y verifica que la columna Access muestre una sola
+escritura. Captura la evidencia de <code>conveyorRun</code> y
+<code>lampFault</code>.</li>
+<li>Ejecuta "Check overlapping accesses" sobre las salidas y registra el
+resultado (debe estar limpio).</li>
+<li>Guarda la lista llena como <code>L06-revision.md</code>; la volverás
+a usar en L22 y como criterio de revisión en M09.</li>
+<li>Archiva <code>.zap21</code>.</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Consecuencia</th>
+<th>Cómo evitarlo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nombres crípticos o mezcla de español e inglés
+(<code>sensBot2</code>, <code>motorBanda</code>)</td>
+<td>Nadie encuentra nada; búsquedas inútiles</td>
+<td>Reglas de S10 y lista de E/S como única fuente de nombres</td>
+</tr>
+<tr class="even">
+<td>Comentarios que repiten la instrucción</td>
+<td>Ruido; el técnico no aprende el porqué</td>
+<td>Comentar la consecuencia en la máquina</td>
+</tr>
+<tr class="odd">
+<td>Redes deshabilitadas o lógica de prueba que se queda</td>
+<td>Confusión: "¿esto corre o no?" (K04)</td>
+<td>Borrar y anotar el cambio en la bitácora</td>
+</tr>
+<tr class="even">
+<td>Escribir un tag en varios lugares</td>
+<td>Gana la última escritura; síntomas intermitentes</td>
+<td>Una sola escritura, verificada con la columna Access</td>
+</tr>
+<tr class="odd">
+<td>No usar referencias cruzadas ni búsqueda global</td>
+<td>Diagnóstico por adivinanza</td>
+<td>F11 y "Cross-reference information" como reflejo</td>
+</tr>
+<tr class="even">
+<td>Escrituras por byte o palabra sobre E/S que tienen tags de bit</td>
+<td>Acceso solapado invisible en la referencia normal</td>
+<td>"Check overlapping accesses" antes de entregar</td>
+</tr>
+<tr class="odd">
+<td>Anidar llamadas a muchos niveles</td>
+<td>El técnico se pierde</td>
+<td>K04 sugiere máximo 3-4 niveles [fuente única]</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="lista-de-verificación-de-ladder-mantenible">Lista de
+verificación de Ladder mantenible</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Punto</th>
+<th>Cómo se verifica</th>
+<th>Ok</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Todos los tags en inglés, camelCase, sin caracteres especiales, ≤ 24
+caracteres</td>
+<td>Tablas de tags e interfaz de <code>FB_Station</code></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Prefijos <code>inst</code>, <code>stat</code>, <code>temp</code>;
+constantes en mayúsculas</td>
+<td>Interfaz de cada FB</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Desviaciones de la guía documentadas (prefijos de bloque, nombre de
+tabla)</td>
+<td>Comentario de bloque y README</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Encabezado en cada bloque: biblioteca, PLC y firmware, versión de
+TIA, restricciones</td>
+<td>Comentario de bloque</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Cada red con título descriptivo</td>
+<td>Contraer todas las redes y leer solo títulos</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Comentarios explican el porqué</td>
+<td>Lectura de un compañero</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Cada tag con comentario que incluye número de equipo</td>
+<td>Tabla <code>IO_Estacion</code></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Cada salida escrita en un solo lugar</td>
+<td>Columna Access en "Cross-reference information"</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Sin accesos solapados</td>
+<td>"Check overlapping accesses"</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Sin redes deshabilitadas, bits de prueba ni bloques sin llamar</td>
+<td>Referencias cruzadas del bloque: sin "Used by" = bloque
+huérfano</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Anidamiento de llamadas razonable (3-4 niveles como máximo)</td>
+<td>Estructura de llamadas</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>Cada flanco y cada temporizador con su propia instancia o
+memoria</td>
+<td>Interfaz de <code>FB_Station</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Las reglas de nombres de Siemens son pocas y claras: inglés,
+camelCase, sin especiales, prefijos
+<code>inst</code>/<code>stat</code>/<code>temp</code>, constantes en
+mayúsculas.</li>
+<li>Lo que el proyecto decide distinto a la guía se documenta; en
+proyectos de cliente mandan las reglas del cliente.</li>
+<li>El título de red es lo único que se ve con la red contraída: que
+diga qué hace.</li>
+<li>En V21: Tools &gt; Cross-reference, F11 o "Cross-reference
+information"; la columna Access dice quién escribe.</li>
+<li>"Check overlapping accesses" encuentra las escrituras por byte o
+palabra que la referencia normal no muestra.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>Menciona tres reglas de nombres de la guía de estilo de
+Siemens.</li>
+<li>¿Qué es un acceso solapado y por qué la referencia cruzada normal de
+<code>conveyorRun</code> no lo muestra?</li>
+<li>¿Cómo encuentras en V21 todos los lugares donde se escribe
+<code>lampFault</code>?</li>
+<li>El proyecto usa <code>FB_Station</code> aunque la guía recomienda no
+usar separadores. ¿Es un error? ¿Qué exige la guía?</li>
+<li>¿Por qué conviene limitar la profundidad de anidamiento de
+llamadas?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Cualquiera tres: identificadores en inglés con significado;
+camelCase sin separadores; sin caracteres especiales ni espacios; no
+repetir nombres que solo difieran en mayúsculas; bloques con mayúscula
+inicial; prefijos <code>inst</code>, <code>stat</code>,
+<code>temp</code>; constantes en mayúsculas (S10).</li>
+<li>Es cuando la dirección de un tag cae dentro del área de otro, por
+ejemplo un Byte que incluye el bit de <code>conveyorRun</code>. El
+programa escribe el Byte, no <code>conveyorRun</code>, así que la
+referencia de <code>conveyorRun</code> no lo lista; hay que usar "Check
+overlapping accesses" (S36).</li>
+<li>Clic derecho sobre <code>lampFault</code> &gt; "Cross-reference
+information" y revisar la columna Access en Info &gt; Cross-references,
+o abrir la lista completa con Tools &gt; Cross-reference o F11 (S36).
+Después, "Check overlapping accesses" para descartar escrituras por
+byte.</li>
+<li>No es un error si está decidido y documentado: la guía exige
+documentar cada desviación, y en proyectos de cliente mandan sus reglas,
+también documentadas (S10). Además, no usar separadores es una
+recomendación, no una regla.</li>
+<li>Porque cada nivel extra obliga al técnico a abrir otro bloque para
+seguir una señal; K04 sugiere 3-4 niveles como máximo y preferir
+llamadas una junto a otra antes que una dentro de otra [fuente
+única].</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee (B01)</strong>: cap. 15, págs. 386-393 impresas (PDF
+403-410): nombres y comentarios. Cap. 3, pág. 86 (PDF 103): referencias
+cruzadas. Escrito para V17; la ubicación de las funciones en V21 es la
+de esta lección.</li>
+<li><strong>Hegamurl</strong>: H14 "Overlapping Access (Advanced Cross
+References)" (V16 aprox.), 04:13 (acceso solapado: byte que incluye el
+bit) y 05:38 (verificar accesos solapados). H01, 10:25 (título de
+red).</li>
+<li><strong>PLC Skill Tree</strong> (contenido público): K03, los cuatro
+pasos para que un proyecto TIA no sea un desorden (nombres y estructura,
+modularidad, interfaces claras, mantenimiento constante).</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación o ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reglas y recomendaciones de nombres, comentarios, prefijos,
+documentación de desviaciones</td>
+<td>Verificado (guía de estilo V1.1, 2015; existe una V2.0 en alemán no
+leída)</td>
+<td>S10</td>
+</tr>
+<tr class="even">
+<td>Niveles de comentario en LAD; título visible con red contraída</td>
+<td>Verificado (guía de programación V1.6)</td>
+<td>S09</td>
+</tr>
+<tr class="odd">
+<td>Tools &gt; Cross-reference; menú contextual "Cross-references"; F11;
+"Cross-reference information" &gt; Info &gt; Cross-references; columna
+Access</td>
+<td>Verificado en V21</td>
+<td>S36</td>
+</tr>
+<tr class="even">
+<td>"Check overlapping accesses", "Show overlapping access", "Write
+access only"; la vista no se guarda</td>
+<td>Verificado en V21</td>
+<td>S36</td>
+</tr>
+<tr class="odd">
+<td>Filtros nuevos de búsqueda global en V21</td>
+<td>Verificado (existencia); [ruta no verificada en V21]</td>
+<td>S01</td>
+</tr>
+<tr class="even">
+<td>Unicidad de nombres en Rockwell vs TIA</td>
+<td>[fuente única]</td>
+<td>K02</td>
+</tr>
+<tr class="odd">
+<td>Anidamiento de 3-4 niveles; estructuras completas ocultan el uso en
+referencias cruzadas</td>
+<td>[fuente única]</td>
+<td>K04</td>
+</tr>
+<tr class="even">
+<td>Direcciones de canal del DQ 16 HF derivadas de la dirección de
+inicio del módulo</td>
+<td>Verificado (manual del módulo, 11/2015)</td>
+<td>S73</td>
+</tr>
+<tr class="odd">
+<td>Tabla <code>Demo_L06</code> y tag <code>outByteDemo</code></td>
+<td>Agregados solo para la demostración; se borran</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S01</td>
+<td>Siemens AG</td>
+<td>What's new in V21: SIMATIC STEP 7 (filtros de búsqueda global)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
+</tr>
+<tr class="even">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500 V1.6 (cap. 2.10 Symbolic and
+comments)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf">https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S10</td>
+<td>Siemens AG</td>
+<td>Programming Styleguide for S7-1200/S7-1500 V1.1 (3.1, 3.3, 4.1, 4.2,
+4.5)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S36</td>
+<td>Siemens AG</td>
+<td>STEP 7: Displaying cross-references (V21: Displaying the
+cross-reference list; Show/Filter overlapping accesses; Inspector
+window) y Changing the instance type (página V20)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/displaying-cross-references">https://docs.tia.siemens.cloud/r/en-us/v21/displaying-cross-references</a></td>
+</tr>
+<tr class="odd">
+<td>S73</td>
+<td>Siemens AG</td>
+<td>Digital output module DQ 16x24VDC/0.5A HF (6ES7522-1BH01-0AB0),
+Manual 11/2015 (A5E35683409-AA)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/717/109480717/att_861355/v1/s71500_dq_16x24vdc_0_5a_hf_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/717/109480717/att_861355/v1/s71500_dq_16x24vdc_0_5a_hf_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>K02</td>
+<td>Hans Schrynemakers</td>
+<td>Structuring PLC Applications: Rockwell Studio 5000 vs. Siemens TIA
+Portal</td>
+<td><a
+href="https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal">https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal</a></td>
+</tr>
+<tr class="odd">
+<td>K03</td>
+<td>Hans Schrynemakers</td>
+<td>Why Your TIA Portal Projects are Always A Mess (And How to Fix
+It)</td>
+<td><a
+href="https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess">https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess</a></td>
+</tr>
+<tr class="even">
+<td>K04</td>
+<td>Hans Schrynemakers</td>
+<td>7 Strategies for Designing Troubleshooting-Friendly PLC
+Applications</td>
+<td><a
+href="https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications">https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications</a></td>
+</tr>
+<tr class="odd">
+<td>H01</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Programming (Beginner Intro)</td>
+<td><a
+href="https://www.youtube.com/watch?v=40wUdqGZ2rw">https://www.youtube.com/watch?v=40wUdqGZ2rw</a></td>
+</tr>
+<tr class="even">
+<td>H14</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Overlapping Access (Advanced Cross References)</td>
+<td><a
+href="https://www.youtube.com/watch?v=jj4vnTIWLak">https://www.youtube.com/watch?v=jj4vnTIWLak</a></td>
+</tr>
+<tr class="odd">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal</td>
+<td>libro del alumno</td>
+</tr>
+</tbody>
+</table></div>

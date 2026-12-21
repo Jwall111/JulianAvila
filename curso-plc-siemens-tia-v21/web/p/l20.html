@@ -1,0 +1,650 @@
+<blockquote>
+<p>Módulo M07 · Prerrequisitos: L03, L14, L16 · Duración estimada: 3 h ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Distinguir dirección IP, nombre de dispositivo PROFINET (PROFINET
+device name) y nombre convertido (converted name).</li>
+<li>Agregar una ET 200SP como IO device del <code>PLC_Estacion</code>
+(S7-1500, CPU 1511-1 PN) con su plan de nombres e IP.</li>
+<li>Instalar un GSDML de terceros y leer su versión en el nombre del
+archivo.</li>
+<li>Usar la vista de topología (topology view) para documentar
+puertos.</li>
+<li>Probar en S7-PLCSIM V21 la reacción a la falla de la estación (OB
+86), sabiendo qué no reproduce el simulador.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L03: configuraste la CPU 1511-1 PN y la tabla de tags
+<code>IO_Estacion</code>.</li>
+<li>L14: sabes arrancar una instancia de S7-PLCSIM y usar SIM
+tables.</li>
+<li>L16: conoces el buffer de diagnóstico, los OB de error y los eventos
+simulados de PLCSIM.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>En puesta en marcha, una de las primeras tareas que te encargarán es
+"levantar la red": que cada variador, terminal de válvulas o remota
+tenga nombre e IP y que el PLC la vea. Ahí se pierden horas por un
+nombre que TIA convirtió, una IP repetida o un GSDML de otra versión. La
+documentación de V21 es clara: el IO controller solo puede dirigirse a
+un IO device después de que este tiene nombre (S66). Sin nombre correcto
+no hay intercambio de datos, por buena que sea la IP.</p>
+<h2
+id="los-dos-identificadores-dirección-ip-y-nombre-de-dispositivo">Los
+dos identificadores: dirección IP y nombre de dispositivo</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Identificador</th>
+<th>Para qué sirve</th>
+<th>Quién lo asigna</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dirección IP</td>
+<td>Comunicación TCP/IP (programación, HMI, servidor web)</td>
+<td>Propiedades del módulo; a los IO devices se la asigna el IO
+controller al arrancar</td>
+</tr>
+<tr class="even">
+<td>Nombre de dispositivo PROFINET</td>
+<td>La "identidad" con la que el IO controller encuentra al IO
+device</td>
+<td>Proyecto y, además, guardado en el equipo real</td>
+</tr>
+</tbody>
+</table></div>
+<p>Según la documentación de V21 (S66), las IP de los IO devices se
+asignan automáticamente, normalmente al arrancar la CPU, con la máscara
+del IO controller y en orden ascendente desde su IP. Pero el IO
+controller solo puede dirigirse a un IO device <strong>después</strong>
+de que tenga nombre. Por eso el nombre es lo primero que revisas cuando
+"el PLC no ve la remota".</p>
+<h3 id="nombre-automático-y-nombre-convertido">Nombre automático y
+nombre convertido</h3>
+<p>Con la opción "Generate PROFINET device name automatically" activa,
+TIA Portal deriva el nombre PROFINET del nombre configurado de la CPU,
+el CP o el IM; mientras esté activa no puedes editar el nombre PROFINET
+directamente, y para fijarlo de forma independiente desactivas la opción
+(S66).</p>
+<p>El <strong>nombre convertido</strong> es el que realmente se carga en
+el equipo. TIA lo genera cuando el nombre no cumple la norma IEC
+61158-6-10 o empieza con número. Las reglas (S66):</p>
+<ul>
+<li>Una o varias etiquetas separadas por puntos; máximo 240 caracteres
+en total.</li>
+<li>Solo minúsculas, números, guion y punto; cada etiqueta hasta 63
+caracteres.</li>
+<li>No puede empezar ni terminar con guion, empezar con número, tener la
+forma n.n.n.n ni empezar con "port-xyz".</li>
+</ul>
+<p>Consecuencia práctica: un nombre de proyecto como
+<code>IO_Estacion</code> lleva mayúscula y guion bajo, así que TIA
+generará un nombre convertido distinto. No adivines cómo queda: léelo en
+el campo del nombre convertido y escríbelo tal cual en tu plan de red.
+Es el que tiene que coincidir en el equipo.</p>
+<h3 id="ip-en-el-proyecto-o-en-el-equipo">¿IP en el proyecto o en el
+equipo?</h3>
+<p>En la interfaz PROFINET eliges "IP address is set in the project" (se
+carga con el hardware) o "IP address is set directly at the device" (en
+línea, por programa con T_CONFIG en S7-1200/1500 o, en I-devices, desde
+el IO controller). La subred del IO device debe coincidir con la del IO
+controller (S66).</p>
+<h2
+id="asignar-el-nombre-en-el-equipo-real-lo-que-plcsim-no-hace">Asignar
+el nombre en el equipo real (lo que PLCSIM no hace)</h2>
+<p>PLCSIM no tiene un equipo físico que "bautizar", pero en planta es lo
+primero que harás. Según la documentación de V21 (S66):</p>
+<p><strong>En línea</strong></p>
+<ol type="1">
+<li>Conecta la PG/PC directamente a la subred Ethernet por la interfaz
+PROFINET.</li>
+<li>En la vista de redes (network view), abre el menú contextual de la
+subred o del IO device y elige "Assign device name".</li>
+<li>En el diálogo "Assign PROFINET device name" selecciona la interfaz
+PG/PC y el nombre de dispositivo en la lista superior.</li>
+<li>Selecciona el IO device en la tabla (puedes filtrarla) y usa "Flash
+LED" para confirmar físicamente cuál es.</li>
+<li>Haz clic en "Assign name".</li>
+</ol>
+<p><strong>Fuera de línea, con tarjeta de memoria</strong>: en el menú
+"Project", "SIMATIC Card Reader &gt; Save Device Name to Memory Card";
+al insertar la tarjeta en el IO device, este adopta el nombre (S66).</p>
+<p>Dos herramientas alternativas que vas a encontrar en planta son
+PRONETA y SIMATIC Automation Tool; el manual del S7-1200 G2 las menciona
+para asignar nombre e IP (S61). Y un recordatorio del simulador: STEP 7
+solo puede hacer parpadear LED en PLC físicos, no en una instancia
+simulada (S50, 4.7.2). "Flash LED" es una habilidad de planta, no de
+PLCSIM.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la documentación V21 agrega una
+nota para S7-1200: para asignar IP o nombre directamente, la CPU no debe
+estar protegida por contraseña; si está protegida contra escritura, no
+se puede (S66).</p>
+</blockquote>
+<h2 id="gsdml-cómo-entra-un-equipo-de-terceros-al-catálogo">GSDML: cómo
+entra un equipo de terceros al catálogo</h2>
+<p>Un equipo de otro fabricante entra al catálogo con su archivo
+<strong>GSDML</strong> (Generic Station Description Markup Language), un
+XML validado contra el esquema de PROFIBUS International (S66, S15). Su
+nombre te dice la versión; ejemplo de la documentación,
+<code>GSDML-V1.0-Siemens-ET200S-20030616.xml</code> (S66):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Parte</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GSDML</code></td>
+<td>Texto fijo</td>
+</tr>
+<tr class="even">
+<td><code>V1.0</code></td>
+<td>Versión del esquema GSDML</td>
+</tr>
+<tr class="odd">
+<td><code>Siemens</code></td>
+<td>Fabricante</td>
+</tr>
+<tr class="even">
+<td><code>ET200S</code></td>
+<td>Equipo</td>
+</tr>
+<tr class="odd">
+<td><code>20030616</code></td>
+<td>Versión del archivo en forma de fecha; sube al corregir errores o
+agregar funciones</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Instalación en V21</strong> (S66):</p>
+<ol type="1">
+<li>Cierra el editor de hardware y redes.</li>
+<li>Menú "Options" &gt; "Manage general station description files
+(GSD)".</li>
+<li>En la pestaña "Installed GSDs" selecciona la carpeta donde guardaste
+los archivos.</li>
+<li>Marca uno o varios archivos y haz clic en "Install". Opcional: "Save
+log file" para tener registro.</li>
+<li>"Close". Los equipos aparecen en el catálogo de hardware en
+"Additional field devices &gt; PROFINET IO". Los GSD se guardan con el
+proyecto.</li>
+</ol>
+<p>Fuente segura siempre: la página de descargas del fabricante. Un
+GSDML de un foro puede ser de otra revisión de hardware.</p>
+<h2 id="topología-qué-puerto-va-con-cuál">Topología: qué puerto va con
+cuál</h2>
+<p>La vista de redes muestra subredes lógicas; la de topología, todos
+los componentes Ethernet (switches y cables incluidos) y sus puertos.
+Sirve para <strong>mostrar</strong> interconexiones y diagnóstico de
+puertos, <strong>configurarlas</strong> y <strong>comparar</strong> la
+topología planeada con la real; la vista de tabla tiene las pestañas
+"Topology overview" y "Topology comparison" (S66).</p>
+<p>Te importa porque reemplazar un equipo sin medio intercambiable
+(cambiar una remota dañada sin reasignar el nombre a mano) exige puertos
+interconectados en el proyecto y equipos con LLDP (S66). Para leer la
+topología en línea, el equipo necesita IP válida y tu PC debe estar en
+su subred (S66).</p>
+<h2 id="límites-de-la-cpu-1511-1-pn-como-io-controller">Límites de la
+CPU 1511-1 PN como IO controller</h2>
+<p>Datos de la hoja técnica de Siemens (versión SIPLUS
+6AG1511-1AL03-2AB0, basada en la 6ES7511-1AL03-0AB0, edición
+13-feb-2026; S90). Si en L03 elegiste otra referencia, consulta su
+hoja.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Dato</th>
+<th>Valor</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Interfaces PROFINET</td>
+<td>1 (X1), con 2 puertos y switch integrado</td>
+<td>S90</td>
+</tr>
+<tr class="even">
+<td>IO devices conectables</td>
+<td>Hasta 128 (de ellos, hasta 64 con IRT); en total hasta 512
+periféricos descentralizados por AS-i, PROFIBUS o PROFINET</td>
+<td>S90</td>
+</tr>
+<tr class="odd">
+<td>Funciona como IO device (I-device)</td>
+<td>Sí; como shared device, hasta 4 IO controllers</td>
+<td>S90</td>
+</tr>
+</tbody>
+</table></div>
+<p>Más IO devices y equipos lentos alargan el arranque; si el tiempo de
+configuración es muy corto aparecen falsas fallas de estación, según el
+manual del G2 (S61). El tiempo de actualización se configura por equipo
+en "Advanced options &gt; Realtime settings &gt; IO cycle", con
+"Calculate update time automatically" o "Set update time manually" (S61)
+[ruta tomada del manual del S7-1200 G2 V1.0.1 (04/2025); es una
+propiedad del IO device, pendiente confirmar en V21 con S7-1500].</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la CPU 1214C G2 maneja hasta 31
+IO devices con máximo 512 submódulos; 30 si además es I-device y 29 si
+es I-device compartido (S61, S60). Tiene 2 puertos PROFINET con IRT
+(S60). Ajusta la fila 8 del checklist.</p>
+</blockquote>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p><strong>Qué vas a simular</strong>: la ET 200SP
+<code>IO_Estacion</code> conectada al <code>PLC_Estacion</code> (CPU
+1511-1 PN), y la reacción del programa cuando la estación falla.</p>
+<ol type="1">
+<li><strong>Agregar la estación</strong>. En la vista de redes, del
+catálogo de hardware abre "Distributed I/O &gt; ET 200SP &gt; Interface
+modules &gt; PROFINET" y arrastra el módulo de interfaz que corresponda
+a tu catálogo [ruta del catálogo tomada del manual del G2 (S61); el
+catálogo de hardware es el mismo para cualquier CPU, confírmala en tu
+V21]. Agrégale los módulos de E/S digitales y analógicos necesarios para
+la lista de E/S de <code>convenciones.md</code> (la CPU 1511-1 PN no
+tiene E/S integradas, así que todas las señales de campo viven en la ET
+200SP). Nómbrala <code>IO_Estacion</code>.</li>
+<li><strong>Asignar el IO controller</strong>. En la estación, clic
+derecho en el enlace "Not assigned" &gt; "Assign new IO controller" y
+elige <code>PLC_Estacion</code> (S61). La vista de redes muestra la
+subred y el sistema IO.</li>
+<li><strong>Plan de red</strong>. Ejemplo de
+<code>convenciones.md</code>: <code>PLC_Estacion</code> 192.168.0.1;
+<code>IO_Estacion</code> 192.168.0.2; <code>HMI_Estacion</code>
+192.168.0.10; <code>PLC_Supervisor</code> 192.168.0.20 (se usa en L21).
+Anota el nombre convertido de cada equipo.</li>
+<li><strong>Mover los tags</strong>. En la tabla
+<code>IO_Estacion</code>, reasigna las direcciones de los tags a las del
+ET 200SP. Como el programa usa nombres simbólicos (L03), no cambias una
+sola red.</li>
+<li><strong>Diagnóstico de la estación</strong>. Agrega el OB de falla
+de rack o estación ("Rack or Station Failure", OB 86) y el DB global
+<code>DB_Diag</code> con un Bool <code>ioStationOk</code> (valor de
+arranque TRUE). Código abajo.</li>
+<li><strong>Compilar y simular</strong>. Compila hardware y software.
+Selecciona <code>PLC_Estacion</code> y usa "Online" &gt; "Simulation"
+&gt; "Start" (S65). Carga en la instancia de PLCSIM y pasa a RUN.</li>
+<li><strong>Probar E/S</strong>. En una SIM table, cambia
+<code>bottleAtFill</code> y confirma en el programa que la entrada llega
+con su nombre simbólico.</li>
+<li><strong>Provocar la falla</strong>. En una SIM view de PLCSIM V21,
+agrega un evento "Rack or station failure (OB 86)", enlázalo a la
+instancia de <code>PLC_Estacion</code>, pon en LADDR el identificador de
+hardware (Hardware Identifier) de la estación, que encuentras en las
+constantes de sistema de sus propiedades, y elige la causa "Rack or
+station error occurred" (S50, 6.4.1-6.4.4). Dispara el evento. Observa:
+entrada en el buffer de diagnóstico, ejecución del OB 86,
+<code>"DB_Diag".ioStationOk</code> en FALSE y <code>FB_Station</code>
+pasando a <code>FAULT</code>.</li>
+<li><strong>Recuperar</strong>. Dispara el mismo evento con la causa
+"Rack or station error resolved" (S50, 6.4.4). Verifica que
+<code>ioStationOk</code> vuelve a TRUE y que la máquina espera reset.
+Hegamurl muestra estos pasos con una S7-1500 en PLCSIM V20 (H11,
+00:57-01:55, 05:47-06:42 y 07:39).</li>
+</ol>
+<p><strong>Resultado esperado</strong>: ante la falla de la remota,
+salidas a estado seguro y alarma; al recuperarse, la estación queda sana
+pero la máquina no arranca sola.</p>
+<p><strong>Lo que PLCSIM no reproduce</strong>: asignación del nombre en
+el equipo, "Flash LED" (S50, 4.7.2), LLDP y topología real, tiempos de
+actualización reales y cableado. Eso queda en tu checklist de puesta en
+marcha.</p>
+<pre class="scl"><code>// OB 86 &quot;Rack or Station Failure&quot; de PLC_Estacion
+// #LADDR y #Event_Class son variables de arranque del OB.
+// La constante de hardware de la estación está en la tabla de tags estándar,
+// pestaña &quot;System constants&quot;. El nombre de abajo es ilustrativo:
+// usa el que generó TIA en tu proyecto.
+IF #LADDR = &quot;IO_Estacion~IODevice&quot; THEN
+    // 16#39 = evento entrante (la estación falló); 16#38 = saliente.
+    // Valores documentados en el manual del S7-1200 G2 (S61). Para S7-1500,
+    // Siemens confirma que el OB 86 se llama en el evento entrante y en el
+    // saliente (S92); los pasos 8 y 9 de arriba comprueban el valor en tu CPU.
+    &quot;DB_Diag&quot;.ioStationOk := (#Event_Class &lt;&gt; 16#39);
+END_IF;</code></pre>
+<p>Cómo validar el código con el simulador: si en el paso 8
+<code>ioStationOk</code> no cae a FALSE, o en el paso 9 no regresa a
+TRUE, revisa primero que LADDR del evento sea el de la estación y,
+después, el valor de <code>Event_Class</code> en la ayuda del OB 86 de
+tu CPU (selecciona el OB y presiona F1). En <code>FB_Station</code>, la
+condición de falla incluye <code>NOT "DB_Diag".ioStationOk</code> (la
+transición a <code>FAULT</code> la definiste en L10).</p>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable que hace crecer el proyecto <code>EstacionLlenado</code> y
+el portafolio:</p>
+<ol type="1">
+<li>Las E/S de la estación pasan a <code>IO_Estacion</code> (ET 200SP) y
+el programa compila sin cambios en la lógica.</li>
+<li><code>docs/red.md</code> en tu repositorio, con la tabla de la
+herramienta de abajo llena (equipo, nombre de proyecto, nombre
+convertido, IP, máscara, puerto/vecino).</li>
+<li>OB 86 y <code>DB_Diag</code> funcionando, con la prueba de falla y
+recuperación de estación registrada (captura del buffer de diagnóstico y
+del estado <code>FAULT</code>).</li>
+<li>Si tienes acceso al GSDML de un equipo real (variador o terminal de
+válvulas de la planta donde trabajaste), instálalo y registra en
+<code>docs/red.md</code> el nombre completo del archivo, su versión de
+esquema y su fecha. Si no, deja la fila con "pendiente".</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Cambiar la IP "para que el PLC la vea"</strong> cuando el
+problema es el nombre (S66).</li>
+<li><strong>Asignar al equipo el nombre del proyecto y no el
+convertido</strong> (S66).</li>
+<li><strong>Nombres duplicados</strong>, o una remota de repuesto con el
+nombre de otra máquina.</li>
+<li><strong>GSDML de otra versión</strong> o de un sitio no
+oficial.</li>
+<li><strong>Instalar GSD con el editor de hardware abierto</strong> (S66
+pide cerrarlo).</li>
+<li><strong>Creer que PLCSIM validó la red</strong>: validó tu lógica de
+diagnóstico.</li>
+<li><strong>LADDR equivocado en el evento de PLCSIM</strong>: el OB 86
+corre, pero tu <code>IF</code> no reconoce la estación (S50,
+6.4.2).</li>
+<li><strong>No tener OB 86</strong> (ver L16).</li>
+</ul>
+<h2 id="checklist-de-puesta-en-marcha-profinet">Checklist de puesta en
+marcha PROFINET</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Verificación</th>
+<th>Cómo</th>
+<th>Hecho</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Plan de IP en una sola subred, sin duplicados</td>
+<td>Tabla de <code>docs/red.md</code></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Nombre convertido de cada equipo anotado</td>
+<td>Propiedades de la interfaz PROFINET</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>GSDML de fuente oficial, versión anotada</td>
+<td>Nombre del archivo</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Puertos interconectados en la vista de topología</td>
+<td>Topology overview</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Nombre asignado en cada equipo real</td>
+<td>"Assign device name" + "Flash LED"</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Topología planeada = real</td>
+<td>Topology comparison</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>OB 86 y reacción segura probadas (falla y recuperación)</td>
+<td>PLCSIM + evento "Rack or station failure"</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Número de IO devices dentro del límite de la CPU</td>
+<td>128 en CPU 1511-1 PN (S90); 31 en 1214C G2</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>El IO controller encuentra al IO device por su nombre; la IP viene
+después. Nombre faltante o distinto = sin intercambio de datos.</li>
+<li>El nombre que se carga es el convertido; léelo y documéntalo.</li>
+<li>El GSDML se identifica por esquema, fabricante, equipo y fecha;
+instálalo desde la fuente del fabricante con el editor cerrado.</li>
+<li>La vista de topología documenta y compara puertos; es la base del
+reemplazo de equipos sin reconfigurar.</li>
+<li>PLCSIM V21 simula el evento de falla de estación (OB 86) con su
+LADDR; prueba tu reacción, no la red física.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Qué identifica a un IO device frente a su IO controller en
+PROFINET?</li>
+<li>Tu estación se llama <code>IO_Estacion</code> en el proyecto. ¿Qué
+nombre debes asignar al equipo real y dónde lo consultas?</li>
+<li>Lee <code>GSDML-V2.4-Fabricante-Valvulas-20250310.xml</code>: ¿qué
+significa cada parte?</li>
+<li>¿Cuántos IO devices puede manejar la CPU 1511-1 PN y cuántos de
+ellos con IRT? ¿Y una 1214C G2 que además es I-device?</li>
+<li>Menciona dos cosas que PLCSIM no te permite validar de una red
+PROFINET.</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Su nombre de dispositivo PROFINET. El IO controller solo puede
+dirigirse a un IO device que ya tiene nombre; la IP se asigna
+automáticamente al arrancar, a partir de la del controlador (S66).</li>
+<li>El nombre convertido, porque <code>IO_Estacion</code> tiene
+mayúsculas y guion bajo, que no están permitidos. Lo lees en las
+propiedades de la interfaz PROFINET; es el que se carga en el equipo
+(S66).</li>
+<li><code>GSDML</code> texto fijo; <code>V2.4</code> versión del
+esquema; <code>Fabricante</code> fabricante; <code>Valvulas</code>
+equipo; <code>20250310</code> versión del archivo en forma de fecha;
+<code>.xml</code> extensión (S66). El ejemplo es inventado para
+practicar.</li>
+<li>Hasta 128 IO devices, de ellos hasta 64 con IRT (S90). En la 1214C
+G2, el máximo baja de 31 a 30 si la CPU es I-device (S61).</li>
+<li>Por ejemplo: la asignación del nombre en el equipo, "Flash LED", la
+topología real con LLDP, los tiempos de actualización reales y el
+cableado (S50, 4.7.2).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>: cap. 14, págs. 360-364 (conexiones y Devices
+&amp; networks). Escrito para V17.</li>
+<li><strong>Hegamurl</strong>: H03 "Hardware Configuration", 02:25 (CPU
+con interfaz PN); H11 "PLC Simulation Hardware Events", 00:57-01:55
+(tipos de evento, incluida la falla de estación), 05:47-06:42 (provocar
+falla) y 07:39 (reparar). Grabado con S7-1500 en V20.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nombre convertido y sus reglas, "Generate PROFINET device name
+automatically", IP automática, "Assign PROFINET device name", "Flash
+LED", "Assign name", "SIMATIC Card Reader &gt; Save Device Name to
+Memory Card", "Manage general station description files (GSD)",
+"Installed GSDs", "Additional field devices &gt; PROFINET IO", pestañas
+de topología</td>
+<td>Verificado en páginas /v21/ (S66)</td>
+</tr>
+<tr class="even">
+<td>"Online" &gt; "Simulation" &gt; "Start"</td>
+<td>Verificado en V21 (S65)</td>
+</tr>
+<tr class="odd">
+<td>Evento "Rack or station failure (OB 86)" en PLCSIM V21, causas
+"occurred/resolved", LADDR = Hardware Identifier; LED no parpadean en
+simulación</td>
+<td>Verificado en la ayuda de S7-PLCSIM V21 (S50, 4.7.2 y 6.4)</td>
+</tr>
+<tr class="even">
+<td>Límites de la CPU 1511-1 PN (128/64 IO devices, 1 interfaz con 2
+puertos, shared device con 4 IO controllers)</td>
+<td>Hoja técnica Siemens de la variante SIPLUS basada en
+6ES7511-1AL03-0AB0 (S90) [fuente única; confirma con la hoja de la
+referencia exacta de tu L03]</td>
+</tr>
+<tr class="odd">
+<td>Ruta del catálogo ET 200SP, "Assign new IO controller"</td>
+<td>Manual del S7-1200 G2 V1.0.1 (S61) [pendiente confirmar en V21 con
+S7-1500]</td>
+</tr>
+<tr class="even">
+<td>"Advanced options &gt; Realtime settings &gt; IO cycle"</td>
+<td>S61 [pendiente confirmar en V21]</td>
+</tr>
+<tr class="odd">
+<td><code>Event_Class</code> 16#39 (entrante) y 16#38 (saliente)</td>
+<td>Documentado para S7-1200 G2 (S61). Para S7-1500 solo se confirmó que
+el OB 86 se llama en ambos eventos (S92); el valor se valida con los
+pasos 8 y 9 [no verificado en documentación S7-1500]</td>
+</tr>
+<tr class="even">
+<td>Nombre de la constante de sistema de la estación</td>
+<td>No verificado: el código usa un nombre ilustrativo</td>
+</tr>
+<tr class="odd">
+<td>Límites de la 1214C G2 (31/30/29)</td>
+<td>S61, S60 (manual de la época V20)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S66</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21, Editing devices and networks: Assigning addresses and
+names to PROFINET devices; Assigning the device name and IP address; GSD
+files for IO devices; Installing the GSD file; Overview of the topology
+view</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-the-device-name-and-ip-address">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-the-device-name-and-ip-address</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-addresses-and-names-to-profinet-devices">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-addresses-and-names-to-profinet-devices</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/installing-the-gsd-file">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/installing-the-gsd-file</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/configure-networks/displaying-and-configuring-topology/overview-of-the-topology-view">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/configure-networks/displaying-and-configuring-topology/overview-of-the-topology-view</a></td>
+</tr>
+<tr class="even">
+<td>S50</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
+(A5E46238743-AJ), 4.7.2 y 6.4</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S90</td>
+<td>Siemens AG</td>
+<td>Hoja técnica SIPLUS S7-1500 CPU 1511-1 PN 6AG1511-1AL03-2AB0 (basada
+en 6ES7511-1AL03-0AB0), 13-feb-2026 (en alemán)</td>
+<td><a
+href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S92</td>
+<td>Siemens AG (Application Example 98210758)</td>
+<td>Diagnostics in User Program with S7-1500, V2.0, 09/2025 (TIA Portal
+V20), cap. 4.8 "Rack or station failure [OB86]"</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/758/98210758/att_1343037/v1/98210758_Alarm_instructions_in_the_User_Program_with_S7_1500_TIAV20_V20_en.pdf">https://cache.industry.siemens.com/dl/files/758/98210758/att_1343037/v1/98210758_Alarm_instructions_in_the_User_Program_with_S7_1500_TIAV20_V20_en.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S15</td>
+<td>Siemens AG</td>
+<td>GSD files for IO devices (STEP 7 V21.1)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21.1/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices?contentId=PHM_apy_TPKROGK2QnYy~A">https://docs.tia.siemens.cloud/r/en-us/v21.1/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices?contentId=PHM_apy_TPKROGK2QnYy~A</a></td>
+</tr>
+<tr class="even">
+<td>S61</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1200 G2 Programmable Logic Controller, System Manual
+V1.0.1 (04/2025), cap. 5.6 PROFINET</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S60</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1200 G2 Technical Data and Applications (presentación,
+2026)</td>
+<td><a
+href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S65</td>
+<td>Siemens AG</td>
+<td>TIA Portal V21: Simulating devices with S7-PLCSIM / Starting the
+simulation</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation">https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation</a></td>
+</tr>
+<tr class="odd">
+<td>S20</td>
+<td>Siemens AG (SCE)</td>
+<td>SCE course overview 2026 (PROFINET en la progresión oficial)</td>
+<td><a
+href="https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>H03</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Hardware Configuration</td>
+<td><a
+href="https://www.youtube.com/watch?v=lqHIKYUWXvs">https://www.youtube.com/watch?v=lqHIKYUWXvs</a></td>
+</tr>
+<tr class="odd">
+<td>H11</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation Hardware Events (PLCSIM S7-1500 V20)</td>
+<td><a
+href="https://www.youtube.com/watch?v=UWGL6ilusJs">https://www.youtube.com/watch?v=UWGL6ilusJs</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>

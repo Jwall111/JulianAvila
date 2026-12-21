@@ -1,0 +1,771 @@
+<blockquote>
+<p>Módulo M06 · Prerrequisitos: L16, L17 · Duración estimada: 3-4 h ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ul>
+<li>Diseñar un catálogo de alarmas de la estación (texto, clase, causa,
+acción del operador).</li>
+<li>Configurar alarmas discretas y analógicas en WinCC Unified V21 con
+sus disparadores.</li>
+<li>Elegir la clase de alarma correcta según si debe acusarse o no.</li>
+<li>Mostrar alarmas con el control de alarmas (alarm control), el
+indicador (alarm indicator) y la línea de alarmas (alarm line).</li>
+<li>Generar una alarma desde el PLC con <code>Program_Alarm</code> en tu
+S7-1500 y hacerla llegar al runtime Unified, y saber qué aporta
+ProDiag.</li>
+<li>Decidir, alarma por alarma, si conviene definirla en la HMI o en el
+PLC.</li>
+</ul>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L16: <code>DB_Diag.ioFault</code> y el estado <code>FAULT</code> en
+<code>FB_Station</code>.</li>
+<li>L17: <code>HMI_Estacion</code> (MTP700 Unified Comfort) simulando
+con PLCSIM y <code>PLC_Estacion</code> (CPU 1511-1 PN); L18: pantalla
+<code>Alarms</code>.</li>
+<li>L12: nivel del tanque escalado en litros.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>Una alarma es un mensaje para alguien que está ocupado. "Error 3" no
+le dice nada al operador de turno nocturno; "Atasco en estación de
+llenado: botella no llegó a B2 en 5 s. Retire la botella y presione
+Reset" le dice qué pasó, dónde y qué hacer. En mantenimiento seguro te
+tocó llegar a una máquina con 40 alarmas activas y ninguna útil. El
+diseño de alarmas es donde se nota quién pensó en el operador.</p>
+<p>Una alarma que "parpadea" cada segundo no solo molesta: para el
+Unified Basic Panel, Siemens indica que escribir demasiadas alarmas en
+poco tiempo al buffer reduce la vida de la memoria interna y recomienda
+revisar cantidad y frecuencia (S52, cap. 8.13) [verificado en V20 para
+Unified Basic; no verificado para tu Unified Comfort]. Aunque tu panel
+sea otro, el criterio es el mismo: alarmas que oscilan se filtran en la
+PLC.</p>
+<h2 id="tipos-de-alarma-en-unified-v21">Tipos de alarma en Unified
+V21</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Tipo</th>
+<th>Qué es</th>
+<th>Dónde se configura</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Discreta (discrete alarm)</td>
+<td>Cambio de estado de un bit de un tag</td>
+<td>Editor "HMI alarms", pestaña "Discrete alarms"</td>
+<td>S57</td>
+</tr>
+<tr class="even">
+<td>Analógica (analog alarm)</td>
+<td>Violación de un límite de un valor</td>
+<td>Editor "HMI alarms", pestaña "Analog Alarms"</td>
+<td>S57</td>
+</tr>
+<tr class="odd">
+<td>Alarma de PLC definida por el usuario</td>
+<td>Se crea en STEP 7 y la PLC la envía a la HMI con sello de tiempo y
+valores</td>
+<td>STEP 7 (gestión central de alarmas en la PLC)</td>
+<td>S57</td>
+</tr>
+<tr class="even">
+<td>Alarmas de sistema</td>
+<td>Estados del dispositivo y del controlador (comunicación,
+operación)</td>
+<td>Predefinidas</td>
+<td>S57</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Alarmas desde el PLC en tu caso.</strong> La página de V21
+"User-defined PLC alarms (RT Unified)" dice que WinCC Unified admite
+alarmas de PLC solo desde una <strong>SIMATIC S7-1500</strong>,
+actualizadas automáticamente por la gestión central de alarmas de la
+PLC, a partir de firmware 2.0 (S57, S85). Tu 1511-1 PN con FW V4.1
+cumple. Por eso en esta lección usas <strong>las dos vías</strong>:
+alarmas HMI (discretas y analógicas) alimentadas por bits y valores que
+calcula la PLC, y alarmas generadas en el PLC con
+<code>Program_Alarm</code> (sección "Alarmas desde el PLC" más
+abajo).</p>
+<h2 id="clases-de-alarma">Clases de alarma</h2>
+<p>La clase define el aspecto (colores y parpadeo por estado) y el
+modelo de acuse: sin acuse, acuse simple, o acuse y confirmación (S57).
+Estados con color configurable: Incoming, Incoming/outgoing,
+Incoming/acknowledged, Incoming/outgoing/acknowledged.</p>
+<p>Clases predefinidas útiles para la estación (S57, "Alarm classes (RT
+Unified)"):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Clase</th>
+<th>Acuse</th>
+<th>Uso en la estación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Alarm</code></td>
+<td>Debe acusarse</td>
+<td>Fallas que detienen la máquina (<code>FAULT</code>)</td>
+</tr>
+<tr class="even">
+<td><code>Warning</code></td>
+<td>Debe acusarse</td>
+<td>Condiciones que requieren atención sin parar (nivel bajo)</td>
+</tr>
+<tr class="odd">
+<td><code>Notification</code></td>
+<td>No requiere acuse</td>
+<td>Avisos de operación (receta cambiada)</td>
+</tr>
+<tr class="even">
+<td><code>Information</code></td>
+<td>Sin estado saliente, sin acuse, solo registro</td>
+<td>Eventos para la bitácora</td>
+</tr>
+<tr class="odd">
+<td><code>AlarmWithReset</code> / <code>WarningWithReset</code></td>
+<td>Acuse y reset</td>
+<td>Cuando el proceso exige confirmación explícita</td>
+</tr>
+</tbody>
+</table></div>
+<p>Las clases predefinidas están protegidas contra escritura y no se
+borran; puedes cambiar colores. Puedes crear clases propias (nombre,
+máquina de estados, prioridad, registro opcional) (S57). Si usas el
+Unified Basic Panel alternativo, admite hasta 32 clases (S52, V20).</p>
+<h2 id="configurar-una-alarma-discreta">Configurar una alarma
+discreta</h2>
+<p>Procedimiento V21 (S57, "Configuring discrete alarms" y "Configure
+trigger"):</p>
+<ol type="1">
+<li>Abre el editor <strong>"HMI alarms"</strong>, pestaña
+<strong>"Discrete alarms"</strong>, doble clic en "<Add>". Nombre de
+hasta 128 caracteres.</li>
+<li>En el Inspector, "Properties &gt; General": clase (por defecto
+"Alarm") y prioridad 0-16.</li>
+<li>En "Properties &gt; Trigger": elige el <strong>tag</strong> y el
+<strong>bit</strong> que disparan la alarma; opcionalmente, flanco de
+subida o de bajada.</li>
+</ol>
+<p>Tipos permitidos para el tag de disparo: Bool; Byte, Word, DWord,
+LWord; arreglos de Byte/Word/DWord/LWord; arreglos de enteros con y sin
+signo (S57). <strong>Cada uso de un tag de disparo requiere un bit
+distinto.</strong> S01 indica que V21 amplía las alarmas discretas a
+tags enteros; la lista de tipos que leí lo refleja en arreglos de
+enteros [detalle de tipos escalares no verificado].</p>
+<p>Tip oficial: puedes crear las alarmas discretas desde el editor "HMI
+tags", pestaña "Discrete alarms" del tag (S57).</p>
+<h2 id="configurar-una-alarma-analógica">Configurar una alarma
+analógica</h2>
+<ol type="1">
+<li>"HMI alarms" &gt; pestaña <strong>"Analog Alarms"</strong> &gt;
+"<Add new>"; clase y prioridad.</li>
+<li>"Properties &gt; Trigger": tag y límite; tipos permitidos: Int,
+Real, LReal, SInt, USInt, UInt, UDInt, ULInt.</li>
+<li>Modo ("Mode"): Less, Greater, Equal, Not equal, Less or equal,
+Greater or equal (S57).</li>
+</ol>
+<p>Restricciones (S57): un tag solo puede vigilarse con un procedimiento
+de alarma (analógico <strong>o</strong> discreto); no uses los tags de
+disparo para otra cosa. Histéresis y retardo no aparecen en las páginas
+V21 que leí [no verificado]: si el nivel oscila en el límite, filtra en
+la PLC.</p>
+<h2 id="mostrar-alarmas">Mostrar alarmas</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Objeto</th>
+<th>Qué hace (V21)</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Alarm control</td>
+<td>Lista de alarmas con acuse, filtros, columnas, alarmas
+registradas</td>
+<td>S57</td>
+</tr>
+<tr class="even">
+<td>Alarm indicator</td>
+<td>Icono + contador de alarmas pendientes; modo pop-up (por defecto) o
+"Show always"; evento "Alarm state - button touched" para abrir el
+control de alarmas, por ejemplo con la función de sistema
+"OpenAlarmControlFromIndicator"</td>
+<td>S57</td>
+</tr>
+<tr class="odd">
+<td>Alarm line</td>
+<td>Una línea con hasta 3 alarmas activas; solo muestra, <strong>no
+permite seleccionar ni acusar</strong>; soportado desde V20 Upd2; no se
+puede usar dentro de faceplates</td>
+<td>S57</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ninguna de estas páginas indica qué paneles los soportan [no
+verificado por panel]; compruébalo al insertarlos en tu MTP700 Unified
+Comfort. Si usas el Unified Basic Panel alternativo, recuerda que admite
+5 objetos de "Controls" por pantalla (S52, V20).</p>
+<p>Diseño recomendado: alarm indicator y alarm line en la barra común
+(<code>FP_NavBar</code> de L18 no puede contener la alarm line, porque
+no se admite en faceplates; ponla directamente en cada pantalla o en un
+área común), y el alarm control completo en la pantalla
+<code>Alarms</code>.</p>
+<h2 id="lado-plc-bits-de-alarma-con-criterio">Lado PLC: bits de alarma
+con criterio</h2>
+<pre class="scl"><code>// En FB_Station: palabra de alarmas para la HMI (no se enclava aquí;
+// el enclavamiento de la falla lo hace la maquina de estados en FAULT)
+&quot;DB_Hmi&quot;.alarms.word1.%X0 := #statJamDetected;            // A01 atasco B2
+// %X1 reservado: A02 (falla de E/S) se genera en el PLC con instAlarmIoFault (Program_Alarm)
+&quot;DB_Hmi&quot;.alarms.word1.%X2 := NOT &quot;eStopOk&quot;;               // A03 paro de emergencia
+&quot;DB_Hmi&quot;.alarms.word1.%X3 := #statCapperTimeout;          // A04 cilindro no llega
+&quot;DB_Hmi&quot;.alarms.word1.%X4 := #statLevelFrozen;            // A05 nivel sin cambio al llenar</code></pre>
+<p>(<code>alarms.word1</code> es un <code>Word</code> en
+<code>DB_Hmi</code>; los <code>#stat...</code> son los bits de
+supervisión que creaste en L05, L10 y L12, con tus nombres.) Un bit por
+alarma, nunca reutilizado, y el texto de la alarma documenta el número.
+Un bit reservado se queda reservado: no lo reasignes a otra alarma.</p>
+<h2 id="alarmas-desde-el-plc-program_alarm-y-gestión-central">Alarmas
+desde el PLC: Program_Alarm y gestión central</h2>
+<p>Con una S7-1500 la alarma puede nacer en el programa, no en la HMI.
+Ventajas que documenta Siemens para Unified: la PLC envía la alarma con
+su sello de tiempo y valores de proceso, la clase se asigna en STEP 7, y
+con la actualización automática ya no tienes que volver a cargar la HMI
+cuando cambias alarmas del PLC (S57, S85).</p>
+<p><strong>Paso 1: crear la alarma en el FB</strong> (S86, "Creating
+program alarms (S7-1500)"):</p>
+<ol type="1">
+<li>Abre el FB donde vive la condición (para la estación,
+<code>FB_Station</code>).</li>
+<li>Inserta la llamada a <strong><code>Program_Alarm</code></strong>,
+que está en la task card "Instructions", en <strong>"Extended
+instructions" &gt; "Alarms"</strong>. La interfaz de la alarma se crea
+automáticamente en el área "Static" del FB, es decir, como
+multiinstancia.</li>
+<li>Si quieres, renómbrala en el diálogo que aparece. Para seguir la
+convención de multiinstancias (<code>inst</code>), usa
+<code>instAlarmIoFault</code>.</li>
+<li>En S7-1500 debes indicar la <strong>clase de alarma</strong> al
+crearla (S86).</li>
+</ol>
+<p>La página V21 que leí no nombra los parámetros de entrada de
+<code>Program_Alarm</code> ni describe los valores asociados [no
+verificado]: conecta la entrada de disparo que TIA muestra en la llamada
+a <code>"DB_Diag".ioFault</code> y escribe el texto de la alarma en el
+editor de alarmas del PLC. No uses valores asociados hasta revisarlos en
+la ayuda de tu instalación.</p>
+<p><strong>Paso 2: activar la gestión central y la actualización
+automática</strong> (S85, "Configuring automatic updates of PLC alarms
+on the HMI device"):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Requisito</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conexión HMI entre el panel y una S7-1500 (desde FW 2.0)</td>
+<td>Conexión de L17</td>
+</tr>
+<tr class="even">
+<td>Opción <strong>"Central alarm management in the PLC"</strong>
+activa</td>
+<td>Propiedades de la CPU</td>
+</tr>
+<tr class="odd">
+<td>Alarmas de PLC configuradas en STEP 7 y un alarm control en la
+HMI</td>
+<td>Paso 1 y pantalla <code>Alarms</code></td>
+</tr>
+<tr class="even">
+<td>Los mismos idiomas (tres o menos) en la PLC y en la HMI</td>
+<td>Idiomas del proyecto</td>
+</tr>
+<tr class="odd">
+<td>Opción <strong>"Automatic update"</strong> activa para esa
+conexión</td>
+<td>"Runtime settings" del panel; Siemens indica que viene activa por
+defecto para conexiones S7-1500</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sin "Automatic update", la HMI no recibe alarmas de PLC por esa
+conexión; si falta un texto en el idioma del panel, verás "##Text
+missing##" (S85). Las clases de visualización (display classes),
+asignadas en STEP 7, deciden qué panel muestra qué alarmas; puedes
+activar hasta 17 por dispositivo (S57).</p>
+<p><strong>Qué no verifiqué:</strong> que las alarmas de
+<code>Program_Alarm</code> lleguen al runtime Unified cuando la PLC es
+una instancia de S7-PLCSIM [no verificado en PLCSIM]. Es el paso 6 del
+ejemplo.</p>
+<h3 id="prodiag-en-una-frase-y-su-licencia">ProDiag en una frase (y su
+licencia)</h3>
+<p>ProDiag es la supervisión de máquina integrada en STEP 7 para
+S7-1500: defines supervisiones sobre operandos y STEP 7 genera las
+alarmas. Requisitos en V21: <strong>STEP 7 Professional</strong> y
+<strong>CPU S7-1500 con firmware V2.0 o superior</strong> (S87).
+Licencia: solo se cuenta el número de supervisiones instanciadas en el
+código; <strong>las primeras 25 son gratuitas</strong> y después se
+necesita una licencia por cada bloque de hasta 250 (S87). V21 agrega
+nombre y etiqueta de instancia por supervisión para textos de alarma más
+claros (S01). En este curso no lo implementas: con la estación cabes en
+el límite gratuito, pero ProDiag merece su propio proyecto. Bee lo trata
+en el cap. 12.</p>
+<h3 id="alarma-hmi-o-alarma-de-plc">¿Alarma HMI o alarma de PLC?</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Criterio</th>
+<th>Alarma HMI (discreta/analógica)</th>
+<th>Alarma de PLC (<code>Program_Alarm</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dónde se define el texto</td>
+<td>Proyecto de la HMI</td>
+<td>Programa de la PLC</td>
+</tr>
+<tr class="even">
+<td>Sello de tiempo</td>
+<td>El del panel al detectar el cambio</td>
+<td>El de la PLC, con valores de proceso (S57)</td>
+</tr>
+<tr class="odd">
+<td>Cambiar una alarma</td>
+<td>Recargar la HMI</td>
+<td>Con "Automatic update", sin recargar la HMI (S85)</td>
+</tr>
+<tr class="even">
+<td>Varios paneles ven la misma alarma</td>
+<td>Se configura en cada HMI</td>
+<td>Una vez en la PLC; clases de visualización por panel</td>
+</tr>
+<tr class="odd">
+<td>Aplica a</td>
+<td>Cualquier PLC conectada</td>
+<td>S7-1500 (FW ≥ 2.0) con Unified (S57)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Decisión de diseño para la estación: las alarmas de proceso que ya
+calculas en bits (atasco, cilindro, nivel) quedan como alarmas HMI, para
+que practiques ambas configuraciones; la falla de E/S (A02), que nace en
+el OB82 de L16, pasa a ser alarma de PLC con
+<code>instAlarmIoFault</code>. <strong>Una alarma vive en un solo
+lugar</strong>: por eso el bit 1 de <code>alarms.word1</code> queda
+reservado.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la guía de migración de la G2
+dice que sus instrucciones de alarma tienen "S7-1500 functionality"
+(S16), pero la página V21 de Unified solo admite alarmas de PLC desde
+S7-1500 y aclara que las S7-1200 no soportan la gestión central de
+alarmas (S57, S85). No verifiqué si una G2 entrega alarmas de PLC a un
+runtime Unified [no verificado para G2]: con la G2, usa alarmas HMI
+alimentadas por bits, como en la primera parte de esta lección. ProDiag
+es solo S7-1500 (S87).</p>
+</blockquote>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<ol type="1">
+<li>Configura en "HMI alarms": A01 y A03-A05 discretas sobre
+<code>alarms.word1</code> (bits 0, 2, 3 y 4), clase <code>Alarm</code>;
+analógica W01 "Nivel bajo del tanque" (<code>sts.levelLiters</code>,
+Less, clase <code>Warning</code>) y analógica A06 "Nivel alto del
+tanque" (Greater, clase <code>Alarm</code>).</li>
+<li>En <code>Alarms</code> coloca el alarm control; en
+<code>Main</code>, el alarm indicator y la alarm line.</li>
+<li>Arranca la simulación (HMI primero, luego PLCSIM). Ejecuta
+<code>SEQ_00_Init</code>.</li>
+<li><strong>Atasco:</strong> corre <code>SEQ_01_CicloNormal</code> sin
+la fila de <code>bottleAtFill</code> (caso 2 de L14). <strong>Resultado
+esperado:</strong> A01 llega (Incoming), el indicador cuenta 1, la alarm
+line la muestra. Acúsala en el alarm control: pasa a
+Incoming/acknowledged. Retira la condición y presiona Reset: pasa a
+saliente.</li>
+<li><strong>Nivel:</strong> en la SIM table baja
+<code>tankLevelRaw</code> hasta que el nivel escalado cruce el límite.
+<strong>Resultado esperado:</strong> llega W01; súbelo de nuevo y
+observa la salida.</li>
+<li><strong>Falla de módulo (alarma de PLC):</strong> con
+<code>instAlarmIoFault</code> en <code>FB_Station</code>, "Central alarm
+management in the PLC" activa y "Automatic update" en la conexión,
+descarga PLC y HMI, y dispara el evento de diagnóstico de L16.
+<strong>Resultado esperado:</strong> la máquina va a <code>FAULT</code>
+y A02 aparece en el alarm control con el sello de tiempo de la PLC.
+<strong>Si no aparece</strong> en simulación, revisa idiomas y opciones
+de S85; si todo está bien y aun así no llega, anótalo en
+<code>ENTORNO.md</code> como límite de la simulación (no verificado) y
+deja A02 temporalmente como alarma HMI en el bit 1 reservado,
+documentando la desviación.</li>
+<li>Cambia el texto de A02 en el PLC, descarga solo la PLC y vuelve a
+disparar el evento. <strong>Qué observar:</strong> si el nuevo texto
+llega sin recargar la HMI (actualización automática, S85).</li>
+<li>Intenta acusar desde la alarm line. <strong>Resultado
+esperado:</strong> no se puede; está documentado como solo visualización
+(S57).</li>
+</ol>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable: catálogo <code>docs/alarmas.md</code> con la plantilla de
+abajo (mínimo 8 alarmas: A01-A06 y dos advertencias) y su configuración
+en el proyecto. Agrega al plan de pruebas los casos P-11 a P-13 (una
+alarma discreta, una analógica y la alarma de PLC por falla de E/S) con
+llegada, acuse y salida como criterio de aceptación. En el catálogo,
+agrega la columna "Origen" (HMI o PLC). Este catálogo es la base del
+manual de operador de L23.</p>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Textos inútiles</strong> ("Error 3", "Falla general").</li>
+<li><strong>Una sola clase para todo</strong>: el operador no distingue
+qué para la máquina.</li>
+<li><strong>Alarmas que se acusan solas</strong> o que no se pueden
+acusar porque la clase es incorrecta.</li>
+<li><strong>Reutilizar un bit</strong> de disparo en dos alarmas (S57 lo
+prohíbe).</li>
+<li><strong>Vigilar el mismo tag con alarma analógica y
+discreta</strong> (S57).</li>
+<li><strong>Alarmas que parpadean</strong> por un valor que oscila en el
+límite: filtra en la PLC; además desgastan la memoria del panel
+(S52).</li>
+<li><strong>Definir la misma alarma en la HMI y en el PLC.</strong> El
+operador la ve dos veces y acusa dos veces; una alarma vive en un solo
+lugar.</li>
+<li><strong>Olvidar "Central alarm management in the PLC" o "Automatic
+update".</strong> Sin ellas no llegan las alarmas de PLC (S85).</li>
+<li><strong>Idiomas distintos en PLC y HMI.</strong> Aparece "##Text
+missing##" (S85).</li>
+<li><strong>Crecer ProDiag sin contar supervisiones.</strong> Más de 25
+instanciadas requieren licencia (S87).</li>
+</ul>
+<h2 id="plantilla-catálogo-de-alarmas">Plantilla: catálogo de
+alarmas</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Texto para el operador</th>
+<th>Clase</th>
+<th>Tipo y disparo</th>
+<th>Causa probable</th>
+<th>Acción del operador</th>
+<th>Reacción de la máquina</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A01</td>
+<td>Atasco en llenado: la botella no llegó a posición en el tiempo
+esperado</td>
+<td>Alarm</td>
+<td>Discreta, <code>alarms.word1</code> bit 0</td>
+<td>Botella caída o sensor B2 sucio</td>
+<td>Retirar botella, limpiar B2, Reset</td>
+<td><code>FAULT</code>, banda parada</td>
+</tr>
+<tr class="even">
+<td>A02</td>
+<td>Falla en módulo de E/S</td>
+<td>Alarm (clase del PLC)</td>
+<td>Alarma de PLC, <code>instAlarmIoFault</code>
+(<code>Program_Alarm</code>) disparada por <code>DB_Diag.ioFault</code>;
+bit 1 de <code>alarms.word1</code> reservado</td>
+<td>Cableado o módulo dañado</td>
+<td>Llamar a mantenimiento</td>
+<td><code>FAULT</code></td>
+</tr>
+<tr class="odd">
+<td>A03</td>
+<td>Paro de emergencia activado</td>
+<td>Alarm</td>
+<td>Discreta, bit 2</td>
+<td>Botón de emergencia o cadena abierta</td>
+<td>Verificar causa, liberar, Reset</td>
+<td>Salidas en estado seguro</td>
+</tr>
+<tr class="even">
+<td>W01</td>
+<td>Nivel bajo del tanque</td>
+<td>Warning</td>
+<td>Analógica, <code>sts.levelLiters</code> Less</td>
+<td>Falta producto</td>
+<td>Rellenar tanque</td>
+<td>Termina la botella en curso</td>
+</tr>
+<tr class="odd">
+<td>…</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Reglas del catálogo: texto que diga qué, dónde y qué hacer; un bit
+por alarma; clase según si para la máquina; acción ejecutable por el
+operador; origen único (HMI o PLC).</p>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Discretas por bit, analógicas por límite; cada bit de disparo se usa
+una sola vez.</li>
+<li>La clase define colores y acuse:
+<code>Alarm</code>/<code>Warning</code> se acusan,
+<code>Notification</code> no.</li>
+<li>Alarm line solo muestra; el acuse se hace en el alarm control.</li>
+<li>Con tu S7-1500, <code>Program_Alarm</code> genera alarmas en el PLC
+que llegan a Unified con "Central alarm management in the PLC" y
+"Automatic update"; ProDiag requiere STEP 7 Professional y es gratuito
+hasta 25 supervisiones.</li>
+<li>Con S7-1200 G2 + Unified, las alarmas se configuran en la HMI y la
+PLC aporta bits y valores.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Qué diferencia hay entre una alarma discreta y una analógica en
+Unified V21?</li>
+<li>¿Qué define una clase de alarma? Da un ejemplo de clase que requiere
+acuse y una que no.</li>
+<li>¿Qué tipos de dato acepta el tag de disparo de una alarma discreta
+en V21?</li>
+<li>¿Qué muestra un alarm indicator y qué puede hacer el operador al
+tocarlo?</li>
+<li>¿Qué configuras para que una alarma <code>Program_Alarm</code> de tu
+1511-1 PN aparezca en el alarm control del MTP700 Unified Comfort?</li>
+<li>¿Por qué A02 no debe existir a la vez como alarma HMI y como alarma
+de PLC?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>La discreta se dispara por el estado de un bit de un tag; la
+analógica por la violación de un límite con un modo (Less, Greater,
+Equal, etc.) (S57).</li>
+<li>El aspecto por estado y el modelo de acuse (sin acuse, acuse simple,
+acuse y confirmación). <code>Alarm</code> y <code>Warning</code> deben
+acusarse; <code>Notification</code> no (S57).</li>
+<li>Bool; Byte, Word, DWord, LWord; arreglos de esos tipos y arreglos de
+enteros con y sin signo (S57).</li>
+<li>Si hay alarmas pendientes y cuántas (icono y contador). Con el
+evento "Alarm state - button touched" se puede abrir el control de
+alarmas, por ejemplo con "OpenAlarmControlFromIndicator" (S57).</li>
+<li><code>Program_Alarm</code> dentro de un FB (Extended instructions
+&gt; Alarms) con su clase de alarma; "Central alarm management in the
+PLC" activa en las propiedades de la CPU; "Automatic update" activa en
+los Runtime settings del panel para esa conexión; los mismos idiomas
+(tres o menos) en PLC y HMI; y un alarm control en la HMI (S85,
+S86).</li>
+<li>Porque el operador la vería y acusaría dos veces y nadie sabría cuál
+es la fuente de verdad; además, al cambiar el texto en un lado, el otro
+queda desactualizado. Un origen por alarma.</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>, cap. 12, págs. 310-330 (controles de alarma,
+clases, alarm tags, alarmas desde PLC, supervisiones). V17 y en buena
+parte WinCC clásico; las alarmas desde PLC y las supervisiones ProDiag
+<strong>aplican a tu S7-1500</strong>.</li>
+<li><strong>Hegamurl</strong>, H06 "HMI Easy Alarms" (Comfort, V15):
+03:27-04:26 (alarmas discretas con tag entero y bit), 06:30 (clase),
+07:26 (prueba), 12:23 (acuse), 13:18-16:24 (analógicas). Los editores de
+Comfort se parecen, pero los nombres de clases y objetos de Unified son
+otros.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación / ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Editor "HMI alarms", pestañas "Discrete alarms" y "Analog Alarms",
+"Properties &gt; Trigger", prioridad 0-16, 128 caracteres</td>
+<td>Verificado en V21</td>
+<td>S57</td>
+</tr>
+<tr class="even">
+<td>Tipos de disparo y modos de alarma analógica; restricciones de uso
+de tags</td>
+<td>Verificado en V21</td>
+<td>S57</td>
+</tr>
+<tr class="odd">
+<td>Clases predefinidas y su acuse</td>
+<td>Verificado en V21</td>
+<td>S57</td>
+</tr>
+<tr class="even">
+<td>Alarm indicator y alarm line (comportamiento y restricciones)</td>
+<td>Verificado en V21</td>
+<td>S57</td>
+</tr>
+<tr class="odd">
+<td>Alarmas de PLC solo S7-1500 FW ≥ 2.0 en Unified</td>
+<td>Verificado en V21 (oficial, dos páginas)</td>
+<td>S57, S85</td>
+</tr>
+<tr class="even">
+<td>"Central alarm management in the PLC", "Automatic update" en Runtime
+settings, idiomas, "##Text missing##", S7-1200 sin gestión central</td>
+<td>Verificado en V21</td>
+<td>S85</td>
+</tr>
+<tr class="odd">
+<td><code>Program_Alarm</code> en Extended instructions &gt; Alarms,
+interfaz en Static, clase obligatoria en S7-1500</td>
+<td>Verificado en V21</td>
+<td>S86</td>
+</tr>
+<tr class="even">
+<td>Parámetros de <code>Program_Alarm</code> y valores asociados</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Alarmas de PLC con PLCSIM llegando a Unified</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>ProDiag: STEP 7 Professional, S7-1500 FW ≥ V2.0, 25 supervisiones
+gratis, licencia por 250</td>
+<td>Verificado en V21</td>
+<td>S87</td>
+</tr>
+<tr class="odd">
+<td>Alarmas de PLC con S7-1200 G2 en Unified</td>
+<td>No verificado (conflicto entre S16 y S57/S85)</td>
+<td>S16, S57, S85</td>
+</tr>
+<tr class="even">
+<td>Soporte de alarm indicator/line/control según el panel</td>
+<td>No verificado (las páginas no lo indican)</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Desgaste por alarmas frecuentes (Unified Basic)</td>
+<td>[verificado en V20, pendiente confirmar en V21]; no verificado para
+Unified Comfort</td>
+<td>S52</td>
+</tr>
+<tr class="even">
+<td>Histéresis y retardo de alarmas analógicas</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Alarmas discretas con tags enteros escalares (novedad V21)</td>
+<td>Mencionado en S01; detalle no verificado</td>
+<td>S01</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S57</td>
+<td>Siemens AG</td>
+<td>WinCC Unified V21: Configuring alarms (RT Unified): discrete/analog
+alarms, configure trigger, alarm classes, user-defined PLC alarms, alarm
+indicator, alarm line</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms-rt-unified</a></td>
+</tr>
+<tr class="even">
+<td>S85</td>
+<td>Siemens AG</td>
+<td>WinCC Unified V21: User-defined PLC alarms (RT Unified); Configuring
+automatic updates of PLC alarms on the HMI device (RT Unified)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms-rt-unified/basics-rt-unified/alarms-rt-unified/user-defined-alarms-rt-unified/user-defined-plc-alarms-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms-rt-unified/basics-rt-unified/alarms-rt-unified/user-defined-alarms-rt-unified/user-defined-plc-alarms-rt-unified</a>
+; <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms-rt-unified/sending-complete-alarms-from-the-controller-to-the-hmi-device-rt-unified/configuring-automatic-updates-of-plc-alarms-on-the-hmi-device-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms-rt-unified/sending-complete-alarms-from-the-controller-to-the-hmi-device-rt-unified/configuring-automatic-updates-of-plc-alarms-on-the-hmi-device-rt-unified</a></td>
+</tr>
+<tr class="odd">
+<td>S86</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21 Help: Creating program alarms (S7-1500)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms/creating-and-editing-alarms-s7-1500/creating-program-alarms-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-alarms/creating-and-editing-alarms-s7-1500/creating-program-alarms-s7-1500</a></td>
+</tr>
+<tr class="even">
+<td>S87</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21 Help: ProDiag (S7-1500): Software and hardware
+requirements; Notes on licenses</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/supervision-of-machinery-and-plants-with-prodiag-s7-1500/system-requirements-for-prodiag-s7-1500/software-and-hardware-requirements-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/supervision-of-machinery-and-plants-with-prodiag-s7-1500/system-requirements-for-prodiag-s7-1500/software-and-hardware-requirements-s7-1500</a>
+; <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/supervision-of-machinery-and-plants-with-prodiag-s7-1500/system-requirements-for-prodiag-s7-1500/notes-on-licenses-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/supervision-of-machinery-and-plants-with-prodiag-s7-1500/system-requirements-for-prodiag-s7-1500/notes-on-licenses-s7-1500</a></td>
+</tr>
+<tr class="odd">
+<td>S16</td>
+<td>Siemens AG (SIOS 109986503)</td>
+<td>SIMATIC S7-1200 G2 Migration Guideline V1.3 (05/2026), tabla
+2-1</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S52</td>
+<td>Siemens AG</td>
+<td>Unified Basic Panels, Betriebsanleitung TIA V20 (12/2024) (solo
+alternativa Unified Basic)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf">https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S01</td>
+<td>Siemens AG</td>
+<td>What's new in V21 (incl. SIMATIC STEP 7: ProDiag, nombre y etiqueta
+de instancia por supervisión)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21</a></td>
+</tr>
+<tr class="even">
+<td>S03</td>
+<td>Siemens AG</td>
+<td>Liesmich TIA Portal Updates (V21), notas de WinCC Unified</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates">https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates</a></td>
+</tr>
+<tr class="odd">
+<td>H06</td>
+<td>Hegamurl</td>
+<td>TIA Portal: HMI Easy Alarms</td>
+<td><a
+href="https://www.youtube.com/watch?v=nMGtGfOX_2U">https://www.youtube.com/watch?v=nMGtGfOX_2U</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17), cap. 12</td>
+<td>Libro del alumno</td>
+</tr>
+</tbody>
+</table></div>

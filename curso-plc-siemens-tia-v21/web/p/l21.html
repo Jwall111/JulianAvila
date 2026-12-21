@@ -1,0 +1,721 @@
+<blockquote>
+<p>Módulo M07 · Prerrequisitos: L20, L08, L14 · Duración estimada: 3.5 h
+· Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) +
+S7-PLCSIM V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Explicar qué es un I-device (intelligent IO device), qué es un área
+de transferencia (transfer area) y en qué dirección viajan los datos
+desde el punto de vista de cada CPU.</li>
+<li>Configurar el <code>PLC_Estacion</code> (S7-1500, CPU 1511-1 PN)
+como I-device del <code>PLC_Supervisor</code> (otra CPU 1511-1 PN)
+dentro del mismo proyecto.</li>
+<li>Exportar el I-device como archivo GSD para usarlo en otro
+proyecto.</li>
+<li>Diseñar y documentar un contrato de datos con vigilancia de vida
+(heartbeat), y probar cada lado en S7-PLCSIM V21 aunque el simulador no
+confirme el intercambio cíclico entre instancias.</li>
+<li>Elegir con criterio entre I-device, PUT/GET y Open User
+Communication.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L20: red PROFINET, nombres e IP; OB 86 y <code>DB_Diag</code>.</li>
+<li>L08: DB globales y valores de arranque.</li>
+<li>L14: SIM tables, secuencias y límites de instancias de PLCSIM.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>Una estación de llenado rara vez vive sola: arriba hay un supervisor
+de línea que le manda receta y pide producción. Con I-device, para el
+controlador superior la otra CPU es "una remota más", con intercambio
+cíclico y determinista, y el fabricante de la máquina entrega un GSD con
+la interfaz sin entregar su programa (S66, S61). Es la situación típica
+de una integradora que entrega una máquina a la línea de otro
+proveedor.</p>
+<h2 id="qué-es-un-i-device-y-cómo-viajan-los-datos">Qué es un I-device y
+cómo viajan los datos</h2>
+<p>Un I-device es una CPU que, además de controlar su propio proceso, se
+integra como IO device en el sistema IO de un controlador superior (S61,
+S66). Puede no tener periferia propia o, como en nuestra estación, ser a
+la vez IO controller de su propia ET 200SP: así se forman sistemas
+jerárquicos (S61). La CPU 1511-1 PN funciona como IO controller y como
+IO device en la misma interfaz (S90).</p>
+<p>Los datos se intercambian por <strong>áreas de
+transferencia</strong>: cada una es una unidad de información que se
+transfiere de forma consistente entre el IO controller y el I-device
+(S61, S66). La regla de dirección es la fuente de la mitad de los
+errores:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Dato</th>
+<th>Para el <code>PLC_Supervisor</code> (IO controller)</th>
+<th>Para el <code>PLC_Estacion</code> (I-device)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lo que el supervisor manda (receta, habilitación)</td>
+<td>Salidas (%Q)</td>
+<td>Entradas (%I)</td>
+</tr>
+<tr class="even">
+<td>Lo que la estación reporta (estado, conteo)</td>
+<td>Entradas (%I)</td>
+<td>Salidas (%Q)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los datos de salida del IO controller son los datos de entrada del
+I-device, y viceversa (S61). PROFINET usa los términos proveedor y
+consumidor en lugar de entrada y salida (S66).</p>
+<h3 id="límites-que-debes-conocer">Límites que debes conocer</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Límite</th>
+<th>Valor</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tamaño máximo de un área de transferencia</td>
+<td>1024 bytes</td>
+<td>S66</td>
+</tr>
+<tr class="even">
+<td>Suma de áreas de entrada (y, por separado, de salida)</td>
+<td>1440 bytes, contando 1 byte de estado oculto por submódulo</td>
+<td>S66</td>
+</tr>
+<tr class="odd">
+<td>Shared device en CPU 1511-1 PN</td>
+<td>Hasta 4 IO controllers</td>
+<td>S90</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los bytes de estado (payload flags) no aparecen en la configuración,
+pero cuentan: el ejemplo de la documentación V21 muestra áreas de 1000 +
+438 bytes que suman 1438 y, con los flags, 1441, lo que da error de
+compilación (S66). Diseña con margen.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> si la 1214C G2 es I-device, sus
+IO devices propios bajan a 30 (29 si es I-device compartido), y como
+shared device admite hasta 2 IO controllers (S61). El límite de 1024
+bytes por área también aplica (S61).</p>
+</blockquote>
+<h3 id="qué-pasa-cuando-se-cae-la-red">Qué pasa cuando se cae la
+red</h3>
+<p>El manual "PROFINET with STEP 7" (S91, tabla 6-1) describe qué ve
+cada CPU cuando falla la estación I-device, por ejemplo por un cable
+roto:</p>
+<ul>
+<li><strong>En el I-device</strong> (<code>PLC_Estacion</code>), si
+sigue en RUN sin conexión al bus: se llama al OB 86; la actualización de
+la imagen de proceso con <code>UPDAT_PI</code>/<code>UPDAT_PO</code>
+devuelve error en <code>RET_VAL</code>, y el acceso directo a las áreas
+de transferencia puede llamar al OB 122, según el manejo de
+errores.</li>
+<li><strong>En el IO controller</strong> (<code>PLC_Supervisor</code>):
+también se llama al OB 86, con los mismos errores de acceso.</li>
+<li><strong>Al regresar la conexión</strong>, el I-device recibe primero
+el OB 86 y después un OB 83 por cada área de entrada; los valores de
+entrada son válidos solo cuando llegó ese OB 83 (S91, nota "Special
+characteristic during startup").</li>
+</ul>
+<p>Lo que esa sección no dice es qué valor queda en la imagen de proceso
+de entradas del I-device mientras dura la falla. No lo supongas: un
+<strong>heartbeat</strong>, un contador del supervisor que la estación
+vigila con un temporizador, te protege sin importar qué valor quede. Ese
+es el diseño de esta lección.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> su manual es explícito (S61): al
+perder la comunicación, el controlador escribe cero en sus áreas de
+entrada, pero el <strong>I-device conserva el último valor</strong> de
+las suyas. Con el cable roto, la estación sigue "viendo" la última
+receta y habilitación. El manual propone limpiarlas en el OB 86 cuando
+<code>LADDR</code> es el ID de hardware del I-device (constante de
+sistema HW_Device, p. ej. "Local~PROFINET_interface_1~IODevice") y
+<code>Event_Class</code> vale 16#39. El heartbeat sigue siendo
+obligatorio.</p>
+</blockquote>
+<h2 id="configurar-el-i-device-dentro-del-proyecto">Configurar el
+I-device dentro del proyecto</h2>
+<p>Procedimiento de la página V21 "Configuring the I-device" (S66),
+revisada para esta lección:</p>
+<ol type="1">
+<li>En la vista de redes tienes <code>PLC_Supervisor</code> y
+<code>PLC_Estacion</code> (ambas CPU 1511-1 PN).</li>
+<li>Selecciona la interfaz PROFINET de <code>PLC_Estacion</code>; en la
+ventana de inspección (Inspector window), en la navegación de áreas,
+abre "Operating mode" y marca la casilla "IO device".</li>
+<li>Asigna el IO controller. En S7-1500 con firmware V3.1 o superior: en
+la tabla "Assigned IO Controllers" haz clic en "Assign new IO
+Controller" y elige la interfaz PROFINET de <code>PLC_Supervisor</code>.
+Con firmware hasta V3.0 se usa la lista desplegable "Assigned IO
+Controller" (S66). La vista de redes muestra entonces la conexión y el
+sistema IO.</li>
+<li>"Parameter assignment of PN interface by higher-level IO
+controller": decide quién parametriza la interfaz y sus puertos. Como
+<code>PLC_Estacion</code> tiene su propia ET 200SP abajo, el controlador
+superior no puede asignar los parámetros de sus puertos (S66); déjalos
+en el I-device.</li>
+<li>En la sección "I-device communication", en la columna "Transfer
+areas", haz clic en el primer campo, acepta o cambia el nombre, deja el
+tipo de relación "Controller-device communication relation" (CD) y
+ajusta direcciones y longitud (S66).</li>
+<li>Cada área aparece como entrada propia bajo "I-device communication",
+donde puedes comentarla. Si la CPU lo soporta, la opción "Bi-directional
+address mapping" ocupa las direcciones de entrada y salida de forma
+simétrica (S66).</li>
+<li>Compila el hardware de ambas CPU.</li>
+</ol>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> el manual del G2 describe la
+lista desplegable "Assigned IO controller" (S61). La página V21 solo
+distingue firmware de S7-1500 [ruta no verificada en V21 para S7-1200
+G2]: usa la que te muestre TIA.</p>
+</blockquote>
+<p>Áreas del curso (las direcciones son las de este ejemplo; TIA propone
+las suyas):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Área</th>
+<th>Tipo</th>
+<th>Longitud</th>
+<th>En <code>PLC_Supervisor</code></th>
+<th>En <code>PLC_Estacion</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>TA_LineToStation</code></td>
+<td>CD</td>
+<td>8 bytes</td>
+<td>Salida (%Q)</td>
+<td>Entrada (%I)</td>
+</tr>
+<tr class="even">
+<td><code>TA_StationToLine</code></td>
+<td>CD</td>
+<td>12 bytes</td>
+<td>Entrada (%I)</td>
+<td>Salida (%Q)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="exportar-como-gsd-para-otro-proyecto">Exportar como GSD para
+otro proyecto</h3>
+<p>Si el supervisor lo programa otra empresa, le mandas un GSD, no tu
+proyecto. Requisitos: área de transferencia configurada y hardware
+compilado. Selecciona el I-device o su interfaz PROFINET; en la ventana
+de inspección, en "Operating mode", usa la exportación de la
+comunicación I-device; llena "Designation" (nombre en el catálogo),
+"Description" y "Path", y haz clic en "Export" (S66, S14). En el nombre
+del archivo solo cambia la designación; GSDML, esquema, fabricante,
+"PreConf", fecha y hora son fijos. Una designación repetida se importa
+como otra versión; si distribuyes la CPU sin ser fabricante necesitas un
+Distributor ID (S66). En el otro proyecto aparece en "Additional field
+devices &gt; PROFINET IO" (S14).</p>
+<h2 id="contrato-de-datos-y-heartbeat">Contrato de datos y
+heartbeat</h2>
+<p>El área de transferencia solo mueve bytes; el significado lo pones
+tú, y debe estar escrito igual en los dos programas:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Byte</th>
+<th><code>TA_LineToStation</code> (supervisor → estación)</th>
+<th>Byte</th>
+<th><code>TA_StationToLine</code> (estación → supervisor)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0-1</td>
+<td><code>heartbeat</code> Int, el supervisor lo incrementa cada 500
+ms</td>
+<td>0-1</td>
+<td><code>heartbeatEcho</code> Int, copia del recibido</td>
+</tr>
+<tr class="even">
+<td>2-3</td>
+<td><code>recipeId</code> Int</td>
+<td>2-3</td>
+<td><code>stationState</code> Int (valores de
+<code>convenciones.md</code>)</td>
+</tr>
+<tr class="odd">
+<td>4.0</td>
+<td><code>lineEnable</code> Bool</td>
+<td>4-7</td>
+<td><code>bottleCount</code> DInt</td>
+</tr>
+<tr class="even">
+<td>4.1</td>
+<td><code>faultResetRequest</code> Bool</td>
+<td>8-9</td>
+<td><code>faultCode</code> Int</td>
+</tr>
+<tr class="odd">
+<td>5-7</td>
+<td>Reserva</td>
+<td>10-11</td>
+<td>Reserva</td>
+</tr>
+</tbody>
+</table></div>
+<p>En <code>PLC_Estacion</code> crea la tabla de tags
+<code>IO_Linea</code> con un tag por campo en las direcciones de entrada
+y salida del área: <code>lineHeartbeat</code>,
+<code>lineRecipeId</code>, <code>lineEnable</code>,
+<code>lineFaultReset</code>, <code>staHeartbeatEcho</code>,
+<code>staState</code>, <code>staBottleCount</code>,
+<code>staFaultCode</code>. El programa nunca usa esas direcciones
+directamente: un FB las vigila y las copia.</p>
+<pre class="scl"><code>FUNCTION_BLOCK &quot;FB_LineLink&quot;
+{ S7_Optimized_Access := &#39;TRUE&#39; }
+// Vigila el heartbeat del supervisor y entrega datos solo si el enlace está vivo.
+VAR_INPUT
+    heartbeatIn : Int;            // &quot;lineHeartbeat&quot; del área de transferencia
+    recipeIdIn : Int;             // &quot;lineRecipeId&quot;
+    lineEnableIn : Bool;          // &quot;lineEnable&quot;
+    timeoutTime : Time := T#2S;   // sin cambio del contador por más de 2 s = enlace caído
+END_VAR
+VAR_OUTPUT
+    linkOk : Bool;
+    recipeId : Int;               // 0 = sin receta válida
+    lineEnable : Bool;
+END_VAR
+VAR
+    statLastHeartbeat : Int;
+    instWatchdog : TON_TIME;
+END_VAR
+
+BEGIN
+    // El temporizador corre mientras el contador NO cambia.
+    #instWatchdog(IN := (#heartbeatIn = #statLastHeartbeat),
+                  PT := #timeoutTime);
+    #statLastHeartbeat := #heartbeatIn;
+
+    #linkOk := NOT #instWatchdog.Q;
+
+    // Sin enlace vivo, la estación ignora lo que haya en el área de entrada.
+    IF #linkOk THEN
+        #recipeId := #recipeIdIn;
+        #lineEnable := #lineEnableIn;
+    ELSE
+        #recipeId := 0;
+        #lineEnable := FALSE;
+    END_IF;
+END_FUNCTION_BLOCK</code></pre>
+<p><code>FB_Station</code> llama a <code>FB_LineLink</code> como
+multiinstancia (<code>instLineLink</code>), y escribe en las salidas del
+área: <code>"staHeartbeatEcho" := "lineHeartbeat"</code>, el estado, el
+conteo y el código de falla. Si <code>linkOk</code> es FALSE, la
+estación termina el ciclo en curso de forma segura y no arranca otro;
+esa regla va en la especificación de L22.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Lo que la ayuda de S7-PLCSIM V21 sí confirma (S50): puedes encender
+como máximo <strong>dos</strong> instancias estándar a la vez (5.2),
+justo las dos CPU de esta lección; en el modo "S7-PLCSIM Softbus
+(internal only)" las instancias se comunican de forma local (5.5);
+después de la primera carga, STEP 7 descarga a la instancia que tiene la
+IP de la PLC del proyecto, así que cada CPU necesita IP propia (5.1); y
+si simulas varias PLC con una HMI, arranca todas las simulaciones de PLC
+antes que la HMI (8.22).</p>
+<p>Lo que <strong>no está confirmado</strong> en documentación Siemens:
+que dos instancias estándar intercambien datos cíclicos de I-device. La
+ayuda de PLCSIM V21 no menciona I-device ni PROFINET IO entre instancias
+(S50), y la de V17 solo documentaba comunicación por Softbus y
+conexiones TCP con TCON (S64). Por eso el ejemplo tiene tres
+niveles:</p>
+<p><strong>Nivel A, siempre posible: configuración y
+exportación.</strong></p>
+<ol type="1">
+<li>Configura el I-device y las dos áreas como arriba; compila hardware
+y software de ambas CPU sin errores.</li>
+<li>Exporta el GSD a <code>docs/gsd/</code>. Resultado esperado: un
+archivo XML con "PreConf" y tu designación en el nombre.</li>
+</ol>
+<p><strong>Nivel B, siempre posible: probar cada lado contra el contrato
+con SIM tables.</strong></p>
+<ol type="1">
+<li>Arranca solo <code>PLC_Estacion</code> en PLCSIM ("Online" &gt;
+"Simulation" &gt; "Start", S65).</li>
+<li>En una SIM table agrega <code>lineHeartbeat</code>,
+<code>lineRecipeId</code>, <code>lineEnable</code> (son entradas del
+I-device, así que las puedes estimular como cualquier entrada) y observa
+<code>"instStation".instLineLink.linkOk</code>.</li>
+<li>Cambia <code>lineHeartbeat</code> cada segundo a mano o con una
+secuencia de PLCSIM (L14) que lo incremente. Resultado esperado:
+<code>linkOk</code> = TRUE y la receta se acepta.</li>
+<li>Detén el incremento. Resultado esperado: a los 2 s
+<code>linkOk</code> = FALSE, <code>recipeId</code> = 0 y la estación no
+arranca un ciclo nuevo.</li>
+<li>Repite en <code>PLC_Supervisor</code>: estimula sus entradas
+(<code>staHeartbeatEcho</code>, <code>staState</code>) y verifica su
+lógica.</li>
+</ol>
+<p><strong>Nivel C, experimento: las dos CPU a la vez.</strong></p>
+<ol type="1">
+<li>Enciende las dos instancias estándar en modo Softbus, con IP
+distintas (192.168.0.1 y 192.168.0.20), y carga cada CPU (S50,
+5.1-5.2).</li>
+<li>Observa en una tabla de observación del supervisor si
+<code>staHeartbeatEcho</code> sigue a su contador, y revisa el buffer de
+diagnóstico de ambas.</li>
+<li>Interpreta: si el eco sigue al contador, el intercambio funciona en
+tu instalación; anótalo en <code>docs/intercambio-plc.md</code> con la
+versión exacta de PLCSIM. Si no (la estación aparece como falla en el
+supervisor o los valores no cambian), es una limitación del simulador,
+no de tu configuración: los niveles A y B ya validaron tu parte.</li>
+</ol>
+<p><strong>¿Y S7-PLCSIM Advanced?</strong> Con S7-1500 es una opción
+real si tienes su licencia: S7-PLCSIM V21 permite configurar una
+instancia S7-1500 como <em>Advanced</em> y solo esas instancias usan los
+modos TCP/IP (S50, 5.3 y 5.5). Pero <strong>no resuelve este
+caso</strong>: el manual de PLCSIM Advanced dice que no simula PROFINET
+IO ni la funcionalidad I-device (S19, 2.7.1). Lo que sí documenta es
+comunicación entre instancias Advanced con IP únicas (S19, 5.1.6.2),
+útil para Open User Communication, que este curso solo ve a nivel de
+criterio. No compres ni instales PLCSIM Advanced para esta lección.</p>
+<h2 id="práctica">Práctica</h2>
+<ol type="1">
+<li><code>PLC_Supervisor</code> (CPU 1511-1 PN) agregado,
+<code>PLC_Estacion</code> como I-device con
+<code>TA_LineToStation</code> y <code>TA_StationToLine</code>.</li>
+<li><code>FB_LineLink</code> integrado en <code>FB_Station</code>; tabla
+de tags <code>IO_Linea</code>.</li>
+<li>En el supervisor, un FB mínimo que incremente el heartbeat cada 500
+ms y mande <code>recipeId</code> y <code>lineEnable</code>.</li>
+<li>GSD exportado en <code>docs/gsd/</code>.</li>
+<li><code>docs/intercambio-plc.md</code> con el mapa de bytes, la regla
+de pérdida de enlace y el resultado de los niveles A, B y C (con
+capturas).</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Invertir entradas y salidas</strong>: lo que para el
+supervisor es %Q, para la estación es %I.</li>
+<li><strong>Contrato distinto en cada programa</strong>: los mismos 8
+bytes interpretados con otro orden o tipo. Un solo documento manda.</li>
+<li><strong>Confiar en lo que quede en el área de entrada después de una
+falla</strong>: en S7-1500 la documentación leída no dice qué valor
+queda (S91); en S7-1200 G2 se conserva el último (S61). Sin heartbeat,
+la estación puede seguir con datos viejos.</li>
+<li><strong>Áreas al límite</strong>: olvidar los bytes de estado
+ocultos y chocar con el error de 1440 bytes (S66).</li>
+<li><strong>Exportar sin compilar</strong>: la exportación exige
+hardware compilado (S66).</li>
+<li><strong>Dar por hecho que PLCSIM Advanced simula el
+I-device</strong>: su manual dice lo contrario (S19).</li>
+<li><strong>Abrir PUT/GET "porque es más fácil"</strong> sin evaluar
+seguridad ni quién puede escribir en tu CPU.</li>
+</ul>
+<h2 id="tabla-de-decisión-y-plantilla-de-mapa-de-intercambio">Tabla de
+decisión y plantilla de mapa de intercambio</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Criterio</th>
+<th>I-device</th>
+<th>PUT/GET</th>
+<th>Open User Communication (TCP, ISO on TCP, UDP)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tipo de intercambio</td>
+<td>Cíclico, determinista, por PROFINET IO</td>
+<td>Bajo pedido, una CPU lee o escribe en la otra</td>
+<td>Bajo pedido, por instrucciones en ambos programas</td>
+</tr>
+<tr class="even">
+<td>Configuración</td>
+<td>Hardware (áreas de transferencia)</td>
+<td>Conexión S7 y programa del cliente</td>
+<td>Programa en ambos extremos</td>
+</tr>
+<tr class="odd">
+<td>Separar proyectos</td>
+<td>Sí, con GSD</td>
+<td>Requiere conocer direcciones del otro</td>
+<td>Sí, por protocolo acordado</td>
+</tr>
+<tr class="even">
+<td>Riesgo</td>
+<td>Bajo: solo las áreas definidas</td>
+<td>Alto si se permite acceso de escritura a la CPU</td>
+<td>Medio: depende de tu protocolo</td>
+</tr>
+<tr class="odd">
+<td>CPU 1511-1 PN</td>
+<td>Sí: "PROFINET IO-Device" (S90, S66)</td>
+<td>Comunicación SIMATIC (S90)</td>
+<td>Comunicación Open IE, opcionalmente cifrada (S90)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> las tres opciones están
+disponibles en la 1214C G2 (S61, incluida la sección 5.7 para
+PUT/GET).</p>
+</blockquote>
+<p>Plantilla para <code>docs/intercambio-plc.md</code>:</p>
+<pre class="text"><code>Área: TA_________   Dirección: _______ → _______   Longitud: __ bytes   Tipo: CD
+Byte | Campo | Tipo | Unidad/valores | Quién escribe | Qué pasa si el enlace cae</code></pre>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Un I-device es una CPU que se integra como IO device de otra; los
+datos viajan por áreas de transferencia consistentes.</li>
+<li>Lo que sale del controlador entra al I-device. Documenta la
+dirección desde los dos lados.</li>
+<li>Ante una falla, ambas CPU reciben OB 86; los valores de entrada solo
+vuelven a ser válidos con el OB 83 posterior. El heartbeat no es
+opcional.</li>
+<li>Exporta un GSD para entregar la interfaz sin entregar tu
+programa.</li>
+<li>En PLCSIM V21 valida cada lado contra el contrato; el intercambio
+I-device entre dos instancias no está confirmado y PLCSIM Advanced no lo
+simula.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Qué es un área de transferencia y cuántos bytes puede tener como
+máximo?</li>
+<li>El supervisor manda <code>recipeId</code>. ¿En qué área de memoria
+lo lee la estación?</li>
+<li>Se corta el cable entre las dos CPU 1511-1 PN. ¿Qué OB se ejecuta en
+cada una y por qué no basta con eso para proteger la estación?</li>
+<li>¿Cuándo exportas el I-device como GSD?</li>
+<li>Tienes licencia de S7-PLCSIM Advanced. ¿Te sirve para simular el
+intercambio I-device? Justifica con la documentación.</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Es la unidad de información que se intercambia de forma consistente
+entre IO controller e I-device; cada área puede tener hasta 1024 bytes,
+y la suma por dirección no debe pasar de 1440 bytes contando los bytes
+de estado (S66).</li>
+<li>En sus entradas (%I): las salidas del IO controller son las entradas
+del I-device (S61).</li>
+<li>OB 86 en ambas (S91). No basta porque la documentación leída no dice
+qué valor queda en las entradas del I-device durante la falla, y al
+regresar la conexión las entradas solo son válidas después del OB 83. Un
+heartbeat vigilado por temporizador detecta el enlace caído sin depender
+de eso. (En S7-1200 G2, además, el I-device conserva el último valor:
+S61.)</li>
+<li>Cuando el IO controller está en otro proyecto o en otro sistema de
+ingeniería; el GSD lleva las áreas de transferencia y protege tu
+programa (S66, S14).</li>
+<li>No. El manual de PLCSIM Advanced indica que no simula PROFINET IO ni
+la funcionalidad I-device (S19, 2.7.1). Sirve para otras cosas, como
+servidor web o comunicación TCP/IP entre instancias (S50, S19).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>: no cubre I-device. Repaso de conexiones en
+cap. 14, págs. 360-362.</li>
+<li><strong>Hegamurl</strong>: H21 "IO-Devices / PLC-PLC Communication"
+[minuto no verificado], grabado en V16; H09 "PLC Simulation (PLCSIM
+S7-1500 V20)", 09:35 (Softbus de PLCSIM).</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Casilla "IO device" en "Operating mode", tabla "Assigned IO
+Controllers" / "Assign new IO Controller" (S7-1500 FW V3.1+), lista
+desplegable (hasta V3.0), "Parameter assignment of PN interface by
+higher-level IO controller", "I-device communication", "Transfer areas",
+relación CD, "Bi-directional address mapping"</td>
+<td>Verificado en V21 (S66, página "Configuring the I-device" leída para
+esta revisión)</td>
+</tr>
+<tr class="even">
+<td>Selección del IO controller para S7-1200 G2 en V21</td>
+<td>[ruta no verificada en V21 para S7-1200 G2]; S66 solo distingue
+firmware de S7-1500</td>
+</tr>
+<tr class="odd">
+<td>Límites 1024 / 1440 bytes y bytes de estado</td>
+<td>Verificado en V21 (S66)</td>
+</tr>
+<tr class="even">
+<td>CPU 1511-1 PN como IO controller e IO device, shared device con 4 IO
+controllers</td>
+<td>Hoja técnica de la variante SIPLUS basada en 6ES7511-1AL03-0AB0
+(S90) [fuente única]</td>
+</tr>
+<tr class="odd">
+<td>OB 86 en ambas CPU ante falla, OB 83 por área de entrada al
+regresar</td>
+<td>Manual "PROFINET with STEP 7", edición 11/2022 (época V18) (S91)
+[pendiente confirmar en edición V21]</td>
+</tr>
+<tr class="even">
+<td>Valor de las entradas del I-device S7-1500 durante la falla</td>
+<td><strong>No verificado</strong>: S91 no lo indica en la sección
+leída</td>
+</tr>
+<tr class="odd">
+<td>Retención del último valor en I-device S7-1200 G2; OB 86 con
+16#39</td>
+<td>[fuente única] S61 (manual G2, época V20)</td>
+</tr>
+<tr class="even">
+<td>Exportación del I-device como GSD (Designation, Description, Path,
+Export, "PreConf")</td>
+<td>Verificado en V21 (S66) y V21.1 (S14)</td>
+</tr>
+<tr class="odd">
+<td>Dos instancias estándar como máximo, Softbus, descarga por IP, orden
+PLC antes que HMI</td>
+<td>Verificado en la ayuda de S7-PLCSIM V21 (S50, 5.1, 5.2, 5.5,
+8.22)</td>
+</tr>
+<tr class="even">
+<td>Intercambio I-device entre dos instancias de S7-PLCSIM estándar
+V21</td>
+<td><strong>No verificado</strong>. La ayuda V21 no lo menciona (S50);
+se ofrece prueba por lados (nivel B) y experimento (nivel C)</td>
+</tr>
+<tr class="odd">
+<td>PLCSIM Advanced no simula PROFINET IO ni I-device</td>
+<td>Manual de función de PLCSIM Advanced V6.0 Update 1, 03/2024 (S19,
+2.7.1) [no se leyó una edición más reciente]</td>
+</tr>
+<tr class="even">
+<td>Sintaxis <code>TON_TIME</code> y atributo
+<code>S7_Optimized_Access</code> en fuente SCL</td>
+<td>Sintaxis habitual de TIA; compila en tu proyecto antes de darla por
+buena</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S66</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Configuring the I-device; Rules for creating transfer
+areas; Exporting an I-device as a GSD file</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/configuring-the-i-device">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/configuring-the-i-device</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/rules-for-creating-transfer-areas">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/rules-for-creating-transfer-areas</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/exporting-an-i-device-as-a-gsd-file">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/exporting-an-i-device-as-a-gsd-file</a></td>
+</tr>
+<tr class="even">
+<td>S14</td>
+<td>Siemens AG</td>
+<td>Exporting an I-device as a GSD file (STEP 7 V21.1)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21.1/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/exporting-an-i-device-as-a-gsd-file?contentId=RfONE5ns2YrD4njs~Xafhw">https://docs.tia.siemens.cloud/r/en-us/v21.1/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/exporting-an-i-device-as-a-gsd-file?contentId=RfONE5ns2YrD4njs~Xafhw</a></td>
+</tr>
+<tr class="odd">
+<td>S90</td>
+<td>Siemens AG</td>
+<td>Hoja técnica SIPLUS S7-1500 CPU 1511-1 PN 6AG1511-1AL03-2AB0 (basada
+en 6ES7511-1AL03-0AB0), 13-feb-2026 (en alemán)</td>
+<td><a
+href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S91</td>
+<td>Siemens AG</td>
+<td>PROFINET with STEP 7, Function Manual, 11/2022 (A5E03444486-AM),
+6.2.7 "Diagnostics and interrupt characteristics"</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/856/49948856/att_897210/v1/profinet_step7_v18_function_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/856/49948856/att_897210/v1/profinet_step7_v18_function_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S50</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
+(A5E46238743-AJ), 5.1-5.5 y 8.22</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S19</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM Advanced Function Manual, V6.0 Update 1, 03/2024
+(A5E37039512-AG), 2.7.1 y 5.1.6.2</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/578/109955578/att_1267815/v1/s7-plcsim_advanced_function_manual_en-US.pdf">https://cache.industry.siemens.com/dl/files/578/109955578/att_1267815/v1/s7-plcsim_advanced_function_manual_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S61</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1200 G2 System Manual V1.0.1 (04/2025), secciones 5.6.13,
+5.6.14 y 5.7</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S64</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help V17 (05/2021) y V18 (11/2022): Simulating
+communication; Communication modes</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/780/109797780/att_1067574/v1/S7-PLCSIMenUS_en-US.pdf">https://cache.industry.siemens.com/dl/files/780/109797780/att_1067574/v1/S7-PLCSIMenUS_en-US.pdf</a>
+· <a
+href="https://cache.industry.siemens.com/dl/files/755/109814755/att_1120613/v1/PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/755/109814755/att_1120613/v1/PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S65</td>
+<td>Siemens AG</td>
+<td>TIA Portal V21: Starting the simulation</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation">https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation</a></td>
+</tr>
+<tr class="even">
+<td>H21</td>
+<td>Hegamurl</td>
+<td>TIA Portal: IO-Devices / PLC-PLC Communication</td>
+<td><a
+href="https://www.youtube.com/watch?v=ZcgyhDg97oM">https://www.youtube.com/watch?v=ZcgyhDg97oM</a></td>
+</tr>
+<tr class="odd">
+<td>H09</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)</td>
+<td><a
+href="https://www.youtube.com/watch?v=tG7XShPeHG8">https://www.youtube.com/watch?v=tG7XShPeHG8</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>

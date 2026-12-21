@@ -1,0 +1,851 @@
+<blockquote>
+<p>Módulo M01 · Prerrequisitos: L01 · Duración estimada: 3 h · Entorno:
+TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 ·
+CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Describir las fases del ciclo de la S7-1500 (leer entradas, ejecutar
+los OB de ciclo, escribir salidas) y predecir con eso el resultado de
+una lógica.</li>
+<li>Explicar el tiempo de ciclo: vigilancia de tiempo máximo, tiempo
+mínimo, carga de comunicación y qué pasa si se excede.</li>
+<li>Elegir el tipo de OB correcto (ciclo, interrupción cíclica,
+hardware, arranque, error) según su prioridad.</li>
+<li>Traducir tareas, programas, rutinas y AOI de Studio 5000 a OB,
+grupos, FB/FC y DB de TIA Portal.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L01: proyecto <code>EstacionLlenado</code> con
+<code>PLC_Estacion</code> (CPU 1511-1 PN, 6ES7511-1AL03-0AB0) corriendo
+en PLCSIM.</li>
+<li>Ladder básico de Studio 5000 (contactos, bobinas, tareas).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>Casi todas las fallas "misteriosas" que verás en planta se explican
+con el ciclo: una salida que parpadea porque dos redes la escriben, un
+pulso de sensor que el programa nunca ve porque dura menos que un ciclo,
+un PID inestable porque corre en el ciclo libre en vez de un periodo
+fijo, una CPU que se va a STOP por exceder el tiempo de ciclo. Además,
+vienes de Studio 5000: las ideas son parecidas pero los nombres y
+algunas reglas no, y un error de traducción aquí se arrastra todo el
+curso.</p>
+<h2 id="el-ciclo-de-la-s7-1500-fase-por-fase">El ciclo de la S7-1500,
+fase por fase</h2>
+<p>El manual de ciclo y tiempos de respuesta de la S7-1500 define un
+ciclo como la actualización de la imagen de proceso parcial 0 de
+entradas, el procesamiento del programa cíclico y la actualización de la
+imagen parcial 0 de salidas (S11). Fase por fase:</p>
+<ol type="1">
+<li>El sistema operativo arranca la medición del tiempo de ciclo.</li>
+<li><strong>Leer entradas</strong>: la CPU lee el estado de los módulos
+de entrada y lo escribe en la imagen de proceso de entradas
+(<code>%I</code>).</li>
+<li><strong>Ejecutar el programa</strong>: procesa el programa de
+usuario, es decir, los OB de ciclo de programa (program cycle OB) con
+los FC y FB que llaman. <code>Main</code> (OB1) es el de por defecto; la
+CPU 1511-1 PN admite hasta 100 OB de ciclo (S74).</li>
+<li><strong>Escribir salidas</strong>: la CPU escribe la imagen de
+proceso de salidas (<code>%Q</code>) en los módulos de salida.</li>
+<li>El sistema operativo evalúa el tiempo de ciclo medido y vuelve a
+empezar.</li>
+</ol>
+<p>La comunicación no es una fase fija al final: en la S7-1500 se
+procesa con prioridad 15 y puede interrumpir al programa (S11, S70).</p>
+<p>Lo que importa es que <strong>entre la lectura de entradas y la
+escritura de salidas corre tu programa completo</strong>. Tres
+consecuencias que debes tener presentes desde hoy:</p>
+<ul>
+<li><strong>El programa no lee el sensor, lee la foto del
+sensor.</strong> Si una entrada cambia a la mitad del ciclo, el estado
+se conserva en la imagen y el programa no lo ve hasta el siguiente ciclo
+(S70). Si un pulso dura menos que un ciclo, puede perderse.</li>
+<li><strong>Las salidas no salen cuando la bobina se activa, sino al
+final del ciclo.</strong> Por eso, si dos redes escriben la misma
+salida, <strong>gana la última escritura del ciclo</strong>: es la que
+queda en la imagen cuando se copia al módulo.</li>
+<li><strong>Existe el acceso directo a periferia.</strong> Agregar
+<code>:P</code> a una dirección (por ejemplo <code>%I0.0:P</code>)
+accede al módulo sin pasar por la imagen de proceso (S70). Se usa en
+casos puntuales, no como costumbre.</li>
+</ul>
+<p>La S7-1500 divide la imagen de proceso en hasta 32 imágenes parciales
+(PIP0 a PIP31). PIP0 ("Automatic updating") se actualiza en cada ciclo y
+está asignada a OB1; las demás se asignan a otros OB al configurar los
+módulos, y las direcciones de un módulo solo pueden estar en una imagen
+parcial (S70, S11). Para este curso basta PIP0.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> su manual describe el ciclo
+empezando por <strong>escribir salidas</strong> y luego leer entradas y
+ejecutar los OB de ciclo en orden numérico (S31). No es una
+contradicción: es el mismo círculo visto desde otro punto. La G2 también
+tiene 32 imágenes parciales y acceso <code>:P</code>; en sus entradas
+<code>:P</code> es de solo lectura y no modifica la imagen (S31).</p>
+</blockquote>
+<h2 id="tiempo-de-ciclo-máximo-mínimo-y-carga-de-comunicación">Tiempo de
+ciclo: máximo, mínimo y carga de comunicación</h2>
+<p>Las propiedades de la CPU tienen una sección <strong>Cycle</strong>
+en la configuración del dispositivo (Device configuration) [ruta no
+verificada en V21; la sección existe en STEP 7 según S11 y S31]. Valores
+documentados para la S7-1500 (S11):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Valor por defecto en S7-1500</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tiempo máximo de ciclo (cycle monitoring time)</td>
+<td>150 ms</td>
+<td>La CPU vigila el ciclo; si lo excede, llama al OB de error de tiempo
+(OB 80).</td>
+</tr>
+<tr class="even">
+<td>Tiempo mínimo de ciclo</td>
+<td>1 ms</td>
+<td>La CPU espera al terminar el programa hasta cumplirlo. Sirve para
+reducir la variación del ciclo y dejar tiempo a la comunicación. Revisa
+en tu V21 si la casilla viene activada [no verificado en V21].</td>
+</tr>
+<tr class="odd">
+<td>Carga de comunicación (Communication load)</td>
+<td>50%</td>
+<td>Porcentaje del tiempo de procesamiento reservado a comunicación
+(prioridad 15). Con 50%, de cada 1 ms se usan hasta 500 µs para
+comunicar; con la carga al máximo, el ciclo real puede llegar al doble
+del ciclo sin comunicación.</td>
+</tr>
+</tbody>
+</table></div>
+<p>El rango exacto que acepta cada parámetro lo ves en la propia
+propiedad de tu CPU en V21.</p>
+<p>Qué pasa si excedes el tiempo máximo en la S7-1500 (S11, S70):</p>
+<ul>
+<li>Si cargaste el OB de error de tiempo (Time error interrupt,
+<strong>OB 80</strong>), la CPU lo ejecuta y tu código decide la
+reacción.</li>
+<li>Si <strong>no</strong> cargaste OB 80, la CPU pasa a STOP al primer
+exceso del tiempo máximo.</li>
+<li>Si en el mismo ciclo se excede dos veces el tiempo de vigilancia, la
+CPU pasa a STOP <strong>aunque exista OB 80</strong>.</li>
+<li>La instrucción <code>RE_TRIGR</code> reinicia la vigilancia y con
+eso alarga el ciclo permitido (S11).</li>
+</ul>
+<p>Ojo: estas reglas vienen del manual de ciclo de 2014 y del manual de
+sistema de 2014 (S11, S70); existe una edición de 2023 que no se leyó.
+Compruébalo en PLCSIM con el experimento de L16 antes de usarlo como
+argumento con un cliente.</p>
+<p>Conclusión de integrador: el tiempo máximo no es un número para
+"subir hasta que deje de fallar"; es una alarma de que algo en tu
+programa (un bucle, una espera) está mal diseñado.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> tiempo máximo 150 ms (rango 1 a
+6000 ms) y mínimo <strong>activado</strong> en 1 ms por defecto; carga
+de comunicación 50% (en la S7-1200 clásica era 20%) (S31, S16).
+Diferencia importante: si no existe OB 80 y nunca se cargó, la G2
+<strong>ignora el primer exceso</strong> y sigue en RUN; pasa a STOP si
+en el mismo ciclo llega a dos veces el máximo. Si el OB 80 se cargó y
+luego se borró, va a STOP al primer evento. <code>RE_TRIGR</code> solo
+funciona mientras el ciclo dure menos de diez veces el máximo (S31).</p>
+</blockquote>
+<h2 id="el-modelo-de-ejecución-por-ob-y-sus-prioridades">El modelo de
+ejecución por OB y sus prioridades</h2>
+<p>Un OB (organization block) es la interfaz entre el sistema operativo
+y tu programa: cada OB está ligado a un evento. La S7-1500 maneja
+prioridades de 1 (la más baja) a 26 (la más alta) (S70). Tabla de
+eventos de la S7-1500 (S70; cantidades de la CPU 1511-1 PN según
+S74):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Evento / OB</th>
+<th>Números de OB</th>
+<th>Prioridad (por defecto)</th>
+<th>Si no hay OB</th>
+<th>Uso típico en la estación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ciclo de programa (<code>Main</code>, OB1)</td>
+<td>1, ≥ 123 (hasta 100)</td>
+<td>1</td>
+<td>—</td>
+<td>Toda la lógica normal</td>
+</tr>
+<tr class="even">
+<td>Arranque (Startup)</td>
+<td>100, ≥ 123 (hasta 100)</td>
+<td>1</td>
+<td>—</td>
+<td>Inicializar valores al pasar de STOP a RUN</td>
+</tr>
+<tr class="odd">
+<td>Interrupción cíclica (Cyclic interrupt)</td>
+<td>30 a 38, ≥ 123 (hasta 20)</td>
+<td>2 a 24 (8 a 17, según la frecuencia)</td>
+<td>—</td>
+<td>Lazos con periodo fijo (PID), muestreo analógico</td>
+</tr>
+<tr class="even">
+<td>Interrupción de hardware (Hardware interrupt)</td>
+<td>40 a 47, ≥ 123 (hasta 50)</td>
+<td>2 a 26 (18)</td>
+<td>Se ignora</td>
+<td>Flanco de un sensor rápido</td>
+</tr>
+<tr class="odd">
+<td>Error de tiempo</td>
+<td>80</td>
+<td>22</td>
+<td><strong>STOP</strong> si se excede el tiempo máximo de ciclo</td>
+<td>Reaccionar a ciclo excedido</td>
+</tr>
+<tr class="even">
+<td>Interrupción de diagnóstico</td>
+<td>82</td>
+<td>2 a 26 (5)</td>
+<td>Se ignora</td>
+<td>Falla de canal o módulo (L16)</td>
+</tr>
+<tr class="odd">
+<td>Extraer/insertar módulos</td>
+<td>83</td>
+<td>2 a 26 (6)</td>
+<td>Se ignora</td>
+<td>L16</td>
+</tr>
+<tr class="even">
+<td>Falla de rack o estación</td>
+<td>86</td>
+<td>2 a 26 (6)</td>
+<td>Se ignora</td>
+<td>Periferia PROFINET (L16, L20)</td>
+</tr>
+<tr class="odd">
+<td>Error de programación (manejo global)</td>
+<td>121</td>
+<td>2 a 26 (7)</td>
+<td><strong>STOP</strong></td>
+<td>Errores dentro del código</td>
+</tr>
+<tr class="even">
+<td>Error de acceso a E/S (manejo global)</td>
+<td>122</td>
+<td>2 a 26 (7)</td>
+<td>Se ignora</td>
+<td>Acceso a un módulo que no responde</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reglas que salen de la tabla (S70):</p>
+<ul>
+<li>Un evento de mayor prioridad interrumpe al OB que esté corriendo;
+este continúa cuando termina el otro. OB1 tiene prioridad 1: casi todo
+lo puede interrumpir.</li>
+<li>Eventos de igual prioridad se atienden en orden de llegada.</li>
+<li>La comunicación siempre tiene prioridad 15; Siemens indica asignar
+prioridad mayor a 15 a los OB que no deben ser interrumpidos por la
+comunicación.</li>
+<li>El OB de arranque corre en cada paso de STOP a RUN, en orden de
+número si hay varios. Durante el arranque la imagen de proceso no se
+actualiza (las entradas se leen con acceso directo) y todavía no hay
+vigilancia de tiempo de ciclo (S70).</li>
+<li>En una interrupción cíclica, si los eventos se acumulan, la CPU
+puede llamar al OB 80; el umbral se ajusta con los parámetros del OB
+"Enable time error" y "Event threshold for time error" (S70) [nombres
+verificados en manual 2014, pendiente confirmar en V21]. El periodo se
+cambia en las propiedades del OB, pestaña "Cyclic interrupt" [ruta no
+verificada en V21].</li>
+<li>Los números de la tabla son los que propone TIA; puedes usar números
+desde 123 para casi todos los tipos. Usa el número que TIA te asigna al
+crear el OB.</li>
+</ul>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> prioridades de 1 a 26, pero con
+otros valores por defecto: interrupción cíclica 8 a 17 (hasta 20 OB,
+resolución en microsegundos y desfase opcional), interrupción de
+hardware 16 (hasta 50 eventos), error de tiempo 22, diagnóstico 5, falla
+de rack 6, errores de programación y de acceso a E/S 7, comunicación 15.
+Su OB de arranque trae <code>LostRetentive</code> y <code>LostRTC</code>
+en la información de arranque. La G2 sí tiene OB 121 y OB 122, que la
+S7-1200 clásica no tenía (S31, S12, S30).</p>
+</blockquote>
+<h2 id="puente-desde-studio-5000">Puente desde Studio 5000</h2>
+<p>La correspondencia de estructuras la propone Hans Schrynemakers
+(K02); la columna de criterio es de este curso.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Studio 5000</th>
+<th>TIA Portal</th>
+<th>Lo que cambia y te puede morder</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Continuous task</td>
+<td>OB de ciclo (<code>Main</code>, OB1)</td>
+<td>En TIA puedes tener varios OB de ciclo; corren en orden de
+número.</td>
+</tr>
+<tr class="even">
+<td>Periodic task</td>
+<td>OB de interrupción cíclica</td>
+<td>Prioridad por defecto 8-17 en S7-1500; si su código dura más que su
+periodo, los eventos se acumulan y aparece el error de tiempo.</td>
+</tr>
+<tr class="odd">
+<td>Event task</td>
+<td>OB de interrupción de hardware</td>
+<td>Se liga a un evento de un canal (flanco de entrada, contador).</td>
+</tr>
+<tr class="even">
+<td>Program (contenedor dentro de una tarea)</td>
+<td>Grupo de bloques (carpeta)</td>
+<td>Según K02, los grupos solo organizan, nunca "se ejecutan", y se
+ordenan alfabéticamente. Lo que se ejecuta es lo que llama el OB.</td>
+</tr>
+<tr class="odd">
+<td>Routine</td>
+<td>FC o FB</td>
+<td>En TIA nada corre si no se llama desde un OB (o desde un bloque que
+un OB llama).</td>
+</tr>
+<tr class="even">
+<td>Add-On Instruction</td>
+<td>FB con DB de instancia</td>
+<td>Los datos persistentes del FB viven en su DB de instancia (L07,
+L08).</td>
+</tr>
+<tr class="odd">
+<td>Controller tags</td>
+<td>DB globales (y tabla de tags para E/S)</td>
+<td>Siemens recomienda DB globales en lugar de marcas <code>%M</code>
+(S09).</td>
+</tr>
+<tr class="even">
+<td>Program tags</td>
+<td>Variables Static de un FB y Temp</td>
+<td>Temp se pierde al terminar el bloque (L07).</td>
+</tr>
+<tr class="odd">
+<td>UDT</td>
+<td>PLC data type (UDT)</td>
+<td>L09.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dos afirmaciones de K02 que debes tomar con criterio: que las CPU
+Siemens logran ciclos de 1 ms frente a tareas periódicas de 10 ms
+consideradas rápidas en Rockwell, y que los FB se pueden modificar sin
+parar la CPU, a diferencia de las AOI [fuente única]. La segunda depende
+de qué cambies y de cómo cargues; se revisa en L16 (y V21 agrega "Keep
+actual values" para S7-1500 FW V4.1, S01). Además, K02 lista números de
+OB del estilo S7-300/400; en la S7-1500 usa la tabla de arriba y el
+número que TIA asigna al crear el OB.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Vas a medir el ciclo con el propio programa y a comprobar "gana la
+última escritura".</p>
+<p>Preparación (bloques de demostración, no forman parte de la estación;
+bórralos al terminar):</p>
+<ol type="1">
+<li>Crea un DB global <code>DB_ScanDemo</code> con
+<code>cycleCount</code> (DInt), <code>cyclicCount</code> (DInt),
+<code>lastCycleCount</code> (DInt) y <code>cyclesPer100ms</code>
+(DInt).</li>
+<li>Crea un OB de interrupción cíclica con periodo de 100 ms (TIA
+propone el número, normalmente OB 30) (S70).</li>
+<li>Como la CPU 1511-1 PN no tiene E/S integradas y los módulos se
+agregan en L03, declara temporalmente en la tabla de tags por defecto
+<code>startPb</code>, <code>resetPb</code> (entradas) y
+<code>lampRun</code> (salida) con direcciones libres (por ejemplo
+<code>%I0.0</code>, <code>%I0.1</code>, <code>%Q0.0</code>): en
+simulación la imagen de proceso existe aunque no haya módulo. En L03 los
+moverás a <code>IO_Estacion</code> con las direcciones reales de los
+módulos.</li>
+</ol>
+<p>Lógica en <code>Main</code> (OB1), LAD:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Red</th>
+<th>Contactos/condiciones</th>
+<th>Bobina/instrucción</th>
+<th>Comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>(siempre)</td>
+<td><code>ADD</code> <code>"DB_ScanDemo".cycleCount</code> + 1 →
+<code>"DB_ScanDemo".cycleCount</code></td>
+<td>Cuenta ciclos de OB1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>startPb</code> NA</td>
+<td><code>lampRun</code> (bobina)</td>
+<td>Primera escritura</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>resetPb</code> NA</td>
+<td><code>lampRun</code> (bobina)</td>
+<td>Segunda escritura: esta es la que manda</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lógica en el OB cíclico de 100 ms:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Red</th>
+<th>Contactos/condiciones</th>
+<th>Bobina/instrucción</th>
+<th>Comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>(siempre)</td>
+<td><code>ADD</code> <code>cyclicCount</code> + 1 →
+<code>cyclicCount</code></td>
+<td>Cuenta llamadas del OB cíclico</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>(siempre)</td>
+<td><code>SUB</code> <code>cycleCount</code> -
+<code>lastCycleCount</code> → <code>cyclesPer100ms</code></td>
+<td>Ciclos de OB1 en los últimos 100 ms</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>(siempre)</td>
+<td><code>MOVE</code> <code>cycleCount</code> →
+<code>lastCycleCount</code></td>
+<td>Guarda referencia</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pasos y qué observar:</p>
+<ol type="1">
+<li>Compila, carga a PLCSIM y pon RUN. Abre <code>DB_ScanDemo</code> en
+modo monitoreo.
+<ul>
+<li>Esperado: <code>cyclicCount</code> sube 10 veces por segundo;
+<code>cycleCount</code> sube mucho más rápido;
+<code>cyclesPer100ms</code> muestra cuántos ciclos de OB1 caben en 100
+ms. No tomes la cifra absoluta como la de una CPU real: el simulador
+corre sobre tu PC.</li>
+</ul></li>
+<li>En las propiedades de la CPU, sección Cycle, activa el tiempo mínimo
+de ciclo en 10 ms, compila y carga.
+<ul>
+<li>Esperado: <code>cyclesPer100ms</code> baja a alrededor de 10. Acabas
+de ver el tiempo mínimo de ciclo en acción. Regrésalo a como estaba
+(anota en <code>ENTORNO.md</code> si venía activado o no) al
+terminar.</li>
+</ul></li>
+<li>En PLCSIM, pon <code>startPb</code> = 1 y <code>resetPb</code> = 0
+(puedes usar una SIM table; se formaliza en L14; Hegamurl la muestra con
+S7-1500 en H09, 15:21-16:17).
+<ul>
+<li>Esperado: <code>lampRun</code> = 0. La red 3 sobrescribe a la red
+2.</li>
+</ul></li>
+<li>Pon <code>resetPb</code> = 1.
+<ul>
+<li>Esperado: <code>lampRun</code> = 1 sin importar
+<code>startPb</code>. "Gana la última escritura del ciclo".</li>
+</ul></li>
+</ol>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable: documento <code>L02-ciclo.md</code> en tu carpeta del
+proyecto con:</p>
+<ol type="1">
+<li>La tabla de equivalencias Studio 5000 → TIA de esta lección,
+completada con un ejemplo de tu proyecto de semáforo de Udemy (qué
+rutina sería FC y cuál FB).</li>
+<li>Predicción escrita, antes de simular, del resultado de estos tres
+programas; después simúlalos y anota si acertaste:
+<ul>
+<li>a) Red 1: <code>startPb</code> → bobina <code>conveyorRun</code>.
+Red 2: <code>stopPb</code> NC → bobina <code>conveyorRun</code>. ¿Qué
+hace la banda con <code>startPb</code> = 1 y <code>stopPb</code> =
+1?</li>
+<li>b) Una entrada que en PLCSIM pones en 1 y regresas a 0 muy rápido.
+¿Siempre la verá el programa? ¿De qué depende?</li>
+<li>c) El OB cíclico de 100 ms escribe <code>lampFault</code> := 1 y OB1
+escribe <code>lampFault</code> := 0 en cada ciclo. ¿Qué verías en la
+salida física?</li>
+</ul></li>
+<li>Para la estación: decide qué partes irán en OB1 y cuáles en un OB
+cíclico (pista: el escalamiento del nivel <code>tankLevelRaw</code> y un
+eventual PID son candidatos a periodo fijo).</li>
+<li>Borra <code>DB_ScanDemo</code>, el OB cíclico de demostración y los
+tags temporales, guarda y crea un <code>.zap21</code> fechado.</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Por qué ocurre</th>
+<th>Cómo evitarlo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Creer que la instrucción lee el sensor "en ese momento"</td>
+<td>El programa trabaja con la imagen de proceso (S70)</td>
+<td>Razonar siempre con la foto del ciclo; <code>:P</code> solo si de
+verdad se justifica</td>
+</tr>
+<tr class="even">
+<td>Escribir una salida en dos redes o en dos OB</td>
+<td>La última escritura del ciclo manda</td>
+<td>Una sola escritura por salida (regla que se formaliza en L06)</td>
+</tr>
+<tr class="odd">
+<td>Poner lógica lenta o bucles en un OB cíclico rápido</td>
+<td>Los eventos se acumulan y aparece el error de tiempo (S70)</td>
+<td>Periodo realista y código corto en OB cíclicos</td>
+</tr>
+<tr class="even">
+<td>No cargar OB 80 "porque nunca se excede el ciclo"</td>
+<td>En la S7-1500, el primer exceso sin OB 80 manda a STOP (S11,
+S70)</td>
+<td>Decidir conscientemente: OB 80 con reacción documentada, o aceptar
+el STOP</td>
+</tr>
+<tr class="odd">
+<td>Subir el tiempo máximo de ciclo para "quitar" el STOP</td>
+<td>Esconde un problema de diseño</td>
+<td>Encontrar qué alarga el ciclo</td>
+</tr>
+<tr class="even">
+<td>Suponer que el orden de OB1 es como el orden de programas en
+Rockwell</td>
+<td>En TIA solo corre lo que se llama, en el orden de las llamadas</td>
+<td>Diagrama de llamadas en el README (L23)</td>
+</tr>
+<tr class="odd">
+<td>Copiar números de OB o valores por defecto de material de otra
+familia</td>
+<td>Prioridades y reacciones cambian entre S7-1500, S7-1200 G2 y
+S7-300/400</td>
+<td>Usar la tabla de tu CPU y el número que TIA asigna</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tabla-de-decisión-en-qué-ob-va-esta-lógica">Tabla de decisión:
+¿en qué OB va esta lógica?</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Si la lógica...</th>
+<th>Ponla en</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Es secuencia, interbloqueos, modos, HMI</td>
+<td>OB de ciclo (<code>Main</code>) a través de
+<code>FB_Station</code></td>
+<td>Es la mayoría del programa</td>
+</tr>
+<tr class="even">
+<td>Necesita periodo constante (PID, filtro, integración de caudal)</td>
+<td>OB de interrupción cíclica</td>
+<td>El tiempo entre ejecuciones es fijo</td>
+</tr>
+<tr class="odd">
+<td>Debe reaccionar a un flanco más corto que el ciclo</td>
+<td>OB de interrupción de hardware</td>
+<td>No depende del ciclo</td>
+</tr>
+<tr class="even">
+<td>Debe inicializar valores al arrancar</td>
+<td>OB de arranque</td>
+<td>Corre una vez en STOP → RUN</td>
+</tr>
+<tr class="odd">
+<td>Debe decidir qué hacer si el ciclo se excede</td>
+<td>OB 80</td>
+<td>Sin él, la S7-1500 va a STOP al primer exceso</td>
+</tr>
+<tr class="even">
+<td>Debe reaccionar a una tarjeta o estación que falla</td>
+<td>OB de diagnóstico / falla de rack</td>
+<td>Se programa en L16</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Ciclo de la S7-1500: leer entradas, ejecutar los OB de ciclo,
+escribir salidas; la comunicación (prioridad 15) interrumpe a lo largo
+del ciclo.</li>
+<li>Gana la última escritura del ciclo; una salida se escribe en un solo
+lugar.</li>
+<li>Tiempo máximo por defecto 150 ms, mínimo 1 ms, carga de comunicación
+50%; en la S7-1500, exceder el máximo sin OB 80 lleva a STOP.</li>
+<li>Prioridades de 1 a 26: OB1 tiene la más baja; las interrupciones
+cíclicas van por defecto de 8 a 17 y las de hardware en 18.</li>
+<li>Del mundo Rockwell: tarea continua → OB1, periódica → interrupción
+cíclica, evento → interrupción de hardware, AOI → FB con DB de
+instancia.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>Enumera en orden las fases del ciclo de la S7-1500 según su manual
+de ciclo.</li>
+<li>Tu ciclo pasa de 2 ms a 180 ms después de agregar un bucle y no
+tienes OB 80. ¿Qué pasa en la CPU 1511-1 PN y qué haces? ¿Pasaría lo
+mismo en una S7-1200 G2?</li>
+<li>¿Para qué sirve el tiempo mínimo de ciclo y cuál es su valor por
+defecto en la S7-1500?</li>
+<li>Tienes que correr un PID del nivel del tanque cada 100 ms. ¿Qué OB
+usas y por qué no OB1?</li>
+<li>¿Cuál es el equivalente en TIA Portal de una AOI de Studio
+5000?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Arranca la medición del tiempo de ciclo, se leen las entradas a la
+imagen de entradas, se ejecuta el programa cíclico, se escribe la imagen
+de salidas a los módulos y se evalúa el tiempo de ciclo (S11). La
+comunicación, con prioridad 15, interrumpe durante el ciclo.</li>
+<li>180 ms excede el máximo por defecto de 150 ms. Sin OB 80, la S7-1500
+pasa a STOP (S11, S70). Lo correcto es corregir el bucle, no subir el
+límite. En una S7-1200 G2 sin OB 80 que nunca se cargó, el primer exceso
+se ignora y solo dos excesos en el mismo ciclo la mandan a STOP
+(S31).</li>
+<li>Hace que la CPU espere al terminar el programa hasta cumplir ese
+tiempo, para reducir la variación del ciclo y dejar tiempo a la
+comunicación. Su valor por defecto es 1 ms (S11).</li>
+<li>Un OB de interrupción cíclica de 100 ms, porque el tiempo entre
+ejecuciones es constante; en OB1 el intervalo varía con la carga y la
+comunicación (S70, S11).</li>
+<li>Un FB con su DB de instancia (K02).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee (B01)</strong>: cap. 2, págs. 38-62 impresas (PDF
+55-79): estructura del programa, estructura de llamadas y dependencias.
+Cap. 4, págs. 112-115 (PDF 129-132): diferencias entre Siemens y otros
+PLC. Bee usa S7-1500 y V17, igual que la CPU base del curso.</li>
+<li><strong>Hegamurl</strong>: H01 "PLC Programming (Beginner Intro)"
+(V15), 02:54: OB1 y su ejecución cíclica automática. H09 (V20, S7-1500),
+15:21-16:17: SIM tables, que usas en el ejemplo.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación o ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Definición y fases del ciclo de la S7-1500</td>
+<td>Verificado (manual de ciclo, ed. 02/2014; existe ed. 2023 no
+leída)</td>
+<td>S11</td>
+</tr>
+<tr class="even">
+<td>Tiempo máximo 150 ms, mínimo 1 ms, carga de comunicación 50%,
+prioridad 15 de comunicación, <code>RE_TRIGR</code>, STOP sin OB 80</td>
+<td>Verificado (manual de ciclo 2014 y manual de sistema 2014)
+[pendiente confirmar en V21]</td>
+<td>S11, S70</td>
+</tr>
+<tr class="odd">
+<td>Si la casilla de tiempo mínimo viene activada por defecto en
+S7-1500</td>
+<td>No verificado en V21</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Tabla de eventos, números de OB, prioridades y reacción sin OB de la
+S7-1500</td>
+<td>Verificado (manual de sistema S7-1500, ed. 12/2014) [pendiente
+confirmar en V21]</td>
+<td>S70</td>
+</tr>
+<tr class="odd">
+<td>Cantidad de OB de la CPU 1511-1 PN (100 de ciclo, 20 cíclicos, 50 de
+hardware, 100 de arranque); 32 imágenes parciales</td>
+<td>Verificado (hoja de datos 02/2026 de la variante SIPLUS basada en
+6ES7511-1AL03-0AB0)</td>
+<td>S74</td>
+</tr>
+<tr class="even">
+<td>PIP0 a PIP31, acceso <code>:P</code>, arranque sin vigilancia de
+ciclo</td>
+<td>Verificado (manual de sistema S7-1500, 2014)</td>
+<td>S70</td>
+</tr>
+<tr class="odd">
+<td>Parámetros "Enable time error" y "Event threshold for time
+error"</td>
+<td>Verificado en manual 2014, [ruta no verificada en V21]</td>
+<td>S70</td>
+</tr>
+<tr class="even">
+<td>Sección "Cycle" en propiedades de la CPU; pestaña "Cyclic interrupt"
+del OB</td>
+<td>[ruta no verificada en V21]</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Datos de la S7-1200 G2 en los recuadros</td>
+<td>Verificado en manual G2 (colección V20) y guía de migración</td>
+<td>S31, S12, S16, S30</td>
+</tr>
+<tr class="even">
+<td>Equivalencias Studio 5000 → TIA</td>
+<td>[fuente única] para el mapeo de nombres</td>
+<td>K02</td>
+</tr>
+<tr class="odd">
+<td>Ciclos de 1 ms vs 10 ms y FB modificables sin STOP</td>
+<td>[fuente única]</td>
+<td>K02</td>
+</tr>
+<tr class="even">
+<td>Bloques <code>DB_ScanDemo</code>, OB cíclico de demostración y tags
+temporales</td>
+<td>Agregados por esta lección, solo para demostración; se borran en la
+práctica</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S01</td>
+<td>Siemens AG</td>
+<td>What's new in V21: SIMATIC STEP 7</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
+</tr>
+<tr class="even">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500 V1.6</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf">https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S11</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1500 Cycle and response times, Function Manual 02/2014
+(A5E03461504-02)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/558/59193558/att_112303/v1/s71500_cycle_and_reaction_times_function_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/558/59193558/att_112303/v1/s71500_cycle_and_reaction_times_function_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S12</td>
+<td>Siemens AG</td>
+<td>S7-1200 G2: Program cycle OB; Event execution priorities and
+queuing; Startup OB</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/organization-blocks-obs/program-cycle-ob">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/organization-blocks-obs/program-cycle-ob</a></td>
+</tr>
+<tr class="odd">
+<td>S16</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1200 G2 Migration Guideline V1.3</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S30</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1200 G2 Technical Data and Applications (2026)</td>
+<td><a
+href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S31</td>
+<td>Siemens AG</td>
+<td>S7-1200 G2 Programmable Logic Controller, System Manual V1.0 01/2025
+(4.4.4-4.4.7)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/processing-the-scan-cycle-in-run-mode">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/processing-the-scan-cycle-in-run-mode</a></td>
+</tr>
+<tr class="even">
+<td>S70</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1500, ET 200MP Automation System, System Manual 12/2014
+(A5E03461182-AC): 6.1.3 Process images; 7.1 Events and OBs; 10.5
+Operating modes</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71500_et200mp_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71500_et200mp_system_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S74</td>
+<td>Siemens AG</td>
+<td>Datenblatt 6AG1511-1AL03-2AB0, SIPLUS S7-1500 CPU 1511-1 PN basada
+en 6ES7511-1AL03-0AB0 (13.02.2026; copia en RS, alemán)</td>
+<td><a
+href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
+</tr>
+<tr class="even">
+<td>K02</td>
+<td>Hans Schrynemakers</td>
+<td>Structuring PLC Applications: Rockwell Studio 5000 vs. Siemens TIA
+Portal</td>
+<td><a
+href="https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal">https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal</a></td>
+</tr>
+<tr class="odd">
+<td>H01</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Programming (Beginner Intro)</td>
+<td><a
+href="https://www.youtube.com/watch?v=40wUdqGZ2rw">https://www.youtube.com/watch?v=40wUdqGZ2rw</a></td>
+</tr>
+<tr class="even">
+<td>H09</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)</td>
+<td><a
+href="https://www.youtube.com/watch?v=tG7XShPeHG8">https://www.youtube.com/watch?v=tG7XShPeHG8</a></td>
+</tr>
+<tr class="odd">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal</td>
+<td>libro del alumno</td>
+</tr>
+</tbody>
+</table></div>

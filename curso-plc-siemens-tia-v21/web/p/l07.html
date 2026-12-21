@@ -1,0 +1,947 @@
+<blockquote>
+<p>Módulo M03 · Prerrequisitos: L05, L06 · Duración estimada: 3 a 4
+horas · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) +
+S7-PLCSIM V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Decidir con criterio cuándo un trozo de lógica va en una función
+(FC) y cuándo en un bloque de función (FB).</li>
+<li>Declarar una interfaz limpia (Input, Output, InOut, Temp, Static,
+Constant) y explicar la vida de cada sección.</li>
+<li>Ampliar <code>FB_Station</code> (creado en L05): mover el
+arranque/paro de la banda a un nuevo <code>FB_Conveyor</code> y llamarlo
+como multiinstancia desde <code>FB_Station</code>.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L05: <code>FB_Station</code> / <code>instStation</code> ya existen,
+con temporizadores IEC como multiinstancia (ya declaraste
+<code>instStartDelay</code> como <code>TON_TIME</code> en Static sin
+saber del todo por qué funcionaba).</li>
+<li>L06: nombres según la guía de estilo, una sola escritura por salida,
+referencias cruzadas.</li>
+<li>Proyecto <code>EstacionLlenado</code> con <code>PLC_Estacion</code>
+(S7-1500, CPU 1511-1 PN), tabla de tags <code>IO_Estacion</code> y
+<code>Main</code> (OB1).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>En mantenimiento seguramente te tocó abrir un programa donde OB1
+tenía 200 redes y la misma lógica de motor copiada diez veces con otros
+tags. Cuando falla el motor siete, nadie sabe si la copia siete es igual
+a las demás. La programación estructurada resuelve eso: escribes la
+lógica del equipo una vez, la pruebas una vez y la llamas tantas veces
+como equipos tengas, cada llamada con su propia memoria. Siemens lo pone
+como recomendación básica: dividir la función de la planta en unidades
+cada vez más pequeñas hasta tener funciones que se puedan usar varias
+veces con distintos parámetros, y definir las interfaces entre ellas
+(S09, 3.2).</p>
+<p>En una integradora esto no es estilo, es dinero. Un objeto estándar
+probado se reutiliza en el siguiente proyecto, y un técnico que conoce
+<code>FB_Conveyor</code> entiende cualquier banda de cualquier máquina
+que hayan entregado.</p>
+<h2 id="puente-desde-studio-5000">Puente desde Studio 5000</h2>
+<p>Si vienes de Allen-Bradley, ya conoces la idea con otros nombres. La
+tabla resume la equivalencia que propone Schrynemakers (K02) y lo que
+dice la documentación de Siemens (S45):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Studio 5000</th>
+<th>TIA Portal</th>
+<th>Diferencia que importa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Routine (con JSR)</td>
+<td>FC o FB</td>
+<td>En TIA una FC/FB tiene interfaz formal; no "ve" los tags de un
+programa como una rutina ve sus program tags.</td>
+</tr>
+<tr class="even">
+<td>Add-On Instruction (AOI) con su tag de respaldo</td>
+<td>FB + DB de instancia (o multiinstancia)</td>
+<td>Cada llamada a un FB tiene su propia memoria, igual que cada tag de
+AOI.</td>
+</tr>
+<tr class="odd">
+<td>Program tags (locales)</td>
+<td>Datos locales del bloque (Temp, Static)</td>
+<td>En TIA lo local se limita a un bloque, no a un "programa".</td>
+</tr>
+<tr class="even">
+<td>Controller tags</td>
+<td>DB global (L08)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Una afirmación de Schrynemakers que verás repetida en foros: un FB se
+puede modificar y descargar sin pasar la CPU a STOP, mientras que en su
+experiencia cualquier cambio de AOI exige parar la CPU (K02) [fuente
+única]. Tómala con matiz: en TIA la descarga sin parar depende de qué
+cambies y de la reserva de memoria del bloque (lo ves en L08 y L16).</p>
+<h2 id="fc-o-fb-la-diferencia-real-es-la-memoria">FC o FB: la diferencia
+real es la memoria</h2>
+<p>La documentación de STEP 7 lo dice sin rodeos: una FC es un bloque de
+código <strong>sin memoria</strong>. Como no tiene dónde guardar valores
+de sus parámetros, al llamarla hay que conectar todos sus parámetros
+formales (S45, "Functions (FCs)"). Un FB, en cambio, guarda sus
+parámetros de entrada, salida, InOut y sus variables Static en un
+<strong>DB de instancia</strong>, por eso se le llama bloque "con
+memoria" (S45, "Function blocks (FB)").</p>
+<p>Esa memoria es la que decide:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Pregunta</th>
+<th>Si la respuesta es sí</th>
+<th>Ejemplo en la estación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>¿Necesito recordar algo de un ciclo al siguiente (enclavamiento,
+flanco, timer, estado, contador)?</td>
+<td>FB</td>
+<td>Banda con enclavamiento, cilindro con supervisión de tiempo,
+secuencia</td>
+</tr>
+<tr class="even">
+<td>¿Es un cálculo puro: mismas entradas, mismo resultado, siempre?</td>
+<td>FC</td>
+<td>Escalamiento analógico (<code>FC_ScaleAnalog</code>, L12)</td>
+</tr>
+<tr class="odd">
+<td>¿Quiero devolver un valor para usarlo dentro de una expresión
+SCL?</td>
+<td>FC con valor de retorno (Return)</td>
+<td><code>#level := "FC_ScaleAnalog"(...)</code></td>
+</tr>
+<tr class="even">
+<td>¿Hay un timer IEC, un R_TRIG o un contador adentro?</td>
+<td>FB (el timer vive en Static como multiinstancia)</td>
+<td>Retardo de arranque de la banda</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regla práctica de integrador: si dudas, es FB. Una FC que "necesita"
+guardar algo termina escribiendo en un DB global desde adentro, y eso
+rompe la reutilización (ver errores comunes).</p>
+<h2 id="la-interfaz-sección-por-sección">La interfaz, sección por
+sección</h2>
+<p>La interfaz de un bloque contiene los parámetros que ves al llamarlo
+y los datos locales que usa por dentro. Esta es la vista que documenta
+Siemens (S45, "Overview of the block interface"):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Sección</th>
+<th>Qué es</th>
+<th>FC</th>
+<th>FB</th>
+<th>Dónde vive y cuánto dura</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>Valores que el bloque lee</td>
+<td>Sí</td>
+<td>Sí</td>
+<td>FB: copia en el DB de instancia</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Valores que el bloque escribe</td>
+<td>Sí</td>
+<td>Sí</td>
+<td>FB: en el DB de instancia; se conserva entre ciclos</td>
+</tr>
+<tr class="odd">
+<td>InOut</td>
+<td>Se lee al llamar y se escribe de vuelta</td>
+<td>Sí</td>
+<td>Sí</td>
+<td>Estructuras: se pasan por referencia (puntero)</td>
+</tr>
+<tr class="even">
+<td>Return</td>
+<td>Valor de función</td>
+<td>Sí</td>
+<td>No</td>
+<td>Solo FC</td>
+</tr>
+<tr class="odd">
+<td>Temp</td>
+<td>Resultados intermedios del ciclo actual</td>
+<td>Sí</td>
+<td>Sí</td>
+<td>Pila local; dura <strong>un ciclo</strong> (una llamada)</td>
+</tr>
+<tr class="even">
+<td>Static</td>
+<td>Datos que deben sobrevivir entre ciclos; aquí viven las
+multiinstancias</td>
+<td>No</td>
+<td>Sí</td>
+<td>DB de instancia</td>
+</tr>
+<tr class="odd">
+<td>Constant</td>
+<td>Constantes con nombre</td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No aparecen en el DB de instancia</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tres detalles que la mayoría aprende a golpes:</p>
+<ol type="1">
+<li><strong>Temp no guarda nada entre ciclos.</strong> En bloques con
+acceso optimizado (lo normal en S7-1500 y S7-1200), las variables Temp
+se inicializan con su valor por defecto en cada llamada, así que el
+comportamiento es reproducible, no aleatorio (S09, 3.2.2-3.2.3 y 3.4.3).
+En bloques con acceso estándar el valor es indefinido. Siemens exige
+escribir cada Temp antes de leerla (S10, 4.2.5).</li>
+<li><strong>Static solo existe en FB</strong>, y es donde TIA guarda las
+multiinstancias. Cuando declaras un <code>TON_TIME</code> en Static, ese
+timer vive dentro del DB de instancia del FB que lo llama (S45,
+"Multi-instances").</li>
+<li><strong>InOut con estructuras es por referencia.</strong> En
+S7-1200/1500 los tipos elementales se pasan como copia y los
+estructurados en InOut como puntero; por eso Siemens recomienda declarar
+estructuras (UDT, ARRAY, STRING) en InOut (S45, "Transfer parameter as
+copy or as pointer"; S09, 3.3; S10, 4.1.5). Lo aprovecharás en L09.</li>
+</ol>
+<h3 id="reglas-de-interfaz-de-la-guía-de-estilo">Reglas de interfaz de
+la guía de estilo</h3>
+<p>La Programming Styleguide (S10) agrega reglas que vuelven un bloque
+reutilizable:</p>
+<ul>
+<li><strong>Dentro de un bloque solo se usan datos locales.</strong>
+Nada de leer tags de la tabla, DB globales ni constantes globales desde
+una FC/FB reutilizable; todo entra y sale por la interfaz (S10, 4.1.3;
+S09, 3.2.9 y 3.4.1).</li>
+<li><strong>Sin prefijo para parámetros formales</strong>
+(<code>start</code>, <code>stop</code>, <code>run</code>), y prefijos
+<code>stat</code> y <code>temp</code> para los datos internos, para
+distinguir de un vistazo qué es interfaz y qué es interno (S10, 4.1.5 y
+4.2.1).</li>
+<li><strong>Las salidas se escriben una sola vez por ciclo, al final del
+bloque</strong>, usando una variable interna como representante (S10,
+4.1.5).</li>
+<li><strong>Lo que necesitas observar al probar no va en Temp.</strong>
+Las Temp no se pueden ver en tablas de observación ni en la HMI; el
+estado interno importante va en Static (S10, 4.1.3).</li>
+<li><strong>Nadie de afuera lee ni escribe las Static de un FB</strong>
+(S10, 4.2.1; S09, 3.2.4).</li>
+</ul>
+<p>Excepción documentada del curso: <code>FB_Station</code> es el bloque
+de "cableado" del proyecto. Es específico de esta máquina, no se
+reutiliza, y por eso se le permite leer los tags de
+<code>IO_Estacion</code> y los DB globales que vendrán en L08. Los
+objetos estándar (<code>FB_Conveyor</code>, <code>FB_Valve</code>,
+<code>FB_Cylinder</code>, <code>FB_Tank</code>,
+<code>FC_ScaleAnalog</code>) sí cumplen la regla al pie de la letra. La
+propia guía pide documentar cada excepción a una regla (S10, 3.1), así
+que pon este párrafo en el comentario de <code>FB_Station</code>.</p>
+<h2 id="instancias-una-varias-o-como-parámetro">Instancias: una, varias
+o como parámetro</h2>
+<p>Cada llamada a un FB es una <strong>instancia</strong> y necesita su
+memoria (S45, "Function blocks (FB)"). TIA ofrece tres formas; al
+arrastrar un FB a una red se abre el diálogo "Call options" donde eliges
+(S45, "Multi-instances"):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Tipo</th>
+<th>Dónde queda la memoria</th>
+<th>Cuándo usarlo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Instancia única (single instance)</td>
+<td>Un DB de instancia propio (<code>instStation</code>)</td>
+<td>El FB de más alto nivel llamado desde un OB</td>
+</tr>
+<tr class="even">
+<td>Multiinstancia</td>
+<td>Dentro del Static del FB que llama</td>
+<td>Todo lo que está debajo del FB de máquina: equipos, timers,
+flancos</td>
+</tr>
+<tr class="odd">
+<td>Instancia como parámetro</td>
+<td>La pasa el que llama por InOut</td>
+<td>Casos avanzados; no se usa en este curso</td>
+</tr>
+</tbody>
+</table></div>
+<p>Siemens prefiere las multiinstancias a las instancias únicas: menos
+DB sueltos, programa más claro y fácil de copiar (S10, 4.1.3; S09,
+3.2.5). Por eso la arquitectura del curso es <code>Main</code> →
+<code>FB_Station</code> (instancia única <code>instStation</code>) →
+multiinstancias <code>instConveyor</code>, <code>instFillValve</code>,
+<code>instCapper</code>, <code>instTank</code>.</p>
+<pre class="mermaid"><code>graph TD
+  OB1[&quot;Main (OB1)&quot;] --&gt;|&quot;instancia única instStation&quot;| ST[&quot;FB_Station&quot;]
+  ST --&gt;|&quot;Static: instConveyor&quot;| CV[&quot;FB_Conveyor&quot;]
+  ST -.-&gt;|&quot;L09&quot;| VA[&quot;FB_Valve / FB_Cylinder&quot;]
+  ST -.-&gt;|&quot;L12&quot;| TK[&quot;FB_Tank&quot;]</code></pre>
+<p>Límite que conviene conocer: la CPU 1511-1 PN admite una profundidad
+de anidamiento de 24 por clase de prioridad (S49). Schrynemakers
+recomienda no pasar de 3-4 niveles para que el diagnóstico siga siendo
+fácil (K04) [fuente única]. La estación usa 3.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la CPU 1214C G2 también admite
+24 niveles por clase de prioridad (OB más 23) (S47, "Blocks, timers, and
+counters"). Todo lo demás de esta lección aplica igual.</p>
+</blockquote>
+<h2 id="diseño-de-fb_conveyor-versión-1">Diseño de
+<code>FB_Conveyor</code> (versión 1)</h2>
+<p>Primera versión, con parámetros elementales. En L09 la refactorizas a
+UDT.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Sección</th>
+<th>Nombre</th>
+<th>Tipo</th>
+<th>Comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td><code>start</code></td>
+<td>Bool</td>
+<td>Petición de marcha (flanco o nivel)</td>
+</tr>
+<tr class="even">
+<td>Input</td>
+<td><code>stop</code></td>
+<td>Bool</td>
+<td>Petición de paro, lógica positiva: 1 = parar</td>
+</tr>
+<tr class="odd">
+<td>Input</td>
+<td><code>permit</code></td>
+<td>Bool</td>
+<td>Permiso/interbloqueo: 0 = no puede marchar</td>
+</tr>
+<tr class="even">
+<td>Input</td>
+<td><code>startDelay</code></td>
+<td>Time</td>
+<td>Retardo de arranque (por defecto <code>T#2S</code>)</td>
+</tr>
+<tr class="odd">
+<td>Output</td>
+<td><code>run</code></td>
+<td>Bool</td>
+<td>Mando al motor</td>
+</tr>
+<tr class="even">
+<td>Static</td>
+<td><code>statRunLatch</code></td>
+<td>Bool</td>
+<td>Memoria de marcha (enclavamiento)</td>
+</tr>
+<tr class="odd">
+<td>Static</td>
+<td><code>instStartDelay</code></td>
+<td>TON_TIME</td>
+<td>Multiinstancia del retardo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fíjate en <code>stop</code>: el botón <code>stopPb</code> está
+cableado NC (1 = no presionado). Dentro del FB no queremos saber de
+cableado; queremos "1 = parar". La inversión se hace <strong>en la
+llamada</strong>: <code>stop := NOT "stopPb"</code>. Así el mismo FB
+sirve para un paro NA, un paro desde HMI o un paro por falla.</p>
+<p>Lógica en LAD (FB_Conveyor):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Red</th>
+<th>Contactos/condiciones</th>
+<th>Bobina/instrucción</th>
+<th>Comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>(<code>start</code> OR <code>statRunLatch</code>) AND NOT
+<code>stop</code> AND <code>permit</code></td>
+<td><code>statRunLatch</code> (asignación)</td>
+<td>Enclavamiento clásico, pero en Static</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>statRunLatch</code></td>
+<td><code>instStartDelay</code> (TON, IN; PT :=
+<code>startDelay</code>)</td>
+<td>Retardo de arranque como multiinstancia</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>instStartDelay.Q</code></td>
+<td><code>run</code> (asignación)</td>
+<td>Única escritura de la salida, al final</td>
+</tr>
+</tbody>
+</table></div>
+<p>Llamada desde <code>FB_Station</code> (red en LAD), resumida:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Parámetro</th>
+<th>Conectado a</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>start</code></td>
+<td><code>"startPb"</code></td>
+</tr>
+<tr class="even">
+<td><code>stop</code></td>
+<td>NOT <code>"stopPb"</code> (contacto NC en serie hacia una variable
+Temp <code>tempStopReq</code>, o SCL network en L13)</td>
+</tr>
+<tr class="odd">
+<td><code>permit</code></td>
+<td><code>"eStopOk"</code></td>
+</tr>
+<tr class="even">
+<td><code>startDelay</code></td>
+<td><code>T#2S</code></td>
+</tr>
+<tr class="odd">
+<td><code>run</code></td>
+<td><code>"conveyorRun"</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="refactorización-lo-que-sale-de-fb_station">Refactorización: lo
+que sale de <code>FB_Station</code></h3>
+<p>En L05 creaste <code>FB_Station</code> (instancia única
+<code>instStation</code>) y metiste en sus Static todo lo de la máquina:
+<code>statConveyorMem</code>, <code>statJam</code>,
+<code>instStartDelay</code>, <code>instJamTimer</code>,
+<code>instFillPulse</code> e <code>instBottleCounter</code>. Funcionaba,
+pero la lógica de la banda (marcha/paro con enclavamiento y retardo de
+arranque) quedó mezclada con la de la máquina: no puedes copiarla a otra
+estación sin llevarte todo. <strong>Refactorizar</strong> es cambiar la
+estructura sin cambiar el comportamiento, y es lo que haces ahora:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Static de L05 en <code>FB_Station</code></th>
+<th>Destino en L07</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>statConveyorMem</code></td>
+<td><code>statRunLatch</code> dentro de <code>FB_Conveyor</code></td>
+<td>Es estado de la banda, no de la máquina</td>
+</tr>
+<tr class="even">
+<td><code>instStartDelay</code></td>
+<td><code>instStartDelay</code> dentro de <code>FB_Conveyor</code></td>
+<td>El retardo es parte del objeto banda</td>
+</tr>
+<tr class="odd">
+<td><code>statJam</code>, <code>instJamTimer</code></td>
+<td>Se quedan en <code>FB_Station</code> por ahora</td>
+<td>En L09 la detección de atasco pasa a <code>FB_Conveyor</code> como
+falla del objeto</td>
+</tr>
+<tr class="even">
+<td><code>instFillPulse</code>, <code>instBottleCounter</code></td>
+<td>Se quedan por ahora</td>
+<td>La máquina de estados de L10 los sustituye</td>
+</tr>
+</tbody>
+</table></div>
+<p>Criterio de éxito de una refactorización: la máquina se comporta
+<strong>igual</strong> que antes. Por eso la prueba de aceptación de la
+práctica es la misma de L05: pulso de marcha, 2 s de retardo, paro
+inmediato.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Objetivo: ver con tus ojos por qué un enclavamiento no puede vivir en
+Temp.</p>
+<ol type="1">
+<li>En <code>PLC_Estacion</code> crea con el diálogo "Add new block"
+(doble clic en "Add new block" dentro de "Program blocks") una FC
+llamada <code>FC_LatchTemp</code> en LAD (S45, "Creating functions and
+function blocks"). Interfaz: Input <code>start</code>, <code>stop</code>
+(Bool); Output <code>run</code> (Bool); Temp <code>tempLatch</code>
+(Bool).</li>
+<li>Red 1: (<code>start</code> OR <code>tempLatch</code>) AND NOT
+<code>stop</code> → <code>tempLatch</code>. Red 2:
+<code>tempLatch</code> → <code>run</code>.</li>
+<li>Crea un FB <code>FB_LatchStatic</code> idéntico, pero con
+<code>statLatch</code> en Static en lugar de Temp.</li>
+<li>En <code>Main</code> llama a los dos. Usa dos bits de un DB de
+prueba o dos entradas libres como <code>start</code> y
+<code>stop</code>, y dos bits de salida de prueba como <code>run</code>
+(anota en el comentario de la red que son temporales).</li>
+<li>Compila, arranca la instancia de S7-PLCSIM, descarga y pon la CPU en
+RUN.</li>
+<li>Activa la observación de <code>Main</code> con "Monitoring on/off"
+(S46, "Switching test with program status on/off"). Desde una SIM table
+(L14 la formaliza) da un pulso de 1 en <code>start</code>.</li>
+</ol>
+<p><strong>Qué observar y qué esperar:</strong></p>
+<ul>
+<li><code>FB_LatchStatic</code>: <code>run</code> se queda en 1 al
+soltar <code>start</code> y solo cae con <code>stop</code>. Abre
+<code>FB_LatchStatic_DB</code> en línea: <code>statLatch</code> está
+ahí, en 1.</li>
+<li><code>FC_LatchTemp</code>: <code>run</code> dura exactamente lo que
+dura el pulso de <code>start</code>. Al soltarlo, cae. No es un error
+aleatorio: en un bloque optimizado la Temp arranca en su valor por
+defecto (FALSE) en cada llamada, así que la rama de enclavamiento nunca
+ve un 1 del ciclo anterior (S09, 3.4.3).</li>
+<li>Intenta agregar <code>tempLatch</code> a una tabla de observación:
+no puedes, porque las Temp no son observables (S10, 4.1.3). Es otra
+razón para que el estado viva en Static.</li>
+</ul>
+<p>Hegamurl hace la misma demostración con otra lógica en H13 (04:16 la
+Temp pierde su valor; 08:26-09:51 la Static reservada en memoria). Su
+versión es V16; en V21 el comportamiento conceptual es el mismo.</p>
+<p>Borra <code>FC_LatchTemp</code> y <code>FB_LatchStatic</code> al
+terminar: un programa de entrega no lleva bloques de prueba (L06, lógica
+muerta).</p>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable que hace crecer <code>EstacionLlenado</code>:</p>
+<ol type="1">
+<li>Crea <code>FB_Conveyor</code> (LAD) con la interfaz de la tabla de
+diseño. En el comentario del bloque usa el encabezado de la guía de
+estilo: biblioteca, probado con (CPU 1511-1 PN y versión de firmware),
+versión de TIA (V21), restricciones, funcionalidad y tabla de cambios
+con versión 0.1.0 (S10, 4.1.4).</li>
+<li>Amplía <code>FB_Station</code> (ya existe desde L05 como instancia
+única <code>instStation</code> llamada desde <code>Main</code>; sigue en
+LAD, en L10 lo pasas a SCL): borra de sus Static
+<code>statConveyorMem</code> e <code>instStartDelay</code> y las redes
+de marcha/paro y retardo de la banda, como indica la tabla de
+refactorización.</li>
+<li>Dentro de <code>FB_Station</code>, llama a <code>FB_Conveyor</code>
+como multiinstancia <code>instConveyor</code> (elige "Multi instance" en
+"Call options"). Conecta como en la tabla de llamada, con la inversión
+de <code>stopPb</code> en la llamada.</li>
+<li>Prueba de reutilización: agrega una segunda multiinstancia
+<code>instConveyorTest</code> con su salida <code>run</code> conectada a
+una Static <code>statConveyorTestRun</code> de <code>FB_Station</code>.
+Comprueba en PLCSIM que cada instancia tiene su propio
+<code>statRunLatch</code> y su propio timer. Después borra
+<code>instConveyorTest</code>.</li>
+<li>Revisa en las propiedades de <code>FB_Conveyor</code>, sección
+"Attributes", que "Optimized block access" esté activado; en
+S7-1200/1500 es el valor por defecto (S45, "Setting up block
+access").</li>
+<li>Exporta una captura de la interfaz y de las tres redes para tu
+bitácora del proyecto.</li>
+</ol>
+<p>Criterio de aceptación (el mismo comportamiento que en L05): con
+<code>autoSel</code> sin usar todavía, un pulso en <code>startPb</code>
+arranca la banda tras 2 s; soltar <code>stopPb</code> (ir a 0) la
+detiene de inmediato; <code>eStopOk</code> = 0 la detiene y no permite
+rearranque hasta que regrese a 1 y haya un nuevo pulso de marcha.</p>
+<h2 id="errores-comunes">Errores comunes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Síntoma</th>
+<th>Corrección</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Guardar estado en Temp</td>
+<td>El enclavamiento "no agarra"; el flanco nunca se detecta</td>
+<td>Estado en Static (FB)</td>
+</tr>
+<tr class="even">
+<td>Leer una Temp antes de escribirla</td>
+<td>Valores de arranque raros o, en bloques no optimizados, basura</td>
+<td>Inicializar cada Temp al inicio (S10, 4.2.5)</td>
+</tr>
+<tr class="odd">
+<td>Leer <code>"stopPb"</code> o <code>"DB_Hmi"</code> desde dentro de
+<code>FB_Conveyor</code></td>
+<td>El bloque funciona solo en esta máquina; no se puede copiar ni hacer
+tipo de librería</td>
+<td>Todo por la interfaz (S10, 4.1.3)</td>
+</tr>
+<tr class="even">
+<td>Diez parámetros Bool sueltos</td>
+<td>Llamadas enormes, errores de conexión</td>
+<td>Agrupar en UDT por InOut (L09)</td>
+</tr>
+<tr class="odd">
+<td>Una instancia única por cada equipo en OB1</td>
+<td>Árbol de DB sueltos, difícil de copiar</td>
+<td>Multiinstancias dentro del FB de máquina (S09, 3.2.5)</td>
+</tr>
+<tr class="even">
+<td>Llamar dos veces a la misma instancia</td>
+<td>Dos equipos que "se pelean" la misma memoria</td>
+<td>Una instancia por equipo</td>
+</tr>
+<tr class="odd">
+<td>Invertir el NC dentro del FB</td>
+<td>El FB queda atado a un cableado</td>
+<td>Invertir en la llamada</td>
+</tr>
+<tr class="even">
+<td>Escribir <code>run</code> en varias redes</td>
+<td>La última escritura gana (L02)</td>
+<td>Una sola escritura al final</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tabla-de-decisión-fc-o-fb-y-qué-sección-usar">Tabla de decisión:
+FC o FB y qué sección usar</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Lo que necesitas</th>
+<th>Bloque</th>
+<th>Sección</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cálculo sin memoria que devuelve un valor</td>
+<td>FC</td>
+<td>Input + Return</td>
+<td><code>FC_ScaleAnalog</code></td>
+</tr>
+<tr class="even">
+<td>Lógica de un equipo con enclavamiento, timers o flancos</td>
+<td>FB</td>
+<td>Static para estado; timers como multiinstancia</td>
+<td><code>FB_Conveyor</code></td>
+</tr>
+<tr class="odd">
+<td>Pasar una estructura que el bloque lee y escribe</td>
+<td>FC o FB</td>
+<td>InOut</td>
+<td><code>typeConveyor</code> (L09)</td>
+</tr>
+<tr class="even">
+<td>Resultado intermedio que se usa y se olvida en el mismo ciclo</td>
+<td>FC o FB</td>
+<td>Temp, escrita antes de leerse</td>
+<td><code>tempStopReq</code></td>
+</tr>
+<tr class="odd">
+<td>Valor fijo con nombre (límites, estados)</td>
+<td>FC o FB</td>
+<td>Constant</td>
+<td><code>IDLE</code>, <code>FILL</code> (L10)</td>
+</tr>
+<tr class="even">
+<td>Dato que quieres ver en una tabla de observación o en la HMI</td>
+<td>FB</td>
+<td>Static u Output, nunca Temp</td>
+<td><code>statRunLatch</code></td>
+</tr>
+<tr class="odd">
+<td>Bloque de más alto nivel de la máquina</td>
+<td>FB, instancia única</td>
+<td>—</td>
+<td><code>FB_Station</code> / <code>instStation</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>FC = sin memoria; FB = con memoria en su DB de instancia. Si
+necesitas recordar algo, es FB.</li>
+<li>Temp dura una llamada y en bloques optimizados arranca en su valor
+por defecto; Static sobrevive entre ciclos y es observable.</li>
+<li>Los bloques reutilizables solo hablan por su interfaz; las
+excepciones (como <code>FB_Station</code>) se documentan.</li>
+<li>Multiinstancias dentro de un FB de máquina en lugar de DB de
+instancia sueltos.</li>
+<li>Invierte la lógica de cableado (NC) en la llamada, no dentro del
+objeto estándar.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Qué diferencia de fondo hay entre una FC y un FB, y qué
+consecuencia tiene al llamarlos?</li>
+<li>En la <code>FC_LatchTemp</code> del ejemplo, ¿por qué
+<code>run</code> cae en cuanto se suelta <code>start</code>?</li>
+<li>Un compañero declara la memoria de un flanco (<code>R_TRIG</code>)
+en Temp. ¿Qué pasa y cómo lo corriges?</li>
+<li>¿Qué significa que un parámetro InOut de tipo estructurado se pase
+"por referencia" y por qué Siemens lo recomienda?</li>
+<li>¿Por qué la guía de estilo prohíbe leer tags globales dentro de un
+FB reutilizable, y por qué <code>FB_Station</code> sí lo hace?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>La FC no tiene memoria propia; el FB guarda Input, Output, InOut y
+Static en su DB de instancia. Por eso a una FC hay que conectarle todos
+sus parámetros en cada llamada, mientras que un FB conserva valores
+entre ciclos y cada llamada necesita su instancia (S45).</li>
+<li>Porque <code>tempLatch</code> es Temp: en un bloque optimizado se
+inicializa con su valor por defecto (FALSE) en cada llamada, así que la
+rama de enclavamiento nunca ve el 1 del ciclo anterior. Es reproducible,
+no aleatorio (S09, 3.4.3).</li>
+<li>El <code>R_TRIG</code> es un FB del sistema que necesita memoria
+para comparar el valor actual con el del ciclo anterior. Esa memoria
+tiene que sobrevivir entre ciclos, y la documentación de STEP 7 ubica
+los datos de las multiinstancias en la sección Static del bloque que
+llama (S45). Corrección: declararlo en Static como multiinstancia
+(<code>instStartEdge : R_TRIG</code>) dentro de un FB, no en una
+FC.</li>
+<li>El bloque recibe un puntero a los datos originales en lugar de una
+copia: lee y escribe directo sobre ellos, sin ocupar memoria extra para
+copiar. Para estructuras grandes eso ahorra memoria y tiempo (S45; S09,
+3.3.2; S10, 4.1.5).</li>
+<li>Porque un bloque que lee globales queda atado a un proyecto: no se
+puede copiar a otra máquina, ni protegerlo y usarlo como tipo de
+librería sin arrastrar esos globales (S10, 4.1.3; S09, 3.2.9).
+<code>FB_Station</code> es el bloque de cableado específico de esta
+máquina, no se reutiliza, y la excepción queda documentada en su
+comentario, como pide la guía (S10, 3.1).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong> (B01): cap. 2, págs. 48-62 (datos de instancia
+frente a globales y paso de datos por interfaces). Bee usa V17; los
+conceptos aplican igual en V21. En el PDF, suma 17 a cada página.</li>
+<li><strong>Hegamurl</strong>: H13 "Static vs Temp Variables", 04:16
+(Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17
+(resumen de diferencias); H17 "FC's and FB's When and How" [minuto no
+verificado]; H23 "Functions (and how to reuse them)" [minuto no
+verificado]. Los tres videos están grabados en V15/V16.</li>
+<li><strong>Siemens</strong>: Programming Guideline (S09), cap. 3.2-3.4;
+Programming Styleguide (S10), cap. 4.1-4.2.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<p>Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21"
+significa que la ruta o el comportamiento se leyó en la documentación
+<code>/v21/</code> de Siemens; lo que viene de guías anteriores (S09 de
+2018, S10 de 2015) se marca así. Los recuadros "Si usas S7-1200 G2" se
+verificaron en la documentación del G2 indicada.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación o ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FC sin memoria, todos los parámetros deben conectarse; FB con
+memoria en DB de instancia</td>
+<td>Verificado en V21</td>
+<td>S45</td>
+</tr>
+<tr class="even">
+<td>Secciones Input/Output/InOut/Return/Temp/Static/Constant y en qué
+bloque existen</td>
+<td>Verificado en V21</td>
+<td>S45 ("Overview of the block interface")</td>
+</tr>
+<tr class="odd">
+<td>Temp en bloque optimizado se inicializa con valor por defecto en
+cada llamada</td>
+<td>Verificado en S09 (guía 2018, S7-1500 y S7-1200 FW V4+); V21 dice
+"retained for only one cycle" sin contradecirlo</td>
+<td>S09; S45</td>
+</tr>
+<tr class="even">
+<td>Diálogo "Add new block" con botones "Function block (FB)" /
+"Function (FC)"</td>
+<td>Verificado en V21</td>
+<td>S45 ("Creating functions and function blocks")</td>
+</tr>
+<tr class="odd">
+<td>Diálogo "Call options" al llamar un FB</td>
+<td>Verificado en V21</td>
+<td>S45 ("Multi-instances")</td>
+</tr>
+<tr class="even">
+<td>Propiedades &gt; "Attributes" &gt; "Optimized block access";
+optimizado por defecto en S7-1200/1500</td>
+<td>Verificado en V21</td>
+<td>S45 ("Setting up block access")</td>
+</tr>
+<tr class="odd">
+<td>"Monitoring on/off" en la barra de herramientas</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="even">
+<td>Paso de parámetros: elementales por copia, estructurados en InOut
+por puntero</td>
+<td>Verificado en V21</td>
+<td>S45</td>
+</tr>
+<tr class="odd">
+<td>Anidamiento de 24 por clase de prioridad en CPU 1511-1 PN (FW
+V4.1)</td>
+<td>Verificado en la colección de manuales S7-1500 V21</td>
+<td>S49</td>
+</tr>
+<tr class="even">
+<td>Anidamiento de 24 niveles (OB más 23) en CPU 1214C G2
+(recuadro)</td>
+<td>Verificado en manual G2 (colección V20, 12/2024)</td>
+<td>S47</td>
+</tr>
+<tr class="odd">
+<td>Que las Temp no se puedan agregar a una tabla de observación</td>
+<td>Según S10 (2015); no se verificó el mensaje exacto en V21</td>
+<td>S10</td>
+</tr>
+<tr class="even">
+<td>FB modificable sin STOP frente a AOI que exige STOP</td>
+<td>[fuente única] (K02)</td>
+<td>K02</td>
+</tr>
+<tr class="odd">
+<td>Anidamiento máximo recomendado de 3-4 niveles</td>
+<td>[fuente única] (K04)</td>
+<td>K04</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500, V1.6 (2018)</td>
+<td><a
+href="https://support.industry.siemens.com/cs/ww/en/view/81318674">https://support.industry.siemens.com/cs/ww/en/view/81318674</a></td>
+</tr>
+<tr class="even">
+<td>S10</td>
+<td>Siemens AG</td>
+<td>Programming Styleguide for S7-1200/S7-1500, V1.1 (2015)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S45</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Programming basics (Functions, Function blocks,
+Multi-instances, Transfer parameter as copy or as pointer, Setting up
+block access) y Declaring the block interface (Overview of the block
+interface)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/blocks-in-the-user-program/function-blocks-fb">https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/blocks-in-the-user-program/function-blocks-fb</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/block-calls/instances/multi-instances">https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/block-calls/instances/multi-instances</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/block-calls/parameter-transfer-at-block-call/transfer-parameter-as-copy-or-as-pointer">https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/block-calls/parameter-transfer-at-block-call/transfer-parameter-as-copy-or-as-pointer</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/overview-of-the-block-interface">https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/overview-of-the-block-interface</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-and-managing-blocks/creating-blocks/creating-functions-and-function-blocks">https://docs.tia.siemens.cloud/r/en-us/v21/creating-and-managing-blocks/creating-blocks/creating-functions-and-function-blocks</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/blocks-in-the-user-program/blocks-with-optimized-access/setting-up-block-access">https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/blocks-in-the-user-program/blocks-with-optimized-access/setting-up-block-access</a></td>
+</tr>
+<tr class="even">
+<td>S46</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Testing with program status (Switching test with program
+status on/off)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/switching-test-with-program-status-on/off">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/switching-test-with-program-status-on/off</a></td>
+</tr>
+<tr class="odd">
+<td>S49</td>
+<td>Siemens AG</td>
+<td>Manual Collection S7-1500/ET 200MP (V21): CPU 1511-1 PN
+(6ES7511-1AL03-0AB0) Technical specifications</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications">https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications</a></td>
+</tr>
+<tr class="even">
+<td>S47</td>
+<td>Siemens AG</td>
+<td>S7-1200 G2 Programmable Logic Controller, manual collection V20: CPU
+1214C, Blocks, timers, and counters (recuadro G2)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/cpu-1214c/blocks-timers-and-counters">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/cpu-1214c/blocks-timers-and-counters</a></td>
+</tr>
+<tr class="odd">
+<td>K02</td>
+<td>Hans Schrynemakers (PLC Skill Tree)</td>
+<td>Structuring PLC Applications: Rockwell Studio 5000 vs. Siemens TIA
+Portal</td>
+<td><a
+href="https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal">https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal</a></td>
+</tr>
+<tr class="even">
+<td>K04</td>
+<td>Hans Schrynemakers (PLC Skill Tree)</td>
+<td>7 Strategies for Designing Troubleshooting-Friendly PLC
+Applications</td>
+<td><a
+href="https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications">https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications</a></td>
+</tr>
+<tr class="odd">
+<td>H13</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Static vs Temp Variables</td>
+<td><a
+href="https://www.youtube.com/watch?v=bayULTiT_A0">https://www.youtube.com/watch?v=bayULTiT_A0</a></td>
+</tr>
+<tr class="even">
+<td>H17</td>
+<td>Hegamurl</td>
+<td>TIA Portal: FC's and FB's When and How to use them</td>
+<td><a
+href="https://www.youtube.com/watch?v=B0KjK0C5Hi0">https://www.youtube.com/watch?v=B0KjK0C5Hi0</a></td>
+</tr>
+<tr class="odd">
+<td>H23</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Functions (and how to reuse them)</td>
+<td><a
+href="https://www.youtube.com/watch?v=C8nqdIif91E">https://www.youtube.com/watch?v=C8nqdIif91E</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17, 2022)</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>

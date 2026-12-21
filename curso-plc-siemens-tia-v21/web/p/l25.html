@@ -1,0 +1,602 @@
+<blockquote>
+<p>Módulo M09 · Prerrequisitos: L24, L15, L23 · Duración estimada: 3 h ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección habrás ejecutado, de principio a fin, un
+flujo de IA que:</p>
+<ol type="1">
+<li>Trabaja sobre una <strong>copia recuperada</strong> del proyecto
+final, nunca sobre el original.</li>
+<li>Tiene <strong>dos barreras</strong> contra la descarga: perfil
+<code>readonly</code> de Talk2Tia y <code>deny</code> explícito de
+<code>plc_download</code>.</li>
+<li>Usa <strong>S7-PLCSIM como único destino</strong> en línea, en una
+PC sin conexión a redes con CPU reales y sin ninguna IP real configurada
+en Talk2Tia.</li>
+<li>Produce un reporte de revisión que tú verificas a mano, y cuyos
+cambios aceptados haces tú, pruebas en PLCSIM y registras en Git y en la
+bitácora.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L24: cadena MCP-Openness, riesgos y tu política de uso.</li>
+<li>L15: comparación online/offline y tablas de observación.</li>
+<li>L23: repositorio con <code>src/plc</code> y
+<code>docs/bitacora-ia.md</code>.</li>
+<li>Talk2Tia 1.3.0 o posterior instalado desde los Releases oficiales o
+winget, con la firma de InsideApp verificada (O01).</li>
+<li>TIA Portal V21 con la opción TIA Portal Openness instalada: es el
+requisito que declara Talk2Tia (O02) y es tu instalación (L01). No
+necesitas otra versión ni otra licencia.</li>
+<li>Un cliente MCP (por ejemplo Claude Code). Tu usuario de Windows en
+el grupo "Siemens TIA Openness" (S69, O01).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>Lo que vas a practicar no es "usar IA", es el <strong>procedimiento
+de control</strong> que una integradora seria exigiría antes de dejar
+que una herramienta automática toque un proyecto: copia de trabajo,
+mínimos permisos, destino controlado, revisión humana y trazabilidad. Es
+el mismo criterio que aplicas a un forzado o a una descarga en planta,
+ahora aplicado a un asistente. Si en una entrevista te preguntan "¿usas
+IA?", la mejor respuesta es este laboratorio y su bitácora.</p>
+<h2 id="qué-significa-solo-lectura-en-talk2tia-y-qué-no">Qué significa
+"solo lectura" en Talk2Tia (y qué no)</h2>
+<p>Según la documentación de Talk2Tia (O02), el perfil
+<code>readonly</code>:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Permite</th>
+<th>Excluye</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Leer bloques, tags, tipos, hardware, librerías, referencias
+cruzadas</td>
+<td>Escribir código, tags o hardware</td>
+</tr>
+<tr class="even">
+<td>Comparar en línea (<code>plc_compare_online</code>)</td>
+<td>Guardar el proyecto</td>
+</tr>
+<tr class="odd">
+<td>Conectarse a TIA, abrir, seleccionar y cerrar proyectos</td>
+<td>Compilar</td>
+</tr>
+<tr class="even">
+<td><strong>Configurar la conexión en línea
+(<code>online_configure</code>)</strong></td>
+<td>Cambios de librería</td>
+</tr>
+<tr class="odd">
+<td><strong>Ir en línea y fuera de línea</strong></td>
+<td>Descargas (<code>plc_download</code>)</td>
+</tr>
+<tr class="even">
+<td>Instantáneas de valores de DB (<code>diag_db_snapshot</code>)</td>
+<td><code>obj_set</code>, <code>obj_invoke</code>,
+<code>obj_create</code> y acciones de runtime</td>
+</tr>
+</tbody>
+</table></div>
+<p>La implicación es seria: <strong>solo lectura no significa fuera de
+línea</strong>. Con el perfil <code>readonly</code>, el asistente puede
+configurar una conexión e ir en línea con la CPU que esté al otro lado;
+<code>plc_compare_online</code> incluso se conecta solo si hace falta
+(O02). Leer una CPU en producción ya es un acceso a un activo de planta,
+que en muchas fábricas exige permiso. Por eso, en este laboratorio:</p>
+<ul>
+<li>El único destino posible es PLCSIM: la PC no tiene cable ni Wi-Fi
+hacia redes con CPU reales (sí puede tener internet doméstico, que el
+cliente MCP necesita para hablar con el modelo).</li>
+<li>Negamos además <code>online_configure</code> y
+<code>online_accessible_devices</code>, para que la conexión la
+configures tú en TIA Portal y el asistente no pueda buscar equipos en la
+red.</li>
+<li>No hay sección <code>plcs</code> en la configuración: Talk2Tia no
+conoce ninguna IP. Su diagnóstico por Web API declara soporte para CPU
+S7-1500 reales (como tu 1511-1 PN), ET 200SP, S7-1200 G2 y PLCSIM
+Advanced con servidor web; S7-PLCSIM estándar no se menciona (O02), y en
+PLCSIM V21 el servidor web solo existe en instancias Advanced en modo
+TCP/IP (S50, 4.7.2). Así que en este laboratorio la Web API no se usa.
+Aunque tuvieras PLCSIM Advanced, no la actives aquí: exigiría declarar
+una IP en <code>plcs</code>, y la regla del laboratorio es ninguna
+IP.</li>
+</ul>
+<h2 id="las-barreras-del-laboratorio">Las barreras del laboratorio</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Barrera</th>
+<th>Qué evita</th>
+<th>Cómo se verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Copia recuperada del <code>.zap21</code> en carpeta aparte</td>
+<td>Que un error toque tu proyecto bueno</td>
+<td>Ruta del proyecto abierto en TIA</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>PC sin acceso a redes con CPU reales</td>
+<td>Ir en línea con una máquina</td>
+<td>Revisión física de cables y redes Wi-Fi</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Perfil <code>readonly</code> (<code>--read-only</code> y en el
+archivo)</td>
+<td>Escritura, compilación, descarga</td>
+<td><code>talk2tia --doctor --config</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>deny: ["plc_download"]</code></td>
+<td>La descarga aunque alguien cambie el perfil</td>
+<td><code>deny</code> siempre gana (O02)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>deny</code> de <code>online_configure</code> y
+<code>online_accessible_devices</code></td>
+<td>Que el asistente elija destino o escanee la red</td>
+<td>Mismo <code>--doctor</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Consentimiento por herramienta en el cliente MCP</td>
+<td>Llamadas que no entendiste</td>
+<td>Principio de MCP (O03)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Revisión humana + prueba en PLCSIM + bitácora</td>
+<td>Aceptar un hallazgo falso</td>
+<td><code>docs/bitacora-ia.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="archivo-de-configuración-del-laboratorio">Archivo de
+configuración del laboratorio</h2>
+<p>Guárdalo como <code>C:\lab-ia\talk2tia-lab.json</code> (fuera del
+repositorio). Solo usa claves documentadas por Talk2Tia (O02):</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;profile&quot;</span><span class="fu">:</span> <span class="st">&quot;readonly&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;toolsets&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;plc&quot;</span><span class="ot">,</span> <span class="st">&quot;online&quot;</span><span class="ot">,</span> <span class="st">&quot;hardware&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;deny&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;plc_download&quot;</span><span class="ot">,</span> <span class="st">&quot;online_configure&quot;</span><span class="ot">,</span> <span class="st">&quot;online_accessible_devices&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;workDirectory&quot;</span><span class="fu">:</span> <span class="st">&quot;C:</span><span class="ch">\\</span><span class="st">lab-ia</span><span class="ch">\\</span><span class="st">talk2tia-work&quot;</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;updates&quot;</span><span class="fu">:</span> <span class="st">&quot;notify&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Notas:</p>
+<ul>
+<li>No hay <code>allow</code>: no regresas ninguna herramienta, tampoco
+<code>plc_compile</code>.</li>
+<li>No hay <code>plcs</code>: ninguna IP.</li>
+<li>El toolset <code>portal</code> siempre está incluido (O02).</li>
+<li>Un nombre mal escrito en <code>deny</code> detiene el servidor con
+error (O02): si <code>--doctor</code> arranca, los nombres son
+válidos.</li>
+<li>Registra el servidor en Claude Code con el perfil forzado también
+por línea de comandos (el modo <code>--read-only</code> y la opción
+<code>--config</code> están documentados, O01 y O02):</li>
+</ul>
+<pre class="text"><code>claude mcp add talk2tia-lab -- talk2tia --read-only --config C:\lab-ia\talk2tia-lab.json</code></pre>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p><strong>Paso 0. Verificar el entorno (con TIA cerrado).</strong></p>
+<pre class="text"><code>talk2tia --doctor --config C:\lab-ia\talk2tia-lab.json</code></pre>
+<p>Según la documentación, imprime el perfil, cuántas herramientas
+expone y el estado de cada PLC declarado (O02). Resultado esperado:
+perfil <code>readonly</code>, ninguna PLC declarada. Guarda la salida en
+<code>evidencia/L25-doctor.txt</code>. Si el diagnóstico indica que no
+hay acceso a Openness, revisa las dos causas que dependen de tu
+instalación: la opción Openness instalada y tu usuario en el grupo
+"Siemens TIA Openness" (L01, S69, S08). Tu versión (V21) y tu edición
+(STEP 7 Professional) no son el problema: Talk2Tia declara V21 (O01,
+O02) y la documentación de Openness da STEP 7 Professional como ejemplo
+(S69). Si no lo resuelves, usa el Plan B (abajo).</p>
+<p><strong>Paso 1. Copia recuperada.</strong> Con TIA Portal, recupera
+<code>tia/EstacionLlenado_V21.zap21</code> en
+<code>C:\lab-ia\EstacionLlenado_IA\</code> (como en L01 y H15, 04:10).
+Cierra el proyecto original; no lo abres durante el laboratorio.</p>
+<p><strong>Paso 2. Aislamiento.</strong> Desconecta el cable de
+cualquier red de planta o de laboratorio con CPU. Revisa las redes Wi-Fi
+guardadas. Anota en la bitácora cómo lo verificaste.</p>
+<p><strong>Paso 3. PLCSIM como único destino.</strong> Con la copia
+abierta: "Online" &gt; "Simulation" &gt; "Start" sobre
+<code>PLC_Estacion</code> (CPU 1511-1 PN, S65), carga y RUN. Usa una
+instancia estándar en modo "S7-PLCSIM Softbus (internal only)", que es
+solo comunicación local (S50, 5.5); no la cambies a un modo TCP/IP
+durante el laboratorio. Ve en línea una vez <strong>tú mismo</strong>
+desde TIA para que la conexión quede configurada hacia la interfaz de
+PLCSIM, y vuelve a fuera de línea. Después haz un cambio pequeño en la
+copia <strong>sin descargarlo</strong> (por ejemplo, el comentario de
+una red) para que la comparación tenga algo que encontrar.</p>
+<p><strong>Paso 4. Conectar el asistente.</strong> Abre el cliente MCP y
+pide: "Conéctate a TIA Portal y lista los proyectos abiertos". El
+asistente usará <code>portal_attach</code>; TIA Portal mostrará el
+diálogo de acceso de Openness: confírmalo (O01, S63). Verifica con
+<code>project_info</code> que la ruta es la de <code>C:\lab-ia\</code>.
+Pregunta: "¿Qué herramientas tienes que contengan download, write, save
+o compile?". Resultado esperado: ninguna.</p>
+<p><strong>Paso 5. Pedir análisis, nunca cambios.</strong> Prompts de
+ejemplo:</p>
+<ol type="1">
+<li>"Lista los bloques de PLC_Estacion con su lenguaje y si son
+consistentes."</li>
+<li>"Lee FB_Station y revisa los nombres contra estas reglas: inglés,
+camelCase, prefijos inst/stat/temp, constantes en mayúsculas. Dame una
+tabla con hallazgo, ubicación y regla."</li>
+<li>"Usa las referencias cruzadas para decirme en cuántos lugares se
+escribe conveyorRun, fillValveOpen y capperExtend."</li>
+<li>"Lista las redes sin título ni comentario en FB_Station y
+FB_Cylinder."</li>
+<li>"Revisa si la lógica considera que stopPb es NC (1 = no
+presionado)." (El error de H12, 13:03.)</li>
+<li>"Compara el programa con la PLC en línea y dime qué objetos
+difieren." Resultado esperado: el bloque que cambiaste en el paso 3. Si
+la comparación falla porque negaste <code>online_configure</code>, hazla
+tú en TIA (L15) y anótalo: es una consecuencia aceptada de la barrera
+5.</li>
+</ol>
+<p>Cada vez que el cliente MCP te pida autorizar una herramienta, lee
+cuál es y con qué parámetros antes de aceptar (O03).</p>
+<p><strong>Paso 6. Revisión humana.</strong> Por cada hallazgo: ábrelo
+en TIA, decide si es real, y anota en la bitácora "Aceptado" o
+"Rechazado" con el motivo. Los hallazgos falsos también se anotan.</p>
+<p><strong>Paso 7. Cambios a mano.</strong> Los cambios aceptados los
+haces tú en la copia, compilas, descargas <strong>tú</strong> a PLCSIM
+desde TIA y corres los casos afectados de la matriz de L22. Si pasan,
+repites el cambio en tu proyecto de trabajo, vuelves a probar, exportas
+con el VCI (L23) y haces un commit que cite la entrada de la
+bitácora.</p>
+<p><strong>Paso 8. Cierre.</strong> Pide <code>portal_disconnect</code>,
+cierra la copia sin guardar lo que no hiciste tú, detén PLCSIM y quita
+el servidor <code>talk2tia-lab</code> del cliente si no lo vas a
+usar.</p>
+<p><strong>Qué observar</strong>: que ningún archivo del proyecto
+original cambió (fecha de modificación), que el asistente nunca tuvo
+herramientas de escritura y que todo cambio tiene prueba y commit.</p>
+<h3 id="plan-b-análisis-sobre-texto-sin-conexión-a-tia">Plan B: análisis
+sobre texto, sin conexión a TIA</h3>
+<p>Si <code>--doctor</code> falla y no lo resuelves con la revisión del
+Paso 0, haz el mismo laboratorio sobre los archivos SIMATIC SD de
+<code>src/plc</code> (L23), o sobre capturas y la documentación si no
+pudiste exportar: el asistente lee archivos de texto, no se conecta a
+TIA ni a PLCSIM, y tú haces la comparación en línea a mano (L15). Es
+todavía más seguro y produce la misma bitácora.</p>
+<h3 id="plantilla-bitácora-de-ia">Plantilla: bitácora de IA</h3>
+<p>Cópiala en <code>docs/bitacora-ia.md</code>.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Bitácora de IA — EstacionLlenado</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">## Sesión AAAA-MM-DD</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Herramientas y versiones: Talk2Tia ____, cliente MCP ____, modelo ____,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  TIA Portal V21 Update __ (STEP 7 Professional), S7-PLCSIM V21,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  PLC_Estacion CPU 1511-1 PN FW ____ (instancia estándar, Softbus).</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Configuración: C:\lab-ia\talk2tia-lab.json (perfil readonly; deny plc_download,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  online_configure, online_accessible_devices; sin plcs). Salida de --doctor:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  evidencia/L25-doctor.txt</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Proyecto: copia recuperada en C:\lab-ia\EstacionLlenado_IA\ (original cerrado).</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Aislamiento verificado: (cómo).</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>| # | Pregunta (prompt) | Respuesta de la IA (resumen) | Verificación humana | Decisión | Motivo | Prueba / commit |</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|---|---|---|</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>| 1 | | | | Aceptado / Rechazado | | T__ / abc1234 |</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="fu">## Conclusiones</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Hallazgos útiles: __ de __.</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Falsos positivos: __.</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Qué no volvería a pedirle a la IA:</span></code></pre></div>
+<h2 id="práctica">Práctica</h2>
+<p>Entregables en el repositorio:</p>
+<ol type="1">
+<li><code>docs/bitacora-ia.md</code> con al menos 6 preguntas, cada una
+con decisión y motivo.</li>
+<li><code>evidencia/L25-doctor.txt</code> y una captura de la
+comparación online/offline.</li>
+<li>Al menos un cambio aceptado, probado en PLCSIM con su caso de la
+matriz y con commit que cite la bitácora; o, si ninguno fue útil, la
+explicación de por qué.</li>
+<li>La configuración del laboratorio documentada en la bitácora (no
+subas el archivo si contiene rutas personales).</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Usar el perfil completo "para ir más rápido"</strong>: el
+asistente podría escribir, compilar, guardar y descargar (O01).</li>
+<li><strong>Olvidar que <code>readonly</code> puede ir en línea</strong>
+(O02): por eso PLCSIM es el único destino y la PC está aislada.</li>
+<li><strong>Abrir el proyecto original</strong> durante el
+laboratorio.</li>
+<li><strong>Aceptar el reporte sin verificarlo</strong>: la IA de H12
+cometió errores que compilan.</li>
+<li><strong>Dejar que la IA configure la conexión o escanee la
+red.</strong></li>
+<li><strong>Compartir proyectos de clientes</strong> con un servicio de
+IA externo sin autorización escrita: el código que lee el asistente
+viaja al proveedor del modelo.</li>
+<li><strong>Aprobar herramientas sin leerlas</strong> en el diálogo del
+cliente MCP.</li>
+</ul>
+<h2 id="tabla-de-riesgos-del-laboratorio-y-política-aplicada">Tabla de
+riesgos del laboratorio y política aplicada</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Riesgo</th>
+<th>Barrera</th>
+<th>Riesgo residual</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Descarga a CPU real</td>
+<td>2, 3, 4</td>
+<td>Muy bajo: tres barreras independientes</td>
+</tr>
+<tr class="even">
+<td>Conexión en línea a CPU real</td>
+<td>2, 5, sin <code>plcs</code></td>
+<td>Bajo</td>
+</tr>
+<tr class="odd">
+<td>Cambio en el proyecto bueno</td>
+<td>1, 3</td>
+<td>Muy bajo</td>
+</tr>
+<tr class="even">
+<td>Hallazgo falso aceptado</td>
+<td>6, 7</td>
+<td>Bajo, si la bitácora se llena con honestidad</td>
+</tr>
+<tr class="odd">
+<td>Fuga de información</td>
+<td>Proyecto propio, política de L24</td>
+<td>Bajo para tu portafolio; alto si fuera de un cliente</td>
+</tr>
+<tr class="even">
+<td>Actualización silenciosa de Talk2Tia cambia el comportamiento</td>
+<td>Versión anotada en la bitácora</td>
+<td>Bajo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Política aplicada (resumen de la de L24): solo lectura; copia
+recuperada; PLCSIM como único destino; nunca descarga a CPU real;
+ninguna IP real; <code>deny</code> de la descarga como segunda barrera;
+revisión humana y bitácora de todo cambio; ningún proyecto de cliente
+sin autorización.</p>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Solo lectura en Talk2Tia no es fuera de línea: el destino lo
+controlas tú.</li>
+<li>Barreras independientes: copia, aislamiento, <code>readonly</code>,
+<code>deny</code>, consentimiento, revisión.</li>
+<li>La IA analiza; tú decides, cambias, pruebas y registras.</li>
+<li>La bitácora es evidencia profesional para tu portafolio.</li>
+<li>Talk2Tia aplica directo a tu TIA Portal V21; si
+<code>--doctor</code> falla por la instalación de Openness, el Plan B
+sobre texto es igual de valioso.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Cuáles son las dos barreras de configuración que impiden la
+descarga en este laboratorio?</li>
+<li>¿Por qué se trabaja sobre una copia recuperada y no sobre el
+proyecto de trabajo?</li>
+<li>¿Qué hace <code>talk2tia --doctor --config &lt;ruta&gt;</code>?</li>
+<li>¿Qué principio de MCP exige tu consentimiento antes de que el
+asistente use una herramienta?</li>
+<li>¿Qué evidencia del laboratorio queda en el repositorio?</li>
+<li>¿Por qué la instancia de PLCSIM del laboratorio se queda en modo
+Softbus y no en un modo TCP/IP?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>El perfil <code>readonly</code>, que excluye las descargas, y
+<code>deny: ["plc_download"]</code>, que gana sobre cualquier otra regla
+(O02). Además, la PC no tiene acceso a CPU reales.</li>
+<li>Porque Talk2Tia trabaja en vivo sobre el proyecto abierto (O01) y
+cualquier error, de la herramienta o tuyo, debe caer en algo desechable;
+el original queda intacto.</li>
+<li>Revisa el entorno y el archivo de configuración: imprime el perfil,
+cuántas herramientas expone y si responde cada PLC declarada; un nombre
+desconocido en <code>allow</code> o <code>deny</code> detiene el
+servidor (O02).</li>
+<li>Tool Safety / User Consent and Control: las herramientas son
+ejecución arbitraria de código y el host debe obtener consentimiento
+explícito antes de invocar cualquiera (O03).</li>
+<li><code>docs/bitacora-ia.md</code>, la salida de
+<code>--doctor</code>, la captura de la comparación, los casos de prueba
+ejecutados y los commits que citan la bitácora.</li>
+<li>Porque Softbus es comunicación local, solo dentro de la PC; los
+modos TCP/IP conectan a redes de comunicación físicas y solo los usan
+instancias Advanced (S50, 5.5). Quedarte en Softbus refuerza que PLCSIM
+sea el único destino posible.</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>: sin equivalente.</li>
+<li><strong>Hegamurl</strong>: H12 "FREE AI-Code Generation",
+08:48-10:39 (importar una fuente SCL externa y generar bloques: lo que
+en este laboratorio no hace la IA, lo haces tú a mano) y 13:03 (paros
+NC).</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contenido del perfil <code>readonly</code>, orden
+<code>toolsets</code>-<code>profile</code>-<code>allow</code>-<code>deny</code>,
+<code>deny</code> gana, error por nombre desconocido</td>
+<td>[fuente única] O02 (documentación de Talk2Tia, leída en el
+repositorio el 21-dic-2026)</td>
+</tr>
+<tr class="even">
+<td><code>--read-only</code>, <code>--config</code>,
+<code>--doctor</code>, claves <code>workDirectory</code>,
+<code>updates</code>, <code>plcs</code></td>
+<td>[fuente única] O01/O02</td>
+</tr>
+<tr class="odd">
+<td>Nombres de herramientas <code>plc_download</code>,
+<code>online_configure</code>, <code>online_accessible_devices</code>,
+<code>plc_compare_online</code>, <code>portal_attach</code>,
+<code>project_info</code>, <code>portal_disconnect</code></td>
+<td>[fuente única] O01 (catálogo <code>docs/tools.md</code>)</td>
+</tr>
+<tr class="even">
+<td>Registro con <code>claude mcp add ... -- talk2tia</code></td>
+<td>O01 (README); el paso de argumentos extra
+(<code>--read-only --config</code>) no aparece literalmente en el
+README</td>
+</tr>
+<tr class="odd">
+<td>Si el archivo de configuración acepta comentarios</td>
+<td>No verificado: la plantilla no los usa</td>
+</tr>
+<tr class="even">
+<td>Talk2Tia con S7-PLCSIM estándar como destino de
+<code>plc_compare_online</code></td>
+<td><strong>No verificado</strong>: la documentación no lo menciona; si
+falla, la comparación se hace en TIA (L15)</td>
+</tr>
+<tr class="odd">
+<td>Requisito de Talk2Tia: "TIA Portal V21 with the TIA Portal Openness
+option installed"; sin requisito de edición de STEP 7</td>
+<td>[fuente única] O02, releída el 21-dic-2026; tu entorno V21 + STEP 7
+Professional lo cumple (S69 da Professional como ejemplo)</td>
+</tr>
+<tr class="even">
+<td>Talk2Tia y V21</td>
+<td>Declara V21 (O01, O02); aplica sin condición de versión</td>
+</tr>
+<tr class="odd">
+<td>Web API de Talk2Tia con S7-PLCSIM estándar</td>
+<td>No mencionada en O02; servidor web de PLCSIM solo en instancias
+Advanced con TCP/IP (S50, 4.7.2). No se usa en el laboratorio</td>
+</tr>
+<tr class="even">
+<td>Modo Softbus = comunicación local; modos TCP/IP solo para instancias
+Advanced</td>
+<td>Verificado en la ayuda de S7-PLCSIM V21 (S50, 5.5)</td>
+</tr>
+<tr class="odd">
+<td>"Online" &gt; "Simulation" &gt; "Start"</td>
+<td>Verificado en V21 (S65)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>O01</td>
+<td>InsideApp S.r.l.</td>
+<td>Talk2Tia (README, catálogo de herramientas, LICENSE, SECURITY)</td>
+<td><a
+href="https://github.com/insideapp-srl/talk2tia">https://github.com/insideapp-srl/talk2tia</a></td>
+</tr>
+<tr class="even">
+<td>O02</td>
+<td>InsideApp S.r.l.</td>
+<td>Talk2Tia documentación (Configuration, Readonly profile,
+Safety)</td>
+<td><a
+href="https://talk2tia.insideapp.it/docs">https://talk2tia.insideapp.it/docs</a></td>
+</tr>
+<tr class="odd">
+<td>O03</td>
+<td>Model Context Protocol</td>
+<td>Specification 2025-11-25, Security and Trust &amp; Safety</td>
+<td><a
+href="https://modelcontextprotocol.io/specification/2025-11-25">https://modelcontextprotocol.io/specification/2025-11-25</a></td>
+</tr>
+<tr class="even">
+<td>S63</td>
+<td>Siemens AG</td>
+<td>tia-portal-ai-extensions, skill
+<code>licensing-and-firewall</code></td>
+<td><a
+href="https://github.com/siemens/tia-portal-ai-extensions">https://github.com/siemens/tia-portal-ai-extensions</a></td>
+</tr>
+<tr class="odd">
+<td>S69</td>
+<td>Siemens AG</td>
+<td>TIA Portal Openness V21.1: Requirements; Installing TIA Portal
+Openness</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/requirements-for-tia-portal-openness">https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/requirements-for-tia-portal-openness</a></td>
+</tr>
+<tr class="even">
+<td>S08</td>
+<td>Siemens AG</td>
+<td>Adding users to the "Siemens TIA Openness" user group</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group">https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group</a></td>
+</tr>
+<tr class="odd">
+<td>S65</td>
+<td>Siemens AG</td>
+<td>TIA Portal V21: Starting the simulation</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation">https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation</a></td>
+</tr>
+<tr class="even">
+<td>S50</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
+(A5E46238743-AJ), 4.7.2 y 5.5</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S05</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM Readme V21</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf">https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>H12</td>
+<td>Hegamurl</td>
+<td>TIA Portal: FREE AI-Code Generation</td>
+<td><a
+href="https://www.youtube.com/watch?v=MZkDtS6_bGs">https://www.youtube.com/watch?v=MZkDtS6_bGs</a></td>
+</tr>
+<tr class="odd">
+<td>H15</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Archive and Retrieve Projects</td>
+<td><a
+href="https://www.youtube.com/watch?v=hNMcCgKdKe0">https://www.youtube.com/watch?v=hNMcCgKdKe0</a></td>
+</tr>
+</tbody>
+</table></div>

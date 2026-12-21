@@ -1,0 +1,756 @@
+<blockquote>
+<p>Módulo M08 · Prerrequisitos: L10, L15, L16, L19 (idealmente L21) ·
+Duración estimada: 5 h · Entorno: TIA Portal V21 (STEP 7 Professional,
+WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección tendrás:</p>
+<ol type="1">
+<li>Una especificación funcional de la estación
+<code>EstacionLlenado</code> que otra persona podría programar sin
+preguntarte nada.</li>
+<li>La arquitectura de software cerrada (bloques, datos, red) en un
+diagrama.</li>
+<li>Una matriz de pruebas con criterios de aceptación medibles,
+ejecutada en S7-PLCSIM con evidencia.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L10: máquina de estados de <code>FB_Station</code>.</li>
+<li>L14-L16: secuencias de PLCSIM, tablas de observación, Trace, buffer
+de diagnóstico.</li>
+<li>L17-L19: HMI Unified Comfort Panel y alarmas.</li>
+<li>L20-L21: red y, si lo hiciste, I-device con el supervisor.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>En una integradora la especificación funcional es el documento que se
+firma con el cliente: define qué hace la máquina, qué no hace y cómo se
+demuestra que cumple. La prueba de aceptación en fábrica se corre contra
+ese documento. Si tú escribes la especificación después de programar,
+terminas describiendo lo que hiciste y no lo que había que hacer, y las
+pruebas solo confirman el "camino feliz". En una entrevista, un proyecto
+con especificación y matriz de pruebas dice "esta persona sabe trabajar
+como integrador", algo que un programa suelto no dice.</p>
+<p>Esta lección no agrega funciones nuevas a la máquina: ordena lo que
+construiste en 21 lecciones y lo pone a prueba.</p>
+<h2 id="qué-debe-contener-una-especificación-funcional">Qué debe
+contener una especificación funcional</h2>
+<p>Los criterios vienen de lo que ya aplicaste: estructura y nombres
+claros y una interfaz por objeto (K03, S10), diseño fácil de
+diagnosticar con lógica modular y datos estructurados (K04), salidas
+escritas una sola vez por ciclo y CASE con ELSE (S10), y la secuencia
+con transiciones gestionadas (B01, cap. 15). La especificación los
+vuelve verificables.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Sección</th>
+<th>Pregunta que contesta</th>
+<th>De dónde sale</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Alcance y exclusiones</td>
+<td>¿Qué hace la máquina y qué no?</td>
+<td>Decisiones del curso (D8, D10)</td>
+</tr>
+<tr class="even">
+<td>Lista de E/S</td>
+<td>¿Qué señales hay y en qué estado eléctrico normal?</td>
+<td><code>convenciones.md</code>, L03, L20</td>
+</tr>
+<tr class="odd">
+<td>Modos de operación</td>
+<td>¿Qué hacen Auto, Manual, paro y reset?</td>
+<td>L10</td>
+</tr>
+<tr class="even">
+<td>Secuencia</td>
+<td>¿Qué estados, transiciones y salidas por estado?</td>
+<td>L10</td>
+</tr>
+<tr class="odd">
+<td>Interbloqueos y estado seguro</td>
+<td>¿Qué nunca debe pasar? ¿A qué estado van las salidas ante
+falla?</td>
+<td>L10, L16</td>
+</tr>
+<tr class="even">
+<td>Alarmas</td>
+<td>¿Qué fallas detecta y qué hace el operador?</td>
+<td>L19</td>
+</tr>
+<tr class="odd">
+<td>Interfaces</td>
+<td>HMI, supervisor, red</td>
+<td>L17, L21</td>
+</tr>
+<tr class="even">
+<td>Limitaciones</td>
+<td>¿Qué no se probó o no está cubierto?</td>
+<td>Este documento</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="paro-de-emergencia-una-limitación-que-se-escribe">Paro de
+emergencia: una limitación que se escribe</h3>
+<p>Por la decisión D8, <code>eStopOk</code> es una entrada estándar
+simulada. En una máquina real, el paro de emergencia es una función de
+seguridad que exige tecnología de seguridad certificada y una evaluación
+de riesgos; no se resuelve con lógica estándar. Tu especificación lo
+dice explícitamente en "Limitaciones". Escribirlo no es una debilidad
+del portafolio: es una señal de criterio.</p>
+<h2 id="plantilla-especificación-funcional">Plantilla: especificación
+funcional</h2>
+<p>Cópiala en <code>docs/especificacion-funcional.md</code> y
+llénala.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Especificación funcional — Estación de llenado y tapado (EstacionLlenado)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>Versión: 1.0 · Fecha: AAAA-MM-DD · Autor: (tu nombre)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>Plataforma: TIA Portal V21 (Update __), STEP 7 Professional V21, CPU 1511-1 PN</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>(FW ____), S7-PLCSIM V21, WinCC Unified V21 con Unified Comfort Panel (modelo de</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>L17), periferia ET 200SP, supervisor de línea CPU 1511-1 PN (I-device).</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Estado: probado solo en simulación.</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Alcance</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>La estación recibe botellas vacías por banda, las detiene en la posición de</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>llenado, las llena por tiempo según receta, las tapa con un cilindro y las libera.</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">### 1.1 Fuera de alcance</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Funciones de seguridad (paro de emergencia certificado): la señal eStopOk se</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  simula como entrada estándar. Una máquina real requiere tecnología de seguridad.</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Control de calidad, rechazo de botellas, trazabilidad por lote.</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Lista de E/S</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>(Copia la tabla de convenciones.md con las direcciones reales de tu ET 200SP.)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Modos de operación</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>| Modo | Cómo se entra | Qué permite | Cómo se sale |</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>| Auto | autoSel = 1, sin fallas, startPb | Ciclo completo | stopPb, falla, autoSel = 0 |</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>| Manual | autoSel = 0 en IDLE | Mover cada actuador desde la HMI con interbloqueos | autoSel = 1 |</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>| Falla | Cualquier condición de la sección 6 | Nada; salidas a estado seguro | resetPb con la causa eliminada |</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Secuencia (FB_Station)</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>(Diagrama mermaid de L10 + tabla de transiciones.)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>| Estado | Salidas activas | Condición de transición | Siguiente | Tiempo máximo |</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|---|</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>| IDLE | — | startPb y autoSel y sin fallas | WAIT_BOTTLE | — |</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>| WAIT_BOTTLE | conveyorRun, stopperExtend | bottleAtFill | POSITION | __ s (atasco) |</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>| POSITION | stopperExtend | botella estable __ ms | FILL | — |</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>| FILL | stopperExtend, fillValveOpen | tiempo de receta cumplido | CAP | — |</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>| CAP | stopperExtend, capperExtend | capperDown y luego capperUp | RELEASE | __ s |</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>| RELEASE | conveyorRun | bottleAtExit | WAIT_BOTTLE o IDLE | __ s |</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>| FAULT | lampFault | resetPb y causa eliminada | IDLE | — |</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Interbloqueos y estado seguro</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>fillValveOpen solo con bottleAtFill = 1 y stopperExtend = 1.</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>capperExtend nunca con conveyorRun = 1.</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Estado seguro: conveyorRun, fillValveOpen y capperExtend en 0; stopperExtend ___ (decide y justifica).</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>stopPb = 0 (NC: botón presionado o cable roto) lleva a paro controlado.</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Fallas y alarmas</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>| Código | Condición | Clase | Reacción | Acción del operador |</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|---|</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>| 1 | Sin botella en B2 después de __ s en WAIT_BOTTLE | Falla | FAULT | Revisar banda y sensor B2 |</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>| 2 | Cilindro no llega a capperDown en __ s | Falla | FAULT | Revisar aire y B5 |</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>| 3 | Nivel de tanque bajo | Advertencia | No inicia ciclo nuevo | Rellenar tanque |</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>| 4 | Falla de estación IO_Estacion (DB_Diag.ioStationOk = 0) | Falla | FAULT | Revisar red y alimentación |</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>| 5 | Enlace con supervisor caído (instLineLink.linkOk = 0) | Advertencia | Termina ciclo y queda en IDLE | Revisar supervisor |</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Interfaces</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>HMI (HMI_Estacion, Unified Comfort Panel): DB_Hmi (comandos y estados), DB_Recipe.</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Supervisor (PLC_Supervisor, CPU 1511-1 PN): áreas TA_LineToStation y</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>  TA_StationToLine (ver docs/intercambio-plc.md).</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Periferia: IO_Estacion (ET 200SP), falla de estación vigilada por OB 86 y DB_Diag.</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## 8. Limitaciones y supuestos</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Todo se probó en S7-PLCSIM y en la simulación de la HMI; nada en hardware real.</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>(Agrega lo que no pudiste probar, p. ej. el intercambio I-device entre instancias.)</span></code></pre></div>
+<h2 id="arquitectura-de-software">Arquitectura de software</h2>
+<p>Con los nombres de <code>convenciones.md</code>, la arquitectura
+queda así. El diagrama va en <code>docs/arquitectura.md</code>.</p>
+<pre class="mermaid"><code>graph TD
+  OB1[Main OB1] --&gt; FBS[FB_Station / instStation]
+  OB86[OB86 Rack or Station Failure] --&gt; DIAG[DB_Diag]
+  FBS --&gt; CONV[instConveyor: FB_Conveyor]
+  FBS --&gt; VALVE[instFillValve: FB_Valve]
+  FBS --&gt; CYL[instCapper: FB_Cylinder]
+  FBS --&gt; TANK[instTank: FB_Tank]
+  TANK --&gt; SCALE[FC_ScaleAnalog]
+  FBS --&gt; LINK[instLineLink: FB_LineLink]
+  HMIDB[DB_Hmi] &lt;--&gt; FBS
+  RECIPE[DB_Recipe] --&gt; FBS
+  DIAG --&gt; FBS
+  subgraph Red PROFINET
+    SUP[PLC_Supervisor CPU 1511-1 PN] &lt;--&gt;|I-device: TA_LineToStation / TA_StationToLine| PLC[PLC_Estacion CPU 1511-1 PN]
+    PLC --&gt; IO[IO_Estacion ET 200SP]
+    HMI[HMI_Estacion Unified Comfort Panel] --&gt; PLC
+  end</code></pre>
+<p>Los nombres de instancia (<code>instConveyor</code>,
+<code>instFillValve</code>, <code>instCapper</code>,
+<code>instTank</code>) siguen el prefijo <code>inst</code> de la guía de
+estilo (S10); si en L09-L12 usaste otros, el diagrama usa los tuyos.</p>
+<p>Tres reglas para revisar el diagrama contra tu proyecto (K04, S10):
+cada salida física se escribe en un solo lugar; ningún FB de equipo lee
+tags globales, todo entra por su interfaz; el anidamiento no pasa de
+tres o cuatro niveles.</p>
+<p>Dos datos de la red que la especificación debe reflejar: la CPU
+1511-1 PN tiene una interfaz PROFINET (X1) con dos puertos y admite
+hasta 128 IO devices (S90), así que la arquitectura tiene holgura de
+sobra; y ante una falla del enlace con el supervisor, ambas CPU reciben
+OB 86 y la estación no debe confiar en lo que quede en su área de
+entrada (S91, L21). Por eso la falla 5 de la especificación depende de
+<code>instLineLink.linkOk</code> y no de los datos recibidos.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> cambia las dos CPU del diagrama
+y de la línea "Plataforma" por CPU 1214C G2 (FW ____) y anota STEP 7 en
+la edición que uses. En la G2 el I-device conserva el último valor de
+sus entradas al perder la red (S61): agrégalo a la sección 8 de la
+especificación y verifica que T15 lo cubre. La 1214C G2 maneja hasta 31
+IO devices, 30 si además es I-device como aquí (S61); para esta
+arquitectura alcanza.</p>
+</blockquote>
+<h2 id="criterios-de-aceptación-y-matriz-de-pruebas">Criterios de
+aceptación y matriz de pruebas</h2>
+<p>Un <strong>criterio de aceptación</strong> es una condición
+observable que decide si la prueba pasa: "la válvula se cierra" no lo
+es; "<code>fillValveOpen</code> pasa a 0 en el mismo ciclo en que
+<code>stopPb</code> = 0, visible en el Trace" sí lo es. Cada caso tiene
+precondición, estímulo, resultado esperado, criterio y evidencia.</p>
+<h2 id="plantilla-matriz-de-pruebas">Plantilla: matriz de pruebas</h2>
+<p>Cópiala en <code>docs/pruebas.md</code>. Mínimo 15 casos; estos
+cubren lo esencial.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Tipo</th>
+<th>Precondición</th>
+<th>Estímulo (secuencia o SIM table)</th>
+<th>Resultado esperado</th>
+<th>Criterio de aceptación</th>
+<th>Evidencia</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T01</td>
+<td>Normal</td>
+<td>IDLE, Auto, sin fallas, receta 1</td>
+<td><code>startPb</code> pulso; secuencia de botellas</td>
+<td>Ciclo completo</td>
+<td>5 botellas, <code>bottleCount</code> +5, sin alarmas</td>
+<td>Trace + captura HMI</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T02</td>
+<td>Normal</td>
+<td>Ciclo en FILL</td>
+<td>Esperar</td>
+<td>Válvula abierta el tiempo de receta</td>
+<td>Tiempo medido en Trace = receta ± 1 ciclo</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T03</td>
+<td>Paro</td>
+<td>Ciclo en FILL</td>
+<td><code>stopPb</code> = 0</td>
+<td>Paro controlado</td>
+<td><code>fillValveOpen</code> = 0 en el siguiente ciclo</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T04</td>
+<td>Paro</td>
+<td>Ciclo en CAP</td>
+<td><code>stopPb</code> = 0</td>
+<td>Cilindro a posición segura</td>
+<td>Estado definido en especificación 5</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T05</td>
+<td>Seguridad simulada</td>
+<td>Ciclo en marcha</td>
+<td><code>eStopOk</code> = 0</td>
+<td>Todas las salidas a 0</td>
+<td>Salidas = 0 en el mismo ciclo</td>
+<td>Tabla de observación</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T06</td>
+<td>Falla</td>
+<td>WAIT_BOTTLE</td>
+<td>No activar <code>bottleAtFill</code></td>
+<td>Alarma de atasco</td>
+<td>FAULT a los __ s ± 0.1 s</td>
+<td>Buffer/alarma HMI</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T07</td>
+<td>Falla</td>
+<td>CAP</td>
+<td><code>capperDown</code> nunca llega</td>
+<td>Alarma de cilindro</td>
+<td>FAULT a los __ s</td>
+<td>Alarma HMI</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T08</td>
+<td>Falla de sensor</td>
+<td>Cualquiera</td>
+<td><code>stopPb</code> = 0 permanente (cable roto)</td>
+<td>No arranca</td>
+<td><code>startPb</code> no tiene efecto</td>
+<td>Captura</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T09</td>
+<td>Reset</td>
+<td>FAULT por T06</td>
+<td>Quitar causa, <code>resetPb</code></td>
+<td>Regresa a IDLE</td>
+<td>IDLE solo si la causa ya no existe</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T10</td>
+<td>Reset inválido</td>
+<td>FAULT con causa activa</td>
+<td><code>resetPb</code></td>
+<td>Sigue en FAULT</td>
+<td>Estado = 900</td>
+<td>Captura</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T11</td>
+<td>Manual</td>
+<td>IDLE, <code>autoSel</code> = 0</td>
+<td>Comandos desde HMI</td>
+<td>Actuadores se mueven con interbloqueos</td>
+<td><code>capperExtend</code> bloqueado con banda en marcha</td>
+<td>Captura HMI</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T12</td>
+<td>Cambio de modo</td>
+<td>Ciclo en FILL</td>
+<td><code>autoSel</code> = 0</td>
+<td>Comportamiento definido</td>
+<td>Según especificación 3</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T13</td>
+<td>Arranque</td>
+<td>Instancia de PLCSIM apagada a mitad de ciclo</td>
+<td>Encender y RUN</td>
+<td>Arranque seguro</td>
+<td>Estado inicial IDLE, salidas = 0</td>
+<td>Buffer + captura</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T14</td>
+<td>Red</td>
+<td>Ciclo en marcha</td>
+<td>Evento de PLCSIM "Rack or station failure (OB 86)" sobre
+<code>IO_Estacion</code> (L20)</td>
+<td>FAULT</td>
+<td><code>DB_Diag.ioStationOk</code> = 0 y alarma</td>
+<td>Buffer de diagnóstico</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T15</td>
+<td>Supervisor</td>
+<td>Enlace vivo</td>
+<td>Detener heartbeat</td>
+<td>Advertencia, no inicia ciclo nuevo</td>
+<td><code>linkOk</code> = 0 a los 2 s</td>
+<td>SIM table</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T16</td>
+<td>Analógica</td>
+<td>Tanque en nivel normal</td>
+<td><code>tankLevelRaw</code> a valor de nivel bajo</td>
+<td>Advertencia</td>
+<td>No inicia ciclo nuevo</td>
+<td>Alarma HMI</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>T17</td>
+<td>Receta</td>
+<td>IDLE</td>
+<td>Cambiar receta en HMI</td>
+<td>Nuevo tiempo de llenado</td>
+<td>Medido en Trace</td>
+<td>Trace</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Hegamurl muestra cómo armar una secuencia de inicialización para que
+cada prueba arranque del mismo estado (H10, 10:28-12:25): úsala al
+inicio de cada caso para que las pruebas sean repetibles.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p><strong>Ejecutar el plan completo como lo harías en una prueba de
+aceptación.</strong></p>
+<ol type="1">
+<li>Recupera el proyecto en una carpeta limpia desde el último archivo
+comprimido y anota versión de TIA, de PLCSIM y de firmware.</li>
+<li>Compila hardware y software sin errores ni advertencias sin
+explicar.</li>
+<li>Arranca las simulaciones en el orden correcto y carga el
+<code>PLC_Estacion</code>. Con una sola PLC, sigue el orden de L17
+(simulación de WinCC Unified y después PLCSIM, S06). Si además simulas
+<code>PLC_Supervisor</code> para T15, la ayuda de PLCSIM V21 recomienda
+arrancar todas las simulaciones de PLC antes que la HMI y, si la
+conexión se comporta raro, cerrar y reabrir la HMI con las PLC activas
+(S50, 8.22). Anota en <code>docs/pruebas.md</code> qué orden
+usaste.</li>
+<li>Para cada caso: corre la secuencia de inicialización (H10), aplica
+el estímulo con la secuencia de PLCSIM o la SIM table (L14), registra
+con Trace o tabla de observación (L15) y, en los casos de falla, revisa
+el buffer de diagnóstico (L16).</li>
+<li>Llena la columna "Resultado" con Pasa / No pasa y el nombre del
+archivo de evidencia (<code>evidencia/T03-trace.png</code>).</li>
+<li>Por cada "No pasa": abre un registro en <code>docs/pruebas.md</code>
+(qué falló, causa, corrección, re-prueba). No corrijas sin
+registrar.</li>
+</ol>
+<p><strong>Qué observar</strong>: que ninguna salida peligrosa quede
+activa en FAULT, que el reset solo funcione con la causa eliminada (T10)
+y que el arranque después de apagar la instancia sea seguro (T13).</p>
+<p><strong>Resultado esperado</strong>: una matriz con todos los casos
+en Pasa o con su no conformidad documentada.</p>
+<h2 id="práctica">Práctica</h2>
+<p>Entregables en el repositorio del portafolio (los publicas en
+L23):</p>
+<ol type="1">
+<li><code>docs/especificacion-funcional.md</code> completo, incluida la
+sección de limitaciones.</li>
+<li><code>docs/arquitectura.md</code> con el diagrama mermaid y la lista
+de bloques con una línea de descripción cada uno.</li>
+<li><code>docs/pruebas.md</code> con al menos 15 casos ejecutados y
+evidencia en <code>evidencia/</code>.</li>
+<li><code>docs/maquina-de-estados.md</code> con el diagrama y la tabla
+de transiciones de L10 actualizados.</li>
+<li>Una revisión cruzada: con las referencias cruzadas de TIA, confirma
+que cada salida de la lista de E/S se escribe en un solo lugar; anota el
+resultado.</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Especificar después de programar</strong>: el documento
+describe el código, no la necesidad.</li>
+<li><strong>Casos sin criterio de aceptación</strong>: "funciona bien"
+no se puede auditar.</li>
+<li><strong>Probar solo el ciclo normal</strong>: los errores reales
+están en paro a mitad de ciclo, reset y arranque (T03, T09, T13).</li>
+<li><strong>No probar sensores en su estado eléctrico real</strong>: un
+<code>stopPb</code> NC con cable roto debe impedir el arranque (T08). Es
+el error que cometió la IA en el video de Hegamurl (H12, 13:03), y una
+revisión debe atraparlo.</li>
+<li><strong>Presentar <code>eStopOk</code> como función de
+seguridad</strong>: es una señal estándar simulada (D8).</li>
+<li><strong>Corregir sin registrar</strong>: pierdes la trazabilidad que
+pide un cliente.</li>
+</ul>
+<h2
+id="checklist-de-revisión-antes-de-dar-por-cerrado-el-proyecto">Checklist
+de revisión antes de dar por cerrado el proyecto</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Pregunta</th>
+<th>Sí/No</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>¿La especificación se escribió antes de la última ronda de cambios y
+está al día?</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>¿Cada salida se escribe una sola vez?</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>¿Todos los estados y el ELSE del CASE están cubiertos por al menos
+una prueba?</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>¿Hay prueba de paro, reset válido, reset inválido y arranque?</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>¿Cada alarma tiene texto, clase y acción del operador?</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>¿Las limitaciones (seguridad, simulación) están escritas?</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>¿Las versiones de TIA, PLCSIM y firmware están anotadas?</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>La especificación define qué se prueba; se escribe antes y se
+mantiene al día.</li>
+<li>Un criterio de aceptación es observable y medible.</li>
+<li>La matriz de pruebas cubre normal, paro, falla, reset, arranque, red
+y receta.</li>
+<li>El paro de emergencia real necesita tecnología de seguridad; en este
+proyecto se documenta como limitación.</li>
+<li>Todo lo probado en PLCSIM se declara como probado en
+simulación.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>Menciona cinco secciones de una especificación funcional.</li>
+<li>Reescribe como criterio de aceptación: "la válvula se cierra cuando
+se presiona paro".</li>
+<li>¿Por qué incluir un caso de reset con la causa de falla todavía
+activa?</li>
+<li>¿Qué debe decir la especificación sobre <code>eStopOk</code> y por
+qué?</li>
+<li>¿Qué tres datos documentas en cada caso de prueba además del
+resultado?</li>
+<li>¿Por qué la falla "enlace con supervisor caído" se detecta con
+<code>instLineLink.linkOk</code> y no revisando si <code>recipeId</code>
+cambió?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Alcance y exclusiones, lista de E/S, modos de operación, secuencia,
+interbloqueos y estado seguro, alarmas, interfaces y limitaciones
+(cualquiera cinco).</li>
+<li>Por ejemplo: "<code>fillValveOpen</code> pasa a 0 en el ciclo
+siguiente a <code>stopPb</code> = 0, verificado en el Trace". Debe ser
+observable y tener un límite.</li>
+<li>Porque un reset que regresa a IDLE con la falla presente permite
+rearrancar una máquina en condición insegura; la prueba demuestra que el
+reset depende de la causa.</li>
+<li>Que es una entrada estándar simulada y que una máquina real requiere
+tecnología de seguridad y evaluación de riesgos (decisión D8). Así nadie
+confunde la lógica estándar con una función de seguridad.</li>
+<li>Precondición, estímulo y criterio de aceptación, más la evidencia
+(archivo de Trace o captura).</li>
+<li>Porque ante una falla de red ambas CPU 1511-1 PN reciben OB 86, pero
+la documentación leída no garantiza qué valor queda en el área de
+entrada de la estación, y esos valores solo vuelven a ser válidos tras
+el OB 83 (S91). El heartbeat detecta el enlace caído sin depender de los
+datos (L21).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>: cap. 6, págs. 184-211 (planeación de
+interfaces y objetos de control estándar); cap. 15, págs. 394-400
+(documentación y soporte).</li>
+<li><strong>Hegamurl</strong>: H10 "PLC Simulation Sequences",
+10:28-12:25 (secuencias de inicialización para pruebas repetibles); H12
+"FREE AI-Code Generation", 13:03 (paros NC no considerados: el tipo de
+falla que la matriz debe atrapar).</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Plantillas, criterios y matriz</td>
+<td>Contenido propio del curso, basado en S10, K03, K04 y B01</td>
+</tr>
+<tr class="even">
+<td>Funciones de PLCSIM, Trace y tablas usadas en las pruebas</td>
+<td>Verificadas en sus lecciones (L14-L16); esta lección no agrega rutas
+de menú</td>
+</tr>
+<tr class="odd">
+<td>Apagar y encender la instancia de PLCSIM (T13)</td>
+<td>Función de PLCSIM descrita en L08/L14</td>
+</tr>
+<tr class="even">
+<td>Arquitectura con CPU 1511-1 PN, ET 200SP, Unified Comfort Panel e
+I-device</td>
+<td>Configuración verificada en L20-L21 (S66, S90); comportamiento ante
+falla del enlace (S91, edición 11/2022)</td>
+</tr>
+<tr class="odd">
+<td>Orden de arranque de simulaciones</td>
+<td>Con una PLC: S06 (WinCC Unified V21). Con varias PLC y HMI: S50,
+8.22 (PLCSIM V21). Las dos recomendaciones se combinan como se indica en
+el paso 3</td>
+</tr>
+<tr class="even">
+<td>Recuadro S7-1200 G2 (retención de entradas, 31/30 IO devices)</td>
+<td>S61 (manual G2, época V20)</td>
+</tr>
+<tr class="odd">
+<td>Nombres de instancia <code>instConveyor</code>,
+<code>instFillValve</code>, <code>instCapper</code>,
+<code>instTank</code>, <code>instLineLink</code></td>
+<td>Propuestos aquí con el prefijo de S10; confirmar contra L09-L12</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S10</td>
+<td>Siemens AG</td>
+<td>Programming Styleguide for S7-1200/S7-1500, V1.1</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500, V1.6</td>
+<td><a
+href="https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf">https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S20</td>
+<td>Siemens AG (SCE)</td>
+<td>SCE course overview 2026</td>
+<td><a
+href="https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S66</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Configuring the I-device; Rules for creating transfer
+areas</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/configuring-the-i-device">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/configuring-the-i-device</a></td>
+</tr>
+<tr class="odd">
+<td>S90</td>
+<td>Siemens AG</td>
+<td>Hoja técnica SIPLUS S7-1500 CPU 1511-1 PN 6AG1511-1AL03-2AB0 (basada
+en 6ES7511-1AL03-0AB0), 13-feb-2026</td>
+<td><a
+href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S91</td>
+<td>Siemens AG</td>
+<td>PROFINET with STEP 7, Function Manual, 11/2022 (A5E03444486-AM),
+6.2.7</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/856/49948856/att_897210/v1/profinet_step7_v18_function_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/856/49948856/att_897210/v1/profinet_step7_v18_function_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S06</td>
+<td>Siemens AG</td>
+<td>Simulating a project (RT Unified), WinCC Unified V21</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified</a></td>
+</tr>
+<tr class="even">
+<td>S50</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
+(A5E46238743-AJ), 8.22</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S61</td>
+<td>Siemens AG</td>
+<td>SIMATIC S7-1200 G2 System Manual V1.0.1</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>K03</td>
+<td>Hans Schrynemakers</td>
+<td>Why Your TIA Portal Projects are Always A Mess (And How to Fix
+It)</td>
+<td><a
+href="https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess">https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess</a></td>
+</tr>
+<tr class="odd">
+<td>K04</td>
+<td>Hans Schrynemakers</td>
+<td>7 Strategies for Designing Troubleshooting-Friendly PLC
+Applications</td>
+<td><a
+href="https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications">https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications</a></td>
+</tr>
+<tr class="even">
+<td>H10</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation Sequences (PLCSIM S7-1500 V20)</td>
+<td><a
+href="https://www.youtube.com/watch?v=Xw1Wt-HuHis">https://www.youtube.com/watch?v=Xw1Wt-HuHis</a></td>
+</tr>
+<tr class="odd">
+<td>H12</td>
+<td>Hegamurl</td>
+<td>TIA Portal: FREE AI-Code Generation</td>
+<td><a
+href="https://www.youtube.com/watch?v=MZkDtS6_bGs">https://www.youtube.com/watch?v=MZkDtS6_bGs</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>

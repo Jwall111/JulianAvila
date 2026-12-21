@@ -1,0 +1,618 @@
+<blockquote>
+<p>Módulo M02 · Prerrequisitos: L02, L03 · Duración estimada: 3 h ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Elegir el contacto correcto en LAD a partir del <strong>estado
+eléctrico real</strong> de cada dispositivo de campo, empezando por el
+botón de paro NC.</li>
+<li>Usar bobinas de asignación, set/reset y las cajas SR y RS sabiendo
+cuál domina.</li>
+<li>Detectar flancos con el contacto P y con <code>R_TRIG</code>, y
+explicar por qué su memoria de flanco debe ser única.</li>
+<li>Programar el arranque y paro de la banda de la estación con una sola
+escritura por salida.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L02 (imagen de proceso, "gana la última escritura").</li>
+<li>L03 (tabla <code>IO_Estacion</code> con estado eléctrico normal de
+cada tag; entradas en el módulo DI 16x24VDC HF y salidas en el DQ
+16x24VDC/0.5A HF de <code>PLC_Estacion</code>, CPU 1511-1 PN).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>El error más caro de Ladder no es de sintaxis: es poner un contacto
+NC "porque el botón es NC". Hegamurl le pidió a una IA que generara el
+programa de una estación y la IA no consideró que el paro y el paro de
+emergencia estaban cableados NC (H12, 13:03) [fuente única]. Si una IA
+lo hace, un programador con prisa también. En planta, ese error
+significa una banda que no para o que nunca arranca, y un técnico de
+mantenimiento que pierde la confianza en tu programa.</p>
+<h2 id="el-contacto-describe-el-estado-lógico-no-el-dispositivo">El
+contacto describe el estado lógico, no el dispositivo</h2>
+<p>La documentación de V21 define los contactos así (S35):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Instrucción LAD</th>
+<th>Conduce (pasa corriente) cuando el operando vale</th>
+<th>En serie</th>
+<th>En paralelo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contacto normalmente abierto (NA, <code>--| |--</code>)</td>
+<td>1</td>
+<td>AND</td>
+<td>OR</td>
+</tr>
+<tr class="even">
+<td>Contacto normalmente cerrado (NC, <code>--|/|--</code>)</td>
+<td>0</td>
+<td>AND</td>
+<td>OR</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lo que el contacto "pregunta" es el valor del bit en la imagen de
+entradas, no cómo está construido el botón. Por eso la regla es de dos
+pasos:</p>
+<ol type="1">
+<li>¿Qué valor tiene el bit cuando el dispositivo está en su condición
+<strong>normal</strong>? Eso ya está en la columna "Estado eléctrico
+normal" de <code>convenciones.md</code>.</li>
+<li>¿Qué condición quiero que <strong>permita</strong> la acción? Uso el
+contacto que conduce en esa condición.</li>
+</ol>
+<p>Aplicado al botón de paro <code>stopPb</code> (S2), cableado NC: sin
+presionar, el circuito está cerrado y la entrada vale 1; presionado o
+con el cable roto, vale 0. Quiero que la banda <strong>pueda</strong>
+seguir en marcha mientras no se presione: uso un contacto
+<strong>NA</strong> sobre <code>stopPb</code>. Si alguien presiona el
+paro o se corta el cable, el bit cae a 0, el contacto deja de conducir y
+la banda para. Por eso los paros se cablean NC: la falla del cable
+produce paro, no marcha.</p>
+<p>Lo mismo con <code>eStopOk</code> (cadena de paro de emergencia,
+simulada según D8): 1 = cadena cerrada, contacto NA en la condición de
+marcha. Recuerda que en una máquina real el paro de emergencia no se
+resuelve con lógica estándar.</p>
+<p>Hegamurl muestra el caso inverso con un sensor que manda 1 cuando
+<strong>no</strong> hay pieza (H01, 08:32-09:29): ahí el contacto que
+significa "hay pieza" es NC. En este curso evitamos esa confusión desde
+el nombre: todos los sensores de la estación se definieron con 1 = hay
+botella. Si un sensor real llega invertido, se corrige en el nombre o en
+el cableado de la lista de E/S, no con contactos NC sueltos por el
+programa.</p>
+<h2 id="bobinas-setreset-y-cajas-srrs">Bobinas, set/reset y cajas
+SR/RS</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Instrucción</th>
+<th>Qué hace (S35)</th>
+<th>Cuándo usarla</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Asignación (<code>--( )--</code>)</td>
+<td>Escribe el resultado lógico (RLO) en el operando cada vez que se
+ejecuta</td>
+<td>La forma por defecto de escribir una salida</td>
+</tr>
+<tr class="even">
+<td>Asignación negada (<code>--(/)--</code>)</td>
+<td>Escribe el RLO invertido</td>
+<td>Rara vez; complica la lectura</td>
+</tr>
+<tr class="odd">
+<td>Set (<code>--(S)--</code>)</td>
+<td>Pone el operando en 1 si el RLO es 1; si no, no lo toca</td>
+<td>Memorias que deben sostenerse</td>
+</tr>
+<tr class="even">
+<td>Reset (<code>--(R)--</code>)</td>
+<td>Pone el operando en 0 si el RLO es 1</td>
+<td>Siempre en pareja con su set</td>
+</tr>
+<tr class="odd">
+<td>Caja <code>SR</code> (entradas S y R1)</td>
+<td>Si S = 1 y R1 = 1, <strong>gana el reset</strong> (operando en
+0)</td>
+<td>Marcha/paro: el paro domina</td>
+</tr>
+<tr class="even">
+<td>Caja <code>RS</code> (entradas R y S1)</td>
+<td>Si R = 1 y S1 = 1, <strong>gana el set</strong> (operando en 1)</td>
+<td>Casos donde perder el set sería peor que no resetear</td>
+</tr>
+</tbody>
+</table></div>
+<p>En ambas cajas, si las dos entradas están en 0 el operando conserva
+su valor, y la salida Q refleja el estado del operando (S35). Regla de
+integrador: para arranque y paro de motores, la caja <code>SR</code>
+(reset dominante) o una bobina sellada con el paro en serie; nunca una
+lógica en la que presionar marcha y paro a la vez arranque la
+máquina.</p>
+<p>Un set sin reset alcanzable es un error clásico: si la condición de
+reset nunca puede cumplirse (por ejemplo, depende de un estado al que
+solo se llega con la banda parada), el bit queda en 1 hasta un reinicio.
+Antes de escribir un set, escribe su reset.</p>
+<h2 id="flancos-un-ciclo-de-duración-y-una-memoria-única">Flancos: un
+ciclo de duración y una memoria única</h2>
+<p>Un flanco positivo convierte "la señal está en 1" en "la señal acaba
+de pasar de 0 a 1", válido durante un solo ciclo. Lo necesitas para
+contar botellas o para que un botón mantenido no repita su acción cada
+ciclo.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Instrucción</th>
+<th>Cómo guarda el estado anterior (S35)</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contacto <code>P</code> (scan operand for positive signal edge)</td>
+<td>En un bit de memoria de flanco que tú indicas como segundo
+operando</td>
+<td>Siemens pide que ese bit no se use más de una vez en el programa y
+que esté en un DB (área Static en FB) o en marcas</td>
+</tr>
+<tr class="even">
+<td>Contacto <code>N</code></td>
+<td>Igual, para flanco negativo</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>P_TRIG</code> / <code>N_TRIG</code></td>
+<td>Flanco del RLO, también con bit de memoria</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>R_TRIG</code> / <code>F_TRIG</code></td>
+<td>En su propia instancia (datos de instancia)</td>
+<td>Se vuelve multiinstancia dentro de un FB (L05, L07)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un detalle de hardware que se suma al ciclo: el módulo DI 16x24VDC HF
+de la estación filtra cada entrada con un retardo configurable de 0.05 a
+20 ms, 3.2 ms por defecto; una señal solo se reconoce si dura más que
+ese retardo (S72). Un pulso de sensor más corto que el retardo de
+entrada, o que un ciclo, no llega a la imagen y ningún flanco lo verá.
+En PLCSIM no hay filtro de entrada: esta limitación solo la descubrirías
+en la máquina real.</p>
+<p>Si dos contactos P comparten el mismo bit de memoria, cada uno
+sobrescribe el valor que el otro necesita y la detección se vuelve
+impredecible (S35). Por eso, en este curso cada flanco tiene un bit con
+nombre propio, por ejemplo <code>edgeBottleAtExit</code>, y cuando el
+código pase a un FB (L05) ese bit irá en Static.</p>
+<h2 id="dónde-guardar-las-memorias-mientras-no-hay-fb">Dónde guardar las
+memorias mientras no hay FB</h2>
+<p>Todavía no tienes FB (el primero, <code>FB_Station</code>, aparece en
+L05 y se explica a fondo en L07), y Siemens recomienda no usar marcas
+<code>%M</code> sino DB globales (S09, cap. 4.2). Por ahora usarás un DB
+global de trabajo, <code>DB_Ladder</code>, con los bits internos de esta
+lección. En L05 su contenido pasa a las variables Static de
+<code>FB_Station</code> y <code>DB_Ladder</code> se borra.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Variable en <code>DB_Ladder</code></th>
+<th>Tipo</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>conveyorMem</code></td>
+<td>Bool</td>
+<td>Memoria de marcha de la banda</td>
+</tr>
+<tr class="even">
+<td><code>edgeBottleAtExit</code></td>
+<td>Bool</td>
+<td>Memoria del flanco de B3</td>
+</tr>
+<tr class="odd">
+<td><code>bottleExitPulse</code></td>
+<td>Bool</td>
+<td>Pulso de un ciclo por cada botella que sale</td>
+</tr>
+<tr class="even">
+<td><code>pieceCount</code></td>
+<td>DInt</td>
+<td>Conteo provisional (en L05 se reemplaza por un contador IEC)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Lógica en <code>Main</code> (OB1), versión correcta:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Red</th>
+<th>Contactos/condiciones</th>
+<th>Bobina/instrucción</th>
+<th>Comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>S: <code>startPb</code> NA AND <code>bottleAtInfeed</code> NA. R1:
+<code>stopPb</code> <strong>NC</strong> OR <code>eStopOk</code>
+<strong>NC</strong> OR <code>bottleAtExit</code> NA</td>
+<td>Caja <code>SR</code> sobre <code>"DB_Ladder".conveyorMem</code></td>
+<td>Marcha con botella en B1; paro por S2 presionado (bit en 0), cadena
+abierta o botella en B3. Reset dominante</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>"DB_Ladder".conveyorMem</code> NA</td>
+<td><code>conveyorRun</code> (asignación)</td>
+<td>Única escritura de M1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>"DB_Ladder".conveyorMem</code> NA</td>
+<td><code>stopperExtend</code> (asignación)</td>
+<td>Y1 extendido mientras la banda corre. Solo demuestra la asignación
+directa: liberar la botella hacia B3 requiere la secuencia de L10
+(estado <code>RELEASE</code>)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>bottleAtExit</code> contacto <code>P</code> con memoria
+<code>"DB_Ladder".edgeBottleAtExit</code></td>
+<td><code>"DB_Ladder".bottleExitPulse</code> (asignación)</td>
+<td>Un pulso por botella en B3</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>"DB_Ladder".bottleExitPulse</code> NA (EN)</td>
+<td><code>ADD</code> <code>pieceCount</code> + 1 →
+<code>pieceCount</code></td>
+<td>Conteo provisional</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fíjate en la red 1: en la entrada R1, los contactos sobre
+<code>stopPb</code> y <code>eStopOk</code> son NC porque ahí la pregunta
+es "¿hay que resetear?", y eso ocurre cuando el bit vale 0. En una
+lógica de sello clásica (bobina con contacto de sello en paralelo con
+<code>startPb</code>), los mismos tags van con contacto NA en serie,
+porque la pregunta es "¿se permite seguir?". Las dos formas son
+correctas; mezclarlas sin pensar es lo que falla.</p>
+<p>Pasos y qué observar:</p>
+<ol type="1">
+<li>Crea <code>DB_Ladder</code>, programa las 5 redes, compila y carga a
+PLCSIM; RUN.</li>
+<li>En la SIM table: <code>stopPb</code> = 1 y <code>eStopOk</code> = 1
+(estado normal), todo lo demás en 0.</li>
+<li><code>bottleAtInfeed</code> = 1 y un pulso en <code>startPb</code>
+(1 y luego 0).
+<ul>
+<li>Esperado: <code>conveyorRun</code> = 1 y <code>stopperExtend</code>
+= 1, y se sostienen al soltar <code>startPb</code>.</li>
+</ul></li>
+<li>Pon <code>stopPb</code> = 0 (paro presionado).
+<ul>
+<li>Esperado: la banda para. Regresa <code>stopPb</code> a 1: la banda
+sigue parada hasta un nuevo <code>startPb</code>.</li>
+</ul></li>
+<li>Con la banda en marcha, <code>bottleAtExit</code> = 1 y después 0.
+<ul>
+<li>Esperado: la banda para (reset por B3) y <code>pieceCount</code>
+sube exactamente 1, aunque dejes B3 en 1 varios segundos.</li>
+</ul></li>
+<li>Prueba de dominancia: deja <code>startPb</code> = 1 fijo y pon
+<code>stopPb</code> = 0.
+<ul>
+<li>Esperado: la banda no arranca. Con <code>SR</code> gana el
+reset.</li>
+</ul></li>
+</ol>
+<p>Versión incorrecta, para comparar: agrega una red 6 con
+<code>startPb</code> NA → <code>conveyorRun</code> (asignación). Repite
+el paso 3.</p>
+<ul>
+<li>Esperado: la banda solo corre mientras sostienes
+<code>startPb</code>. La red 6 es la última escritura del ciclo y manda
+(L02). Borra la red 6.</li>
+</ul>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable: arranque/paro de la banda y conteo de botellas, más una
+tabla de decisión documentada.</p>
+<ol type="1">
+<li>Implementa las redes 1-5 en el proyecto <code>EstacionLlenado</code>
+con título y comentario en cada red.</li>
+<li>Agrega <code>lampRun</code> (H1) encendida mientras
+<code>conveyorMem</code> = 1 y <code>lampFault</code> (H2) encendida si
+<code>eStopOk</code> = 0. Una sola escritura por salida.</li>
+<li>Completa en <code>L04-logica.md</code> la tabla "estado eléctrico →
+contacto" para los 10 tags de entrada (la herramienta de esta
+lección).</li>
+<li>Puente desde Studio 5000: escribe junto a cada instrucción de la
+tabla "Bobinas, set/reset y cajas" la instrucción que usabas en Studio
+5000 para lo mismo (XIC, XIO, OTE, OTL, OTU, ONS...) y comprueba en
+PLCSIM que el comportamiento coincide con el que documenta Siemens;
+anota cualquier diferencia que encuentres.</li>
+<li>Archiva <code>.zap21</code>.</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Qué pasa</th>
+<th>Cómo evitarlo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contacto NC sobre <code>stopPb</code> en la condición de marcha
+"porque el botón es NC"</td>
+<td>La banda solo corre con el paro presionado, o no corre nunca (H12,
+13:03)</td>
+<td>Razonar con el valor del bit, no con el tipo de botón</td>
+</tr>
+<tr class="even">
+<td>Bobina doble (la misma salida en dos redes)</td>
+<td>Gana la última escritura; la primera red "no hace nada"</td>
+<td>Una sola escritura por salida; memoria intermedia si hay varias
+causas</td>
+</tr>
+<tr class="odd">
+<td>Set sin reset alcanzable</td>
+<td>Bit pegado en 1</td>
+<td>Escribir el reset junto con el set</td>
+</tr>
+<tr class="even">
+<td>Misma memoria de flanco en dos contactos P</td>
+<td>Flancos que se pierden o se duplican (S35)</td>
+<td>Un bit de memoria por flanco, con nombre</td>
+</tr>
+<tr class="odd">
+<td>Memoria de flanco en una variable Temp</td>
+<td>Se pierde al terminar el bloque</td>
+<td>DB global ahora, Static en FB después</td>
+</tr>
+<tr class="even">
+<td>Buscar en TIA una red con dos bobinas en paralelo distintas a lo que
+permite LAD o salidas "en medio" al estilo Rockwell</td>
+<td>El editor no lo acepta o hace otra cosa</td>
+<td>Bee explica qué redes son válidas en LAD de Siemens (cap. 4, págs.
+112-114)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tabla-de-decisión-estado-eléctrico--contacto">Tabla de decisión:
+estado eléctrico → contacto</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Dispositivo y cableado</th>
+<th>Bit en condición normal</th>
+<th>Para "permitir marcha" usa</th>
+<th>Para "provocar paro/reset" usa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Botón de paro NC (<code>stopPb</code>)</td>
+<td>1</td>
+<td>NA</td>
+<td>NC</td>
+</tr>
+<tr class="even">
+<td>Cadena de paro de emergencia OK (<code>eStopOk</code>)</td>
+<td>1</td>
+<td>NA</td>
+<td>NC</td>
+</tr>
+<tr class="odd">
+<td>Botón de marcha NA (<code>startPb</code>)</td>
+<td>0</td>
+<td>NA (es la orden)</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Sensor de presencia, 1 = hay botella
+(<code>bottleAtFill</code>)</td>
+<td>depende del proceso</td>
+<td>NA si se requiere botella</td>
+<td>NA si la botella provoca el paro</td>
+</tr>
+<tr class="odd">
+<td>Sensor invertido, 1 = no hay pieza (caso H01)</td>
+<td>1 sin pieza</td>
+<td>NC si se requiere pieza</td>
+<td>NA si la ausencia provoca el paro</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regla final: después de decidir, prueba en PLCSIM el estado normal,
+el estado activado y el cable roto (bit en 0).</p>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>El contacto NA conduce con el bit en 1 y el NC con el bit en 0; el
+tipo de botón solo te dice qué valor tiene el bit.</li>
+<li>Paros cableados NC: el cable roto produce paro, y en la condición de
+marcha llevan contacto NA.</li>
+<li><code>SR</code> = reset dominante, <code>RS</code> = set dominante;
+para marcha/paro, reset dominante.</li>
+<li>Cada flanco necesita su propia memoria, en un DB o en Static de un
+FB.</li>
+<li>Una salida, una escritura.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>El botón de paro está cableado NC. ¿Qué contacto pones sobre
+<code>stopPb</code> en serie con la condición de marcha y por qué?</li>
+<li>¿Qué diferencia hay entre <code>SR</code> y <code>RS</code> cuando
+las dos entradas valen 1?</li>
+<li>Escribes <code>conveyorRun</code> en la red 2 y en la red 7. ¿Qué
+valor llega a la salida física?</li>
+<li>¿Para qué sirve un flanco positivo en el conteo de botellas?</li>
+<li>¿Qué memoria necesita el contacto <code>P</code> y qué pasa si la
+compartes con otro contacto <code>P</code>?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Un contacto NA: sin presionar, el bit vale 1 y el contacto conduce;
+presionado o con cable roto, vale 0 y la marcha se interrumpe (S35). Un
+NC haría lo contrario.</li>
+<li>En <code>SR</code> domina el reset: el operando queda en 0. En
+<code>RS</code> domina el set: el operando queda en 1 (S35).</li>
+<li>El valor que escriba la red 7, porque es la última escritura del
+ciclo antes de copiar la imagen de salidas (L02).</li>
+<li>Para contar una vez por botella: el flanco dura un solo ciclo,
+aunque el sensor siga en 1 mientras la botella está frente a él.</li>
+<li>Un bit de memoria de flanco que guarda el estado del ciclo anterior,
+en un DB (Static en FB) o en marcas. Si se comparte, cada contacto
+sobrescribe el estado que el otro necesita y la detección deja de ser
+confiable; Siemens pide no usarlo más de una vez (S35).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee (B01)</strong>: cap. 4, págs. 112-114 impresas (PDF
+129-131): temporizadores y redes válidas en Ladder de Siemens frente a
+otros PLC. Cap. 5, págs. 123-135 (PDF 140-152): Ladder logic. Escrito
+para V17; las instrucciones de bits no cambian en V21 según la
+documentación de S35.</li>
+<li><strong>Hegamurl</strong>: H01 "PLC Programming (Beginner Intro)"
+(V15), 03:50 (flip-flop SR), 08:32-09:29 (sensor que manda 1 sin pieza y
+contacto NC), 09:29 (rama OR en paralelo), 10:55 (asignación directa).
+H12 "FREE AI-Code Generation", 13:03 (la IA no consideró los paros
+NC).</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación o ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Comportamiento de contactos NA/NC, serie/paralelo</td>
+<td>Verificado en V21 (LAD S7-1200/S7-1500/S7-1200 G2)</td>
+<td>S35</td>
+</tr>
+<tr class="even">
+<td><code>SR</code> reset dominante, <code>RS</code> set dominante</td>
+<td>Verificado en V21</td>
+<td>S35</td>
+</tr>
+<tr class="odd">
+<td>Contacto <code>P</code>: memoria única, en DB/Static o marcas</td>
+<td>Verificado en V21 (la tabla de parámetros admite más áreas; se sigue
+la nota restrictiva)</td>
+<td>S35</td>
+</tr>
+<tr class="even">
+<td><code>R_TRIG</code> guarda el estado en su instancia</td>
+<td>Verificado en V21</td>
+<td>S35</td>
+</tr>
+<tr class="odd">
+<td>Recomendación de DB globales en lugar de marcas</td>
+<td>Verificado (guía de programación V1.6)</td>
+<td>S09</td>
+</tr>
+<tr class="even">
+<td>Retardo de entrada del DI 16x24VDC HF (0.05-20 ms, 3.2 ms por
+defecto)</td>
+<td>Verificado (manual de equipo 11/2026)</td>
+<td>S72</td>
+</tr>
+<tr class="odd">
+<td>Error de la IA con paros NC</td>
+<td>[fuente única]</td>
+<td>H12</td>
+</tr>
+<tr class="even">
+<td>Equivalencias con instrucciones de Studio 5000</td>
+<td>No se afirman; el alumno las verifica en la práctica</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><code>DB_Ladder</code></td>
+<td>Agregado por esta lección (DB de trabajo de L04; se elimina en
+L05)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500 V1.6 (cap. 4.2 No bit memory
+but global data blocks)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf">https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S35</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21, LAD (S7-1200, S7-1500, S7-1200 G2): Bit logic operations
+(Normally open/closed contact, Assignment, Set/Reset, SR, RS, P, N,
+P_TRIG, R_TRIG)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/lad-s7-1200-s7-1500-s7-1200-g2/bit-logic-operations-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/lad-s7-1200-s7-1500-s7-1200-g2/bit-logic-operations-s7-1200-s7-1500-s7-1200-g2</a></td>
+</tr>
+<tr class="odd">
+<td>S72</td>
+<td>Siemens AG</td>
+<td>DI 16x24VDC HF Digital Input Module (6ES7521-1BH00-0AB0), Equipment
+Manual 11/2026 (A5E03485952-AJ)</td>
+<td><a
+href="https://support.industry.siemens.com/cs/attachments/59193001/s71500_di_16x24vdc_hf_manual_en-US_en-US.pdf">https://support.industry.siemens.com/cs/attachments/59193001/s71500_di_16x24vdc_hf_manual_en-US_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>H01</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Programming (Beginner Intro)</td>
+<td><a
+href="https://www.youtube.com/watch?v=40wUdqGZ2rw">https://www.youtube.com/watch?v=40wUdqGZ2rw</a></td>
+</tr>
+<tr class="odd">
+<td>H12</td>
+<td>Hegamurl</td>
+<td>TIA Portal: FREE AI-Code Generation</td>
+<td><a
+href="https://www.youtube.com/watch?v=MZkDtS6_bGs">https://www.youtube.com/watch?v=MZkDtS6_bGs</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal</td>
+<td>libro del alumno</td>
+</tr>
+</tbody>
+</table></div>

@@ -1,0 +1,184 @@
+[
+{
+"id": "l01",
+"mod": "M01",
+"code": "L01",
+"title": "TIA Portal V21: instalación, licencias y un proyecto bien cuidado",
+"words": 4710
+},
+{
+"id": "l02",
+"mod": "M01",
+"code": "L02",
+"title": "El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000)",
+"words": 4277
+},
+{
+"id": "l03",
+"mod": "M01",
+"code": "L03",
+"title": "Hardware, direccionamiento y tabla de tags a partir de una lista de E/S",
+"words": 4552
+},
+{
+"id": "l04",
+"mod": "M02",
+"code": "L04",
+"title": "Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos",
+"words": 2968
+},
+{
+"id": "l05",
+"mod": "M02",
+"code": "L05",
+"title": "Temporizadores y contadores IEC como multiinstancia",
+"words": 3019
+},
+{
+"id": "l06",
+"mod": "M02",
+"code": "L06",
+"title": "Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados",
+"words": 2901
+},
+{
+"id": "l07",
+"mod": "M03",
+"code": "L07",
+"title": "FC y FB: interfaces, Temp y Static",
+"words": 4280
+},
+{
+"id": "l08",
+"mod": "M03",
+"code": "L08",
+"title": "Bloques de datos: globales, de instancia, optimizados y retentivos",
+"words": 4386
+},
+{
+"id": "l09",
+"mod": "M03",
+"code": "L09",
+"title": "PLC data types (UDT) y objetos de control estándar",
+"words": 4160
+},
+{
+"id": "l10",
+"mod": "M03",
+"code": "L10",
+"title": "Máquinas de estado: estados con nombre, transiciones gestionadas y modos",
+"words": 5037
+},
+{
+"id": "l11",
+"mod": "M04",
+"code": "L11",
+"title": "SCL esencial: sintaxis, IF, CASE y REGION",
+"words": 3367
+},
+{
+"id": "l12",
+"mod": "M04",
+"code": "L12",
+"title": "Arreglos, bucles y procesamiento analógico en SCL",
+"words": 3881
+},
+{
+"id": "l13",
+"mod": "M04",
+"code": "L13",
+"title": "Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados",
+"words": 4000
+},
+{
+"id": "l14",
+"mod": "M05",
+"code": "L14",
+"title": "S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba",
+"words": 3686
+},
+{
+"id": "l15",
+"mod": "M05",
+"code": "L15",
+"title": "Tablas de observación y forzado, Trace y comparación online/offline",
+"words": 4205
+},
+{
+"id": "l16",
+"mod": "M05",
+"code": "L16",
+"title": "Diagnóstico de fallas: buffer, OB de error, eventos simulados y tipos de descarga",
+"words": 4042
+},
+{
+"id": "l17",
+"mod": "M06",
+"code": "L17",
+"title": "Primera HMI WinCC Unified conectada a PLCSIM",
+"words": 2850
+},
+{
+"id": "l18",
+"mod": "M06",
+"code": "L18",
+"title": "Navegación, plantillas y faceplates ligados a UDT",
+"words": 2672
+},
+{
+"id": "l19",
+"mod": "M06",
+"code": "L19",
+"title": "Alarmas: discretas, analógicas, clases y alarmas desde el PLC",
+"words": 3867
+},
+{
+"id": "l19a",
+"mod": "M06",
+"code": "L19A",
+"title": "Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta",
+"words": 3342
+},
+{
+"id": "l20",
+"mod": "M07",
+"code": "L20",
+"title": "PROFINET básico: IP, nombre de dispositivo, GSDML y topología",
+"words": 3463
+},
+{
+"id": "l21",
+"mod": "M07",
+"code": "L21",
+"title": "Comunicación PLC-PLC con I-device",
+"words": 3638
+},
+{
+"id": "l22",
+"mod": "M08",
+"code": "L22",
+"title": "Especificación, arquitectura y plan de pruebas del proyecto final",
+"words": 3502
+},
+{
+"id": "l23",
+"mod": "M08",
+"code": "L23",
+"title": "Portafolio en GitHub: SIMATIC SD, README, diagramas y video demo",
+"words": 3156
+},
+{
+"id": "l24",
+"mod": "M09",
+"code": "L24",
+"title": "MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering Agent: qué son y qué riesgos tienen",
+"words": 3304
+},
+{
+"id": "l25",
+"mod": "M09",
+"code": "L25",
+"title": "Laboratorio seguro: análisis de solo lectura con Talk2Tia sobre una copia en PLCSIM",
+"words": 2979
+}
+]

@@ -1,0 +1,694 @@
+<blockquote>
+<p>Módulo M08 · Prerrequisitos: L22 · Duración estimada: 4 h · Entorno:
+TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 ·
+CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección tendrás:</p>
+<ol type="1">
+<li>Tu código PLC exportado como texto legible con SIMATIC SD (Source
+Documents) y versionado con Git.</li>
+<li>Un repositorio público <code>tia-estacion-llenado</code> con
+estructura profesional, README para reclutadores,
+<code>.gitignore</code> y el archivo comprimido del proyecto como
+respaldo.</li>
+<li>Un video demo de 3 a 5 minutos grabado con PLCSIM y la HMI
+simulada.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L22: especificación, arquitectura y matriz de pruebas en
+<code>docs/</code>.</li>
+<li>Una cuenta de GitHub y Git instalado en tu PC (Siemens no entrega el
+programa de control de versiones; S68).</li>
+<li>La opción TIA Portal Openness instalada y tu usuario de Windows en
+el grupo "Siemens TIA Openness" (lo revisaste en L01; S69, S08).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>El proyecto de TIA Portal es binario: quien no tiene TIA, o no tiene
+tu versión, no puede leerlo. Un reclutador o un ingeniero de la
+integradora va a abrir tu repositorio desde el navegador, cinco minutos,
+y lo que vea ahí es tu carta de presentación. Hasta V20 eso obligaba a
+capturas de pantalla. En V21 Siemens agregó SIMATIC SD: bloques LAD, FBD
+y SCL, DB y tipos de datos como texto que se puede leer, comparar y
+versionar con Git (S01, S67). Es la diferencia entre "subí un .zap" y
+"aquí está mi código, con historia de cambios".</p>
+<h2 id="qué-exporta-simatic-sd-en-tu-v21">Qué exporta SIMATIC SD en tu
+V21</h2>
+<p>Según la documentación de STEP 7 V21 (S67), SIMATIC SD convierte
+bloques LAD, FBD y SCL, bloques de datos y PLC data types en archivos de
+texto editables fuera de TIA Portal, administrables en sistemas de
+control de versiones como Git. La función está disponible para CPU de
+las familias S7-1200 y S7-1500 (S67): tu CPU 1511-1 PN está
+cubierta.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la sección de la documentación
+V21 incluye explícitamente al S7-1200 G2 en su título (S67); esa página
+no publica un requisito de firmware.</p>
+</blockquote>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Se exporta en V21</th>
+<th>No se exporta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OB, FB, FC en LAD, FBD y SCL</td>
+<td>Bloques con protección de know-how o contra escritura</td>
+</tr>
+<tr class="even">
+<td>Bloques de datos</td>
+<td>Supervisiones y alarmas de PLC</td>
+</tr>
+<tr class="odd">
+<td>PLC data types (aparecen como TYPE)</td>
+<td>Construcción AT</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>Definiciones SiVArc</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>Configuración de hardware: <strong>disponible en V21.1, no en tu
+V21</strong> (S04)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Por cada bloque se generan (S67, S63):</p>
+<ul>
+<li><code>NombreBloque.s7dcl</code>: el código. Pragmas, nombre y tipo
+de bloque, interfaz, redes y fin de bloque.</li>
+<li><code>NombreBloque.s7res</code>: textos del usuario (comentarios
+multilingües) en formato YAML; solo se crea si el bloque tiene
+comentarios multilingües (S67).</li>
+</ul>
+<p>Así se ve una red LAD en un <code>.s7dcl</code>, según el ejemplo que
+publica Siemens en su repositorio de skills de Openness (S63). Es
+ilustrativo, no un archivo de tu proyecto:</p>
+<pre class="text"><code>{ S7_Language := &quot;LAD&quot; }
+NETWORK
+    RUNG wire#powerrail
+        Contact( #Input1 )
+        Coil( #Output1 )
+    END_RUNG
+END_NETWORK</code></pre>
+<p>Restricciones que tienes que conocer antes de confiar en el ida y
+vuelta (S67):</p>
+<ul>
+<li>Al importar, un bloque o tipo con el mismo nombre se
+sobrescribe.</li>
+<li>Los OB pierden su tipo: se importan como OB de ciclo con número
+automático. Para OB que no son cíclicos (como el OB 86 de L20), créalos
+del tipo correcto y pega el código.</li>
+<li>La configuración "IEC Check" no se exporta.</li>
+<li>Los bloques LAD creados antes de TIA Portal V20 Update 4 deben
+regenerarse.</li>
+<li>En los textos YAML, los que contengan <code>#</code>, <code>:</code>
+o un <code>%</code> inicial van entre comillas simples.</li>
+</ul>
+<p>Para tu portafolio, SIMATIC SD es para <strong>leer y
+versionar</strong>. El proyecto de verdad sigue siendo el de TIA Portal
+y su archivo comprimido.</p>
+<h2 id="cómo-exportar-version-control-interface">Cómo exportar: Version
+Control Interface</h2>
+<p>En V21 la exportación a SIMATIC SD desde la interfaz se hace con el
+<strong>Version Control Interface (VCI)</strong> (S67, S68):</p>
+<ol type="1">
+<li>VCI viene incluido con TIA Portal Openness; no requiere instalación
+aparte (S68). La documentación de Openness da STEP 7 Professional como
+ejemplo de producto con el que se usa (S69), que es tu edición, y
+Openness no tiene licencia propia: usa las licencias de los productos
+que toca (S63). Este es el camino principal de tu portafolio.</li>
+<li>Crea un workspace: en el árbol del proyecto abre "Version control
+interface" y haz doble clic en "Add new workspace"; renómbralo con el
+menú contextual "Rename" (S68). Nómbralo
+<code>repo-portafolio</code>.</li>
+<li>Configura el workspace para que su ruta sea la carpeta
+<code>src/plc</code> de tu repositorio (diálogo "Configure workspace",
+S68). El idioma del workspace no se puede cambiar después (S68).</li>
+<li>Fija el formato: en la configuración del VCI, "Export formats",
+selecciona "SIMATIC SD (s7dcl, s7res)". La página V21 de SIMATIC SD
+escribe la ruta como "Extras &gt; Settings &gt; Version Control
+Interface &gt; Export formats" (S67); "Extras" es el nombre del menú en
+alemán: en tu interfaz en inglés busca el menú equivalente [ruta no
+verificada en V21 con interfaz en inglés]. El VCI debe estar cerrado al
+cambiar el formato (S67).</li>
+<li>Exporta: arrastra los bloques y tipos al workspace o usa el menú
+contextual "Export in the workspace" (S67). Los archivos quedan en la
+ruta del workspace.</li>
+</ol>
+<p>Formatos por tipo de objeto en el VCI de V21 (S68):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Objeto</th>
+<th>Formatos disponibles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bloques LAD y FBD</td>
+<td>XML o SIMATIC SD</td>
+</tr>
+<tr class="even">
+<td>Bloques SCL</td>
+<td>XML, <code>.scl</code> o SIMATIC SD</td>
+</tr>
+<tr class="odd">
+<td>Bloques de datos</td>
+<td>XML, <code>.db</code> o SIMATIC SD</td>
+</tr>
+<tr class="even">
+<td>PLC data types</td>
+<td>XML, <code>.udt</code> o SIMATIC SD</td>
+</tr>
+<tr class="odd">
+<td>GRAPH</td>
+<td>Solo XML</td>
+</tr>
+<tr class="even">
+<td>Tablas de tags</td>
+<td>Solo XML</td>
+</tr>
+<tr class="odd">
+<td>Objetos tecnológicos</td>
+<td>Solo XML</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dos datos que evitan confusiones: TIA Portal <strong>no</strong>
+habla con Git; el VCI solo sincroniza archivos con una carpeta, y tú
+haces <code>git add</code> y <code>git commit</code> por fuera (S68). Y
+los archivos "checked in" en algunos sistemas de versiones quedan
+protegidos contra escritura, así que deben estar disponibles antes de
+exportar (S68); con Git normalmente no aplica.</p>
+<p>Nota: si en el árbol del proyecto no aparece la carpeta "Version
+control interface", lo más probable es que la opción Openness no se haya
+instalado; agrégala modificando la instalación (L01) y vuelve a abrir el
+proyecto [causa probable, no documentada como tal en S68].</p>
+<h2 id="estructura-del-repositorio">Estructura del repositorio</h2>
+<pre class="text"><code>tia-estacion-llenado/
+├── README.md
+├── .gitignore
+├── LICENSE                      (opcional, licencia de tu propio código)
+├── tia/
+│   └── EstacionLlenado_V21.zap21   (archivo comprimido del proyecto, respaldo)
+├── src/
+│   └── plc/                     (workspace del VCI: .s7dcl, .s7res, .xml)
+├── docs/
+│   ├── especificacion-funcional.md
+│   ├── arquitectura.md
+│   ├── maquina-de-estados.md
+│   ├── lista-es.md
+│   ├── red.md
+│   ├── intercambio-plc.md
+│   ├── pruebas.md
+│   ├── manual-operador-hmi.md
+│   ├── bitacora-ia.md           (se llena en L25)
+│   └── gsd/                     (GSD exportado del I-device, L21)
+├── evidencia/                   (capturas, Trace, buffer de diagnóstico)
+└── media/
+    └── video-demo.md            (enlace al video y guion)</code></pre>
+<p>La extensión del archivo comprimido lleva el número de versión: en
+V21 es <code>.zap21</code> (O01). Archívalo como aprendiste en L01 y
+H15.</p>
+<h2 id="plantilla-readme-del-repositorio">Plantilla: README del
+repositorio</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Estación de llenado y tapado de botellas — TIA Portal V21</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>Proyecto de portafolio: control de una estación de llenado y tapado con</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>S7-1500 (CPU 1511-1 PN), periferia ET 200SP por PROFINET, HMI WinCC Unified</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>en un Unified Comfort Panel y enlace I-device con un supervisor de línea.</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; **Todo el proyecto se probó únicamente en simulación** (S7-PLCSIM V21 y</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; simulación de WinCC Unified). No se ha descargado a hardware real. El paro de</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; emergencia es una entrada estándar simulada; una máquina real requiere</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; tecnología de seguridad y evaluación de riesgos.</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## Video demo</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">[</span><span class="ot">Ver video (4 min)</span><span class="co">](ENLACE)</span> — ciclo normal, falla y recuperación, alarmas.</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">## Qué demuestra este proyecto</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Programación estructurada: FB/DB/UDT, objetos estándar, máquina de estados.</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Ladder y SCL según la guía de estilo de Siemens.</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>HMI WinCC Unified con navegación, faceplates y alarmas.</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>PROFINET: nombres, IP, topología, I-device con contrato de datos y heartbeat.</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Plan de pruebas con 17 casos y evidencia.</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="fu">## Plataforma</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>| Componente | Versión |</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>|---|---|</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>| TIA Portal | V21 Update __ |</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>| STEP 7 | Professional V21 |</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>| CPU | CPU 1511-1 PN (referencia ____), FW ____ |</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>| Supervisor | CPU 1511-1 PN, FW ____ |</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>| S7-PLCSIM | V21 |</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>| HMI | WinCC Unified V21, Unified Comfort Panel (modelo ____) |</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="fu">## Cómo reproducir la simulación</span></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Recupera <span class="in">`tia/EstacionLlenado_V21.zap21`</span> con TIA Portal V21.</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Compila hardware y software.</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Inicia la simulación de WinCC Unified y después S7-PLCSIM; carga PLC_Estacion.</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>   Si también simulas PLC_Supervisor, arranca las dos PLC antes que la HMI</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>   (ver docs/pruebas.md).</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Ejecuta la secuencia de prueba T01 (ver docs/pruebas.md).</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## Leer el código sin TIA Portal</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="in">`src/plc/`</span> contiene los bloques exportados como SIMATIC SD (.s7dcl/.s7res).</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>Las tablas de tags están en XML. La configuración de hardware y la HMI solo</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>están en el archivo .zap21 (en V21 SIMATIC SD no exporta hardware).</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="fu">## Documentación</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Especificación funcional</span><span class="co">](docs/especificacion-funcional.md)</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Arquitectura</span><span class="co">](docs/arquitectura.md)</span> · <span class="co">[</span><span class="ot">Máquina de estados</span><span class="co">](docs/maquina-de-estados.md)</span></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Lista de E/S</span><span class="co">](docs/lista-es.md)</span> · <span class="co">[</span><span class="ot">Red</span><span class="co">](docs/red.md)</span> · <span class="co">[</span><span class="ot">Intercambio PLC-PLC</span><span class="co">](docs/intercambio-plc.md)</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Pruebas</span><span class="co">](docs/pruebas.md)</span> · <span class="co">[</span><span class="ot">Manual de operador</span><span class="co">](docs/manual-operador-hmi.md)</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Bitácora de IA</span><span class="co">](docs/bitacora-ia.md)</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitaciones conocidas</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Probado solo en simulación.</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>(Lista lo que no se pudo probar, p. ej. el intercambio cíclico I-device entre dos instancias de PLCSIM.)</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="fu">## Autor</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>(Nombre) — Ingeniero mecatrónico. (LinkedIn) · (correo)</span></code></pre></div>
+<h2 id="plantilla-gitignore">Plantilla: .gitignore</h2>
+<pre class="gitignore"><code># Carpeta de trabajo del proyecto TIA abierto (se publica solo el .zap21 en tia/)
+/proyecto-tia/
+
+# Temporales de Windows y de Office
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.bak
+
+# Configuraciones locales que pueden contener rutas, usuarios o secretos
+*.local.json
+.env
+
+# Videos pesados: súbelos a YouTube o similar y enlázalos
+*.mp4
+*.mkv</code></pre>
+<p>Lo que <strong>nunca</strong> va al repositorio, aunque
+<code>.gitignore</code> no lo atrape: archivos de licencias del
+Automation License Manager, instaladores de Siemens, GSDML o librerías
+de terceros sin permiso de redistribución, proyectos o datos de clientes
+y contraseñas. Antes del primer <code>git push</code>, revisa la lista
+con <code>git status</code>. Si el VCI crea archivos auxiliares en
+<code>src/plc</code>, revísalos también antes de decidir si se
+versionan.</p>
+<h2 id="commits-que-se-leen-bien">Commits que se leen bien</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Mal</th>
+<th>Bien</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cambios</code></td>
+<td><code>FB_Cylinder: agrega tiempo máximo de bajada (T07)</code></td>
+</tr>
+<tr class="even">
+<td><code>update</code></td>
+<td><code>docs/pruebas: T03-T05 ejecutados, T04 no pasa</code></td>
+</tr>
+<tr class="odd">
+<td><code>fix</code></td>
+<td><code>FB_Station: reset solo con causa eliminada (corrige T10)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Un commit por cambio lógico; el mensaje dice qué y por qué. Después
+de cada exportación desde el VCI, <code>git diff</code> te muestra
+exactamente qué redes cambiaron: esa es la ventaja de tener texto.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p><strong>Grabar el video demo con PLCSIM y la HMI
+simulada.</strong></p>
+<ol type="1">
+<li>Prepara: recupera el proyecto desde <code>tia/</code>, compila,
+inicia la simulación de WinCC Unified y después PLCSIM (L17; si simulas
+también <code>PLC_Supervisor</code>, usa el orden de L22). Cierra
+ventanas que no van en el video.</li>
+<li>Abre una SIM table con los sensores y una secuencia de PLCSIM que
+alimente botellas (L14).</li>
+<li>Graba la pantalla siguiendo el guion de abajo. Ensaya una vez sin
+grabar.</li>
+<li>Revisa que se vea el estado de <code>FB_Station</code> (HMI o tabla
+de observación) y que las alarmas se lean.</li>
+</ol>
+<p><strong>Resultado esperado</strong>: un video de 3 a 5 minutos que
+muestre el ciclo normal, una falla, la alarma, el reset y la
+recuperación.</p>
+<h3 id="plantilla-guion-del-video-demo-4-min">Plantilla: guion del video
+demo (4 min)</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Tiempo</th>
+<th>Qué se ve</th>
+<th>Qué dices</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0:00-0:20</td>
+<td>README en GitHub</td>
+<td>"Estación de llenado y tapado en TIA Portal V21 con S7-1500 y WinCC
+Unified. Todo probado en simulación."</td>
+</tr>
+<tr class="even">
+<td>0:20-0:50</td>
+<td>Diagrama de arquitectura</td>
+<td>Bloques, objetos estándar y red PROFINET con I-device</td>
+</tr>
+<tr class="odd">
+<td>0:50-1:50</td>
+<td>HMI + PLCSIM: ciclo normal de 2-3 botellas</td>
+<td>Estados de la secuencia y conteo</td>
+</tr>
+<tr class="even">
+<td>1:50-2:40</td>
+<td>Falla de atasco (T06)</td>
+<td>Alarma con texto claro, salidas a estado seguro, reset que solo
+funciona sin la causa</td>
+</tr>
+<tr class="odd">
+<td>2:40-3:20</td>
+<td>Falla de la estación ET 200SP (T14)</td>
+<td>Buffer de diagnóstico y reacción del programa</td>
+</tr>
+<tr class="even">
+<td>3:20-3:45</td>
+<td><code>git diff</code> de un <code>.s7dcl</code></td>
+<td>"El código se versiona como texto con SIMATIC SD"</td>
+</tr>
+<tr class="odd">
+<td>3:45-4:00</td>
+<td>Matriz de pruebas</td>
+<td>"17 casos con evidencia; limitaciones documentadas"</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="práctica">Práctica</h2>
+<ol type="1">
+<li>Repositorio <code>tia-estacion-llenado</code> creado con la
+estructura de arriba.</li>
+<li>Workspace del VCI exportando a <code>src/plc</code> en SIMATIC SD;
+primer commit con todos los bloques y tipos.</li>
+<li>README con la plataforma exacta y la advertencia de "probado solo en
+simulación".</li>
+<li><code>.zap21</code> en <code>tia/</code>, <code>.gitignore</code>
+revisado con <code>git status</code>.</li>
+<li><code>docs/manual-operador-hmi.md</code>: pantallas, modos y qué
+hacer ante cada alarma (usa el catálogo de L19).</li>
+<li>Video subido y enlazado.</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Subir solo el binario</strong>: nadie lo lee sin TIA y sin
+tu versión.</li>
+<li><strong>Prometer de más en el README</strong>: si no dice "probado
+en simulación", parece que la máquina existe.</li>
+<li><strong>Creer que SIMATIC SD exporta todo</strong>: en V21 no
+exporta hardware, alarmas de PLC ni bloques protegidos (S67, S04).</li>
+<li><strong>Reimportar OB sin revisar su tipo</strong>: se vuelven OB de
+ciclo (S67).</li>
+<li><strong>No anotar la versión exacta</strong> de TIA, update y
+firmware.</li>
+<li><strong>Subir licencias, instaladores o material de
+clientes.</strong></li>
+</ul>
+<h2
+id="checklist-del-reclutador-revisa-tu-repo-con-estos-ojos">Checklist
+del reclutador (revisa tu repo con estos ojos)</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>En menos de 5 minutos, ¿puede…?</th>
+<th>Sí/No</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>…entender qué hace la máquina leyendo el README?</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>…ver el video sin descargar nada?</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>…leer un FB en el navegador (<code>src/plc</code>)?</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>…ver cómo probaste (matriz con evidencia)?</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>…saber qué versión de TIA necesita para abrirlo?</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>…ver que distingues simulación de máquina real?</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>SIMATIC SD en V21 exporta bloques LAD/FBD/SCL, DB y tipos a
+<code>.s7dcl</code> + <code>.s7res</code>; el hardware llega hasta
+V21.1.</li>
+<li>El VCI sincroniza con una carpeta; Git trabaja por fuera.</li>
+<li>El <code>.zap21</code> es el respaldo completo; el texto es para
+leer y versionar.</li>
+<li>README con plataforma exacta, cómo reproducir y "probado solo en
+simulación".</li>
+<li>Un video corto vale más que diez capturas.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Qué archivos genera SIMATIC SD por bloque y qué contiene cada
+uno?</li>
+<li>¿Qué objetos de tu proyecto no puedes exportar con SIMATIC SD en
+V21?</li>
+<li>¿TIA Portal hace los commits de Git? Explica el papel del VCI.</li>
+<li>¿Qué pasa con el OB 86 si lo exportas e importas con SIMATIC
+SD?</li>
+<li>Menciona tres cosas que nunca deben ir al repositorio.</li>
+<li>¿De qué componente depende la carpeta "Version control interface" y
+por qué tu instalación la tiene cubierta?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li><code>.s7dcl</code> con el código (pragmas, interfaz, redes) y
+<code>.s7res</code> con los comentarios multilingües en YAML; el
+<code>.s7res</code> solo aparece si hay comentarios multilingües
+(S67).</li>
+<li>Configuración de hardware (llega en V21.1, no en tu V21), bloques
+protegidos, supervisiones y alarmas de PLC; además, las tablas de tags
+solo salen en XML por el VCI (S67, S68, S04).</li>
+<li>No. El VCI sincroniza objetos del proyecto con archivos en una
+carpeta (workspace); TIA no interactúa con el programa de control de
+versiones. Tú haces <code>git add</code>, <code>commit</code> y
+<code>push</code> (S68).</li>
+<li>Pierde su tipo: se importa como OB de ciclo con número automático.
+Hay que crear el OB del tipo correcto y pegar el código (S67).</li>
+<li>Licencias, instaladores de Siemens, proyectos o datos de clientes,
+contraseñas, GSDML o librerías de terceros sin permiso (cualquiera
+tres).</li>
+<li>De TIA Portal Openness: el VCI viene incluido con Openness (S68). La
+documentación de Openness da STEP 7 Professional como producto de
+ejemplo (S69) y Openness no tiene licencia propia (S63); solo debes
+tener la opción instalada y tu usuario en el grupo "Siemens TIA
+Openness" (S08).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>: cap. 15, pág. 399 (archivo de
+documentación).</li>
+<li><strong>Hegamurl</strong>: H15 "Archive and Retrieve Projects",
+01:25 (archivar) y 04:10 (recuperar), grabado en V16.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qué exporta SIMATIC SD, <code>.s7dcl</code>/<code>.s7res</code>,
+restricciones (OB, IEC Check, protegidos, AT)</td>
+<td>Verificado en V21 (S67)</td>
+</tr>
+<tr class="even">
+<td>Disponible para S7-1200 y S7-1500 (tu CPU 1511-1 PN); S7-1200 G2 en
+el título de la sección</td>
+<td>Verificado en V21 (S67); sin requisito de firmware publicado en esa
+página</td>
+</tr>
+<tr class="odd">
+<td>Hardware en SIMATIC SD</td>
+<td>Solo V21.1 (S04)</td>
+</tr>
+<tr class="even">
+<td>VCI incluido con Openness; "Add new workspace"; formatos por objeto;
+TIA no interactúa con Git</td>
+<td>Verificado en V21 (S68)</td>
+</tr>
+<tr class="odd">
+<td>Ruta de menú del formato de exportación</td>
+<td>La página V21 dice "Extras &gt; Settings &gt; Version Control
+Interface &gt; Export formats" (S67) [ruta no verificada en V21 con
+interfaz en inglés]</td>
+</tr>
+<tr class="even">
+<td>Openness y VCI con STEP 7 Professional</td>
+<td>Cubierto: S69 da STEP 7 Professional como ejemplo de producto;
+Openness sin licencia propia (S63). La presencia de la carpeta VCI en tu
+instalación se confirma en la práctica</td>
+</tr>
+<tr class="odd">
+<td>Causa "falta la opción Openness" cuando no aparece la carpeta
+VCI</td>
+<td>Inferencia a partir de S68 (VCI incluido con Openness) [no
+documentada como diagnóstico]</td>
+</tr>
+<tr class="even">
+<td>Extensión <code>.zap21</code></td>
+<td>[fuente única] O01 (Talk2Tia); confirma en tu instalación</td>
+</tr>
+<tr class="odd">
+<td>Ejemplo de red LAD en <code>.s7dcl</code></td>
+<td>[fuente única] S63 (repositorio oficial de Siemens)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S67</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Exporting and importing blocks in SIMATIC SD format
+(S7-1200, S7-1500, S7-1200 G2)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-and-managing-blocks/exporting-and-importing-blocks-in-simatic-sd-format-s7-1200-s7-1500-s7-1200-g2/exporting-and-importing-blocks-in-simatic-sd-format-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/creating-and-managing-blocks/exporting-and-importing-blocks-in-simatic-sd-format-s7-1200-s7-1500-s7-1200-g2/exporting-and-importing-blocks-in-simatic-sd-format-s7-1200-s7-1500-s7-1200-g2</a></td>
+</tr>
+<tr class="even">
+<td>S68</td>
+<td>Siemens AG</td>
+<td>TIA Portal V21: Using TIA Portal Version Control Interface (basics,
+overview of export formats, creating workspaces)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/tia-portal-version-control-interface-basics">https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/tia-portal-version-control-interface-basics</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/settings-for-the-version-control-interface/setting-the-export-format/overview-of-export-formats">https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/settings-for-the-version-control-interface/setting-the-export-format/overview-of-export-formats</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/creating-and-configuring-a-workspace/creating-workspaces">https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/creating-and-configuring-a-workspace/creating-workspaces</a></td>
+</tr>
+<tr class="odd">
+<td>S69</td>
+<td>Siemens AG</td>
+<td>TIA Portal Openness V21.1: Requirements for TIA Portal Openness;
+Installing TIA Portal Openness</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/requirements-for-tia-portal-openness">https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/requirements-for-tia-portal-openness</a></td>
+</tr>
+<tr class="even">
+<td>S63</td>
+<td>Siemens AG</td>
+<td>tia-portal-ai-extensions (GitHub), skill <code>simatic-sd</code> y
+<code>licensing-and-firewall</code></td>
+<td><a
+href="https://github.com/siemens/tia-portal-ai-extensions">https://github.com/siemens/tia-portal-ai-extensions</a></td>
+</tr>
+<tr class="odd">
+<td>S08</td>
+<td>Siemens AG</td>
+<td>Adding users to the "Siemens TIA Openness" user group</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group">https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group</a></td>
+</tr>
+<tr class="even">
+<td>S01</td>
+<td>Siemens AG</td>
+<td>What's new in V21</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21</a></td>
+</tr>
+<tr class="odd">
+<td>S04</td>
+<td>Siemens AG</td>
+<td>Continuous access to new software: Siemens ends project upgrades in
+TIA Portal within the V21 line (V21.1)</td>
+<td><a
+href="https://press.siemens.com/global/en/node/7501">https://press.siemens.com/global/en/node/7501</a></td>
+</tr>
+<tr class="even">
+<td>S03</td>
+<td>Siemens AG</td>
+<td>Liesmich TIA Portal Updates (V21)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates">https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates</a></td>
+</tr>
+<tr class="odd">
+<td>O01</td>
+<td>InsideApp S.r.l.</td>
+<td>Talk2Tia (catálogo de herramientas: archivo
+<code>.zap21</code>)</td>
+<td><a
+href="https://github.com/insideapp-srl/talk2tia">https://github.com/insideapp-srl/talk2tia</a></td>
+</tr>
+<tr class="even">
+<td>K03</td>
+<td>Hans Schrynemakers</td>
+<td>Why Your TIA Portal Projects are Always A Mess</td>
+<td><a
+href="https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess">https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess</a></td>
+</tr>
+<tr class="odd">
+<td>H15</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Archive and Retrieve Projects</td>
+<td><a
+href="https://www.youtube.com/watch?v=hNMcCgKdKe0">https://www.youtube.com/watch?v=hNMcCgKdKe0</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>

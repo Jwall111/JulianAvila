@@ -1,0 +1,1175 @@
+<blockquote>
+<p>Módulo M03 · Prerrequisitos: L09; L11 en paralelo (sintaxis de CASE)
+· Duración estimada: 4 a 5 horas · Entorno: TIA Portal V21 (STEP 7
+Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Implementar la secuencia de la estación (esperar botella →
+posicionar → llenar → tapar → liberar) como máquina de estados en SCL
+con CASE.</li>
+<li>Dar nombre a los estados con constantes locales y explicar cuándo
+conviene, en S7-1500, el tipo de datos con valores con nombre (named
+value data type) de V21 y qué exige.</li>
+<li>Gestionar transiciones en un solo lugar, con prioridad clara para
+falla, modo manual y paro, y escribir las salidas desde una tabla de
+salidas por estado.</li>
+<li>Predecir qué hace la máquina al volver de STOP a RUN a mitad del
+ciclo.</li>
+<li>Reconocer, en una demostración breve, cómo se ve la misma secuencia
+en GRAPH en tu S7-1500.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L09: objetos <code>FB_Conveyor</code>, <code>FB_Valve</code>,
+<code>FB_Cylinder</code> con sus UDT en <code>DB_Hmi</code>.</li>
+<li>L08: <code>DB_Recipe.activeRecipe</code> (<code>fillTime</code>,
+<code>settleTime</code>).</li>
+<li>L11 en paralelo: si nunca has escrito SCL, lee primero en L11 las
+secciones de sintaxis mínima y de CASE. Aquí se usa SCL sin explicar
+cada símbolo.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>La forma "Ladder de mantenimiento" de hacer una secuencia es un
+puñado de bits set/reset que se activan unos a otros. Funciona el día de
+la prueba y se vuelve imposible de diagnosticar el día que una botella
+se atora: hay seis bits encendidos y nadie sabe en qué paso está la
+máquina. Una máquina de estados responde siempre a una pregunta:
+<strong>¿en qué estado estoy?</strong> Un solo número, visible en la
+HMI, en la tabla de observación y en el Trace.</p>
+<p>Bee resume tres ideas que esta lección aplica: estados con valores
+numéricos espaciados, transiciones gestionadas en un solo punto y
+salidas escritas según el estado, no dentro de las transiciones (B01,
+cap. 15, págs. 382-386).</p>
+<h2
+id="estados-con-nombre-constantes-locales-o-named-value-data-types">Estados
+con nombre: constantes locales o named value data types</h2>
+<p>STEP 7 permite declarar <strong>tipos de datos con valores con
+nombre</strong> (named value data types, NVT): un tipo basado en un
+entero (o en una cadena de bits) cuyos valores tienen nombre. Se usan en
+LAD, FBD, SCL y GRAPH, se refieren como <code>Tipo#NOMBRE</code> y
+Siemens publica un ejemplo de máquina de estados con ellos (S41). V21
+agregó comodidades: vista de detalles del tipo, control de tags en
+tablas de observación con el valor con nombre, comentarios visibles en
+el punto de uso y actualización de referencias al renombrar (S01).</p>
+<p>El costo está en una línea de la documentación: los NVT <strong>solo
+existen dentro de software units</strong> y solo se pueden crear en la
+carpeta "PLC data types" de una software unit (S41). Las software units
+son exclusivas de S7-1500 y tienen reglas de encapsulamiento estrictas
+(S41):</p>
+<ul>
+<li>Un bloque dentro de una software unit no puede llamar ni ser llamado
+por bloques fuera de software units.</li>
+<li>Una unidad puede leer DB globales de fuera mediante una relación,
+pero no si el DB contiene PLC data types. <code>DB_Hmi</code> contiene
+<code>typeConveyor</code>, <code>typeValve</code> y los demás UDT de
+L09.</li>
+<li>Los tags y PLC data types de una unidad no son accesibles desde
+bloques fuera de las unidades.</li>
+</ul>
+<p>Usar NVT en <code>FB_Station</code> obligaría a mover todo el
+programa (<code>Main</code>, <code>FB_Station</code>, objetos,
+<code>DB_Hmi</code> y tablas de tags) a una software unit. Es una
+arquitectura válida en proyectos grandes, pero cambiaría todo lo que el
+curso construye después. <strong>Decisión del curso:</strong> los
+estados son <strong>constantes locales</strong> en la sección Constant
+de <code>FB_Station</code>. Es lo que recomiendan la guía de
+programación (constantes de usuario para CASE, S09 2.12) y la guía de
+estilo (nunca números mágicos; constantes en MAYÚSCULAS, S10 4.2.2), y
+el CASE de SCL acepta constantes locales y globales como etiquetas (S46,
+"CASE"). Al final de la lección hay una demostración opcional de NVT en
+una unidad aparte.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> las constantes locales son la
+única opción: el G2 no soporta software units ni named values (S40).</p>
+</blockquote>
+<h2 id="diseño-diagrama-transiciones-y-salidas">Diseño: diagrama,
+transiciones y salidas</h2>
+<p>Los estados y valores vienen de <code>convenciones.md</code>. El
+espaciado de 10 en 10 deja lugar para insertar estados sin
+renumerar.</p>
+<pre class="mermaid"><code>stateDiagram-v2
+  [*] --&gt; IDLE
+  IDLE --&gt; WAIT_BOTTLE: flanco de marcha y autoSel = 1
+  WAIT_BOTTLE --&gt; POSITION: bottleAtFill
+  WAIT_BOTTLE --&gt; IDLE: paro pedido (fin de ciclo)
+  POSITION --&gt; FILL: tiempo &gt;= settleTime
+  FILL --&gt; CAP: tiempo &gt;= fillTime
+  CAP --&gt; RELEASE: tapador bajó y regresó arriba
+  RELEASE --&gt; WAIT_BOTTLE: bottleAtExit y no bottleAtFill
+  RELEASE --&gt; FAULT: tiempo &gt;= RELEASE_TIMEOUT
+  MANUAL --&gt; IDLE: autoSel = 1
+  FAULT --&gt; IDLE: reset y causa eliminada
+  note right of FAULT: desde cualquier estado si hay falla o eStopOk = 0
+  note right of MANUAL: desde cualquier estado salvo FAULT si autoSel = 0</code></pre>
+<p><strong>Prioridades globales</strong> (se evalúan después del CASE y
+lo sobrescriben):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Prioridad</th>
+<th>Condición</th>
+<th>Destino</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>eStopOk</code> = 0, falla de cualquier equipo o tiempo de paso
+excedido</td>
+<td><code>FAULT</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>autoSel</code> = 0 (y no estoy en FAULT)</td>
+<td><code>MANUAL</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Paro pedido</td>
+<td>Se enclava y se atiende en <code>WAIT_BOTTLE</code> (paro a fin de
+ciclo)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Decisión de diseño: el botón de paro <strong>no</strong> aborta un
+llenado a la mitad; termina la botella y se detiene en el límite del
+ciclo. Lo que aborta de inmediato es la falla o el paro de emergencia.
+Recuerda (D8): aquí <code>eStopOk</code> es una entrada estándar
+simulada; en una máquina real el paro de emergencia exige tecnología de
+seguridad (F-CPU, F-I/O) y no se resuelve con esta lógica.</p>
+<p><strong>Tabla de salidas por estado</strong> (la única fuente de
+verdad de lo que hace cada estado):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Estado</th>
+<th><code>conveyor.cmd.autoRun</code></th>
+<th><code>stopperExtend</code></th>
+<th><code>valveFill.cmd.autoOpen</code></th>
+<th><code>capper.cmd.autoExtend</code></th>
+<th><code>lampRun</code></th>
+<th><code>lampFault</code></th>
+<th><code>manMode</code> equipos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>IDLE (0)</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>WAIT_BOTTLE (10)</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>POSITION (20)</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>FILL (30)</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>CAP (40)</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1 hasta llegar abajo</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>RELEASE (50)</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>MANUAL (800)</td>
+<td>(HMI)</td>
+<td>1</td>
+<td>(HMI)</td>
+<td>(HMI)</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>FAULT (900)</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>El stopper extendido es el estado seguro (retiene botellas); por eso
+está en 1 en todo salvo RELEASE.</p>
+<h2 id="interfaz-de-fb_station">Interfaz de <code>FB_Station</code></h2>
+<p>Crea <code>FB_Station</code> de nuevo, ahora en SCL: TIA no convierte
+un bloque LAD a SCL (S43). Renombra la versión LAD de L09 como
+<code>FB_StationOld</code> para consultarla y bórrala al terminar.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Sección</th>
+<th>Nombre</th>
+<th>Tipo</th>
+<th>Valor/comentario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Constant</td>
+<td><code>IDLE</code>, <code>WAIT_BOTTLE</code>, <code>POSITION</code>,
+<code>FILL</code>, <code>CAP</code>, <code>RELEASE</code>,
+<code>MANUAL</code>, <code>FAULT</code></td>
+<td>Int</td>
+<td>0, 10, 20, 30, 40, 50, 800, 900</td>
+</tr>
+<tr class="even">
+<td>Constant</td>
+<td><code>RELEASE_TIMEOUT</code></td>
+<td>Time</td>
+<td>T#8S</td>
+</tr>
+<tr class="odd">
+<td>Constant</td>
+<td><code>STATE_TIMER_MAX</code></td>
+<td>Time</td>
+<td>T#1H (tope del cronómetro de estado)</td>
+</tr>
+<tr class="even">
+<td>Static</td>
+<td><code>statState</code>, <code>statNextState</code></td>
+<td>Int</td>
+<td>Estado actual y siguiente; <strong>no retentivos</strong></td>
+</tr>
+<tr class="odd">
+<td>Static</td>
+<td><code>statStateChanged</code></td>
+<td>Bool</td>
+<td>1 durante el ciclo siguiente a una transición</td>
+</tr>
+<tr class="even">
+<td>Static</td>
+<td><code>statStopReq</code>, <code>statResetReq</code></td>
+<td>Bool</td>
+<td>Paro y reset enclavados</td>
+</tr>
+<tr class="odd">
+<td>Static</td>
+<td><code>statStepTimeout</code>, <code>statCapDown</code></td>
+<td>Bool</td>
+<td>Falla de tiempo de paso; el tapador ya llegó abajo</td>
+</tr>
+<tr class="even">
+<td>Static</td>
+<td><code>instStateTimer</code></td>
+<td>TON_TIME</td>
+<td>Cronómetro de tiempo en el estado</td>
+</tr>
+<tr class="odd">
+<td>Static</td>
+<td><code>instStartEdge</code>, <code>instResetEdge</code></td>
+<td>R_TRIG</td>
+<td>Flancos de marcha y reset</td>
+</tr>
+<tr class="even">
+<td>Static</td>
+<td><code>instConveyor</code>, <code>instFillValve</code>,
+<code>instCapper</code></td>
+<td>FB_Conveyor, FB_Valve, FB_Cylinder</td>
+<td>Multiinstancias (L09)</td>
+</tr>
+<tr class="odd">
+<td>Temp</td>
+<td><code>tempFaultCond</code>, <code>tempManual</code></td>
+<td>Bool</td>
+<td>Condiciones calculadas en el ciclo</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>FB_Station</code> es la excepción documentada de L07: lee tags
+de <code>IO_Estacion</code>, <code>DB_Hmi</code> y
+<code>DB_Recipe</code>.</p>
+<h2 id="código">Código</h2>
+<pre class="scl"><code>REGION Entradas y condiciones globales
+  // eStopOk es una entrada estándar simulada (D8); NO es una función de seguridad.
+  #tempFaultCond := NOT &quot;eStopOk&quot;
+    OR &quot;DB_Hmi&quot;.conveyor.sts.fault
+    OR &quot;DB_Hmi&quot;.valveFill.sts.fault
+    OR &quot;DB_Hmi&quot;.capper.sts.fault
+    OR #statStepTimeout;
+
+  #instStartEdge(CLK := &quot;startPb&quot; OR &quot;DB_Hmi&quot;.cmd.start);
+  #instResetEdge(CLK := &quot;resetPb&quot; OR &quot;DB_Hmi&quot;.cmd.reset);
+
+  // stopPb es NC: 0 = paro pedido o cable roto
+  IF NOT &quot;stopPb&quot; OR &quot;DB_Hmi&quot;.cmd.stop THEN
+    #statStopReq := TRUE;
+  END_IF;
+END_REGION
+
+REGION Cronometro de estado
+  // IN = 0 durante un ciclo despues de cada transicion: reinicia ET
+  #instStateTimer(IN := NOT #statStateChanged,
+                  PT := #STATE_TIMER_MAX);
+END_REGION
+
+REGION Transiciones de la secuencia
+  #statNextState := #statState;
+
+  CASE #statState OF
+    #IDLE:
+      #statStopReq := FALSE;
+      IF #instStartEdge.Q AND &quot;autoSel&quot; AND NOT #tempFaultCond THEN
+        #statNextState := #WAIT_BOTTLE;
+      END_IF;
+
+    #WAIT_BOTTLE:
+      IF #statStopReq THEN
+        #statNextState := #IDLE;
+      ELSIF &quot;bottleAtFill&quot; THEN
+        #statNextState := #POSITION;
+      END_IF;
+
+    #POSITION:
+      IF #instStateTimer.ET &gt;= &quot;DB_Recipe&quot;.activeRecipe.settleTime THEN
+        #statNextState := #FILL;
+      END_IF;
+
+    #FILL:
+      IF #instStateTimer.ET &gt;= &quot;DB_Recipe&quot;.activeRecipe.fillTime THEN
+        #statNextState := #CAP;
+      END_IF;
+
+    #CAP:
+      IF &quot;DB_Hmi&quot;.capper.sts.extended THEN
+        #statCapDown := TRUE;
+      END_IF;
+      IF #statCapDown AND &quot;DB_Hmi&quot;.capper.sts.retracted THEN
+        #statNextState := #RELEASE;
+      END_IF;
+
+    #RELEASE:
+      IF &quot;bottleAtExit&quot; AND NOT &quot;bottleAtFill&quot; THEN
+        &quot;DB_Hmi&quot;.prodCounter := &quot;DB_Hmi&quot;.prodCounter + 1;
+        #statNextState := #WAIT_BOTTLE;
+      ELSIF #instStateTimer.ET &gt;= #RELEASE_TIMEOUT THEN
+        #statStepTimeout := TRUE;   // la botella no llego a B3
+      END_IF;
+
+    #MANUAL:
+      IF &quot;autoSel&quot; THEN
+        #statNextState := #IDLE;
+      END_IF;
+
+    #FAULT:
+      IF #instResetEdge.Q THEN
+        #statResetReq := TRUE;
+      END_IF;
+      IF #statResetReq THEN
+        #statStepTimeout := FALSE;
+      END_IF;
+      IF #statResetReq AND NOT #tempFaultCond THEN
+        #statNextState := #IDLE;
+      ELSIF #statResetReq AND NOT #instResetEdge.Q THEN
+        // Reset sin exito (la causa sigue): se descarta y hara falta otro reset.
+        // Evita que la maquina se recupere sola cuando la causa desaparezca.
+        #statResetReq := FALSE;
+      END_IF;
+
+    ELSE
+      // Estado invalido: nunca deberia ocurrir (regla de S10: CASE con ELSE)
+      #statNextState := #FAULT;
+  END_CASE;
+END_REGION
+
+REGION Transiciones globales (prioridad sobre la secuencia)
+  IF #tempFaultCond AND #statState &lt;&gt; #FAULT THEN
+    #statNextState := #FAULT;
+  ELSIF NOT &quot;autoSel&quot; AND #statNextState &lt;&gt; #FAULT THEN
+    #statNextState := #MANUAL;
+  END_IF;
+END_REGION
+
+REGION Aplicar transicion (unico lugar donde cambia statState)
+  #statStateChanged := (#statNextState &lt;&gt; #statState);
+  IF #statStateChanged THEN
+    #statCapDown := FALSE;
+    #statResetReq := FALSE;
+    #statState := #statNextState;
+  END_IF;
+END_REGION
+
+REGION Salidas por estado (tabla de salidas)
+  #tempManual := (#statState = #MANUAL);
+
+  &quot;DB_Hmi&quot;.conveyor.cmd.autoRun := (#statState = #WAIT_BOTTLE)
+    OR (#statState = #RELEASE);
+  &quot;DB_Hmi&quot;.valveFill.cmd.autoOpen := (#statState = #FILL);
+  &quot;DB_Hmi&quot;.capper.cmd.autoExtend := (#statState = #CAP) AND NOT #statCapDown;
+
+  &quot;DB_Hmi&quot;.conveyor.cmd.manMode := #tempManual;
+  &quot;DB_Hmi&quot;.valveFill.cmd.manMode := #tempManual;
+  &quot;DB_Hmi&quot;.capper.cmd.manMode := #tempManual;
+
+  &quot;DB_Hmi&quot;.conveyor.cmd.reset := #statResetReq;
+  &quot;DB_Hmi&quot;.valveFill.cmd.reset := #statResetReq;
+  &quot;DB_Hmi&quot;.capper.cmd.reset := #statResetReq;
+
+  &quot;stopperExtend&quot; := (#statState &lt;&gt; #RELEASE);
+  &quot;lampRun&quot; := (#statState &gt;= #WAIT_BOTTLE) AND (#statState &lt;= #RELEASE);
+  &quot;lampFault&quot; := (#statState = #FAULT);
+END_REGION
+
+REGION Objetos de equipo
+  #instConveyor(permit := &quot;eStopOk&quot;,
+                jamSensor := &quot;bottleAtExit&quot;,
+                runOut =&gt; &quot;conveyorRun&quot;,
+                conv := &quot;DB_Hmi&quot;.conveyor);
+
+  #instFillValve(interlockOk := &quot;eStopOk&quot; AND &quot;bottleAtFill&quot;,
+                 openOut =&gt; &quot;fillValveOpen&quot;,
+                 valve := &quot;DB_Hmi&quot;.valveFill);
+
+  #instCapper(atRetracted := &quot;capperUp&quot;,
+              atExtended := &quot;capperDown&quot;,
+              interlockOk := &quot;eStopOk&quot;,
+              extendOut =&gt; &quot;capperExtend&quot;,
+              cyl := &quot;DB_Hmi&quot;.capper);
+END_REGION
+
+REGION Estado hacia la HMI y pulsos de comandos
+  &quot;DB_Hmi&quot;.sts.state := #statState;
+  &quot;DB_Hmi&quot;.sts.faultActive := (#statState = #FAULT);
+  &quot;DB_Hmi&quot;.sts.bottleCount := &quot;DB_Hmi&quot;.prodCounter;   // copia del contador retentivo (L08)
+  &quot;DB_Hmi&quot;.cmd.start := FALSE;
+  &quot;DB_Hmi&quot;.cmd.stop := FALSE;
+  &quot;DB_Hmi&quot;.cmd.reset := FALSE;
+END_REGION</code></pre>
+<p>Cómo leerlo como integrador:</p>
+<ul>
+<li><strong>Transiciones gestionadas.</strong> Dentro del CASE nadie
+cambia <code>statState</code>; solo se propone
+<code>statNextState</code>. El cambio real ocurre en un único lugar y
+deja una huella (<code>statStateChanged</code>) que reinicia el
+cronómetro. Cuando algo falle, buscas un solo punto.</li>
+<li><strong>Salidas separadas de transiciones.</strong> Cada salida o
+comando se escribe una vez, como comparación con el estado. Si quieres
+saber cuándo se abre la válvula, lees una línea, no diez redes.</li>
+<li><strong>El <code>ELSE</code> del CASE.</strong> La guía de estilo lo
+exige para detectar errores en tiempo de ejecución (S10, 4.3.2).</li>
+<li><strong>Lanzar la falla de tiempo de paso</strong> con
+<code>statStepTimeout</code> hace que la siguiente evaluación global
+lleve a FAULT; el reset la borra.</li>
+<li><strong>Reset en dos ciclos.</strong> En el ciclo del flanco,
+<code>statResetReq</code> manda <code>cmd.reset</code> a los equipos,
+que borran sus fallas si la causa ya no existe. En el ciclo siguiente se
+vuelve a evaluar <code>tempFaultCond</code>: si ya no hay causa, se pasa
+a IDLE; si la causa sigue, el pedido de reset se descarta. Así la
+máquina nunca se recupera sola cuando la causa desaparece más
+tarde.</li>
+</ul>
+<h2 id="qué-pasa-al-volver-de-stop-a-run">Qué pasa al volver de STOP a
+RUN</h2>
+<p><code>statState</code> está en Static <strong>no retentivo</strong>.
+En la transición STOP → RUN los tags no retentivos toman su valor de
+arranque (S44), así que la máquina arranca en <code>IDLE</code> (0)
+aunque se haya detenido a mitad del llenado, con todas las salidas de la
+tabla de IDLE. Es lo que quieres: la botella a medio llenar la retira el
+operador y se arranca de nuevo con la marcha. Si hubieras marcado el
+estado como retentivo, la máquina "seguiría" llenando tras un corte, sin
+saber qué pasó durante el corte. Regla: <strong>el estado de una
+secuencia nunca es retentivo</strong> (L08).</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Objetivo: recorrer la secuencia completa y llevarla a falla. L14 te
+enseñará a automatizar esto con secuencias de PLCSIM; aquí lo haces a
+mano con una SIM table o tabla de observación.</p>
+<p>Prepara una tabla <code>PruebaSecuencia</code> con:
+<code>"DB_Hmi".sts.state</code>, <code>"autoSel"</code>,
+<code>"startPb"</code>, <code>"stopPb"</code>, <code>"resetPb"</code>,
+<code>"eStopOk"</code>, <code>"bottleAtFill"</code>,
+<code>"bottleAtExit"</code>, <code>"capperUp"</code>,
+<code>"capperDown"</code>, <code>"conveyorRun"</code>,
+<code>"stopperExtend"</code>, <code>"fillValveOpen"</code>,
+<code>"capperExtend"</code>, <code>"DB_Hmi".sts.bottleCount</code>.</p>
+<p>Valores iniciales: <code>eStopOk</code> = 1, <code>stopPb</code> = 1
+(NC sin presionar), <code>autoSel</code> = 1, <code>capperUp</code> = 1,
+resto en 0.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Paso</th>
+<th>Acción en la tabla</th>
+<th>Estado esperado</th>
+<th>Salidas esperadas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Ninguna</td>
+<td>0 IDLE</td>
+<td>stopper 1, demás 0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Pulso en <code>startPb</code></td>
+<td>10 WAIT_BOTTLE</td>
+<td>banda 1 tras 2 s (retardo de <code>FB_Conveyor</code>)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>bottleAtFill</code> = 1</td>
+<td>20 POSITION</td>
+<td>banda 0</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Esperar 0.5 s</td>
+<td>30 FILL</td>
+<td>válvula 1</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Esperar 3 s</td>
+<td>40 CAP</td>
+<td>válvula 0, <code>capperExtend</code> 1</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>capperUp</code> = 0, luego <code>capperDown</code> = 1</td>
+<td>40 CAP</td>
+<td><code>capperExtend</code> 0 (ya llegó abajo)</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><code>capperDown</code> = 0, luego <code>capperUp</code> = 1</td>
+<td>50 RELEASE</td>
+<td>stopper 0, banda 1</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><code>bottleAtFill</code> = 0, <code>bottleAtExit</code> = 1</td>
+<td>10 WAIT_BOTTLE</td>
+<td><code>sts.bottleCount</code> +1; stopper 1</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td><code>bottleAtExit</code> = 0</td>
+<td>10</td>
+<td>Botella retirada de la salida</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pruebas de falla:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Caso</th>
+<th>Cómo provocarlo</th>
+<th>Esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Atasco en liberación</td>
+<td>En RELEASE, no actives <code>bottleAtExit</code> durante 8 s</td>
+<td>900 FAULT, <code>lampFault</code> 1, banda 0, stopper 1</td>
+</tr>
+<tr class="even">
+<td>Tapador que no baja</td>
+<td>En CAP, deja <code>capperDown</code> en 0 más de 3 s</td>
+<td><code>"DB_Hmi".capper.flt.extendTimeout</code> = 1 → FAULT</td>
+</tr>
+<tr class="odd">
+<td>Paro de emergencia</td>
+<td><code>eStopOk</code> = 0 en FILL</td>
+<td>FAULT inmediato, válvula 0</td>
+</tr>
+<tr class="even">
+<td>Reset con causa</td>
+<td>Pulso en <code>resetPb</code> con <code>eStopOk</code> = 0; después
+<code>eStopOk</code> = 1 sin nuevo reset</td>
+<td>Se queda en FAULT en ambos momentos: no se recupera sola</td>
+</tr>
+<tr class="odd">
+<td>Reset sin causa</td>
+<td><code>eStopOk</code> = 1 y pulso en <code>resetPb</code></td>
+<td>IDLE</td>
+</tr>
+<tr class="even">
+<td>Paro a fin de ciclo</td>
+<td><code>stopPb</code> = 0 durante FILL, luego 1</td>
+<td>Termina la botella y queda en IDLE al llegar a WAIT_BOTTLE</td>
+</tr>
+<tr class="odd">
+<td>Manual</td>
+<td><code>autoSel</code> = 0 en cualquier estado</td>
+<td>800 MANUAL; los equipos obedecen sus <code>cmd.man*</code></td>
+</tr>
+<tr class="even">
+<td>STOP/RUN a mitad</td>
+<td>En FILL, pasa la CPU a STOP y a RUN</td>
+<td>0 IDLE, válvula cerrada</td>
+</tr>
+</tbody>
+</table></div>
+<p>Con "Monitoring on/off" en el editor SCL verás junto a cada línea el
+valor de las variables y el resultado True/False de cada IF; las líneas
+que no se ejecutan aparecen en gris (S46, "Program status display for
+SCL programs"). Así sabes qué rama del CASE está activa.</p>
+<h3
+id="demostración-breve-la-misma-secuencia-en-graph-s7-1500">Demostración
+breve: la misma secuencia en GRAPH (S7-1500)</h3>
+<p>GRAPH es el lenguaje secuencial de Siemens. En tu S7-1500 con STEP 7
+Professional está disponible, pero en el curso es <strong>solo
+demostración</strong> (D9): la máquina de estados con CASE es la que
+llevas al proyecto final. Lo esencial según la documentación V21
+(S43):</p>
+<ul>
+<li>Un FB GRAPH contiene una o más cadenas de pasos (sequencers). Cada
+paso tiene acciones; entre pasos hay transiciones cuyas condiciones se
+programan en LAD o FBD.</li>
+<li>Las acciones estándar llevan calificador: <strong>N</strong> (activo
+mientras el paso está activo), <strong>S</strong> (pone a 1),
+<strong>R</strong> (pone a 0), <strong>D</strong> (con retardo) y
+<strong>L</strong> (por tiempo limitado). Cada acción puede llevar
+interbloqueo.</li>
+<li>Cada paso guarda en Static su tiempo de activación (<code>T</code>)
+y, en S7-1500, se puede supervisar con un tiempo máximo y uno de
+advertencia (<code>T_MAX</code>, <code>T_WARN</code>), incluso con un
+modo de aprendizaje.</li>
+<li>Las entradas del FB reaccionan a flanco: <code>INIT_SQ</code> activa
+los pasos iniciales, <code>OFF_SQ</code> desactiva todo,
+<code>ACK_EF</code> acusa fallas.</li>
+<li>El FB GRAPH <strong>siempre se llama como instancia única</strong> y
+tarda más en procesarse por su diagnóstico implícito y sus modos de
+operación. Tampoco admite la descarga de ampliaciones sin
+reinicialización (S44).</li>
+</ul>
+<p>Haz la demostración en una copia del proyecto ("Save as") para no
+tener dos bloques escribiendo las mismas salidas:</p>
+<ol type="1">
+<li>En la copia, borra la llamada a <code>instStation</code> en
+<code>Main</code>. Crea con "Add new block" un FB en lenguaje GRAPH,
+<code>FB_StationGraph</code>, y llámalo desde <code>Main</code> con su
+propio DB de instancia.</li>
+<li>Programa cinco pasos que escriben directo las salidas de
+<code>IO_Estacion</code> con acciones N: IDLE (paso inicial;
+<code>"stopperExtend"</code>), WAIT_BOTTLE (<code>"conveyorRun"</code>,
+<code>"stopperExtend"</code>), POSITION (<code>"stopperExtend"</code>),
+FILL (<code>"stopperExtend"</code>, <code>"fillValveOpen"</code>) y
+RELEASE (<code>"conveyorRun"</code>), con salto de RELEASE a
+WAIT_BOTTLE. Transiciones: <code>startPb</code> con
+<code>autoSel</code>; <code>bottleAtFill</code>; tiempo de paso contra
+<code>settleTime</code> y <code>fillTime</code> de la receta;
+<code>bottleAtExit</code>. Deja CAP, modos y fallas fuera para que sea
+breve.</li>
+<li>Descarga a PLCSIM, abre el bloque en línea y recorre la secuencia
+desde una tabla, como en la prueba normal de arriba. El paso activo se
+resalta en el diagrama y las transiciones muestran qué condición
+falta.</li>
+</ol>
+<p>Compara: ¿qué es más rápido de diagnosticar para un técnico, el
+diagrama de pasos o el CASE? ¿Dónde quedarían los modos Manual y FAULT y
+la tabla de salidas? Bee desarrolla GRAPH en el cap. 5, págs. 154-168
+(V17, S7-1500), y Hegamurl en H08: pasos y transiciones en 03:51,
+calificador N en 12:56, modo automático en 27:50. Borra la copia al
+terminar.</p>
+<h3
+id="demostración-opcional-estados-como-named-value-data-type">Demostración
+opcional: estados como named value data type</h3>
+<p>Si quieres ver los NVT en tu S7-1500 sin tocar la arquitectura del
+curso, hazlo también en una copia:</p>
+<ol type="1">
+<li>En la carpeta "Software units" de <code>PLC_Estacion</code>, doble
+clic en "Add new software unit" y nómbrala <code>SU_NvtDemo</code>
+(S41).</li>
+<li>En su carpeta "PLC data types", "Add new data type", categoría
+"Named value data type", nombre <code>nvtStationState</code>, tipo base
+Int (S41). En el documento <code>.nvt</code> declara:</li>
+</ol>
+<pre class="scl"><code>TYPE
+  nvtStationState : INT (IDLE := 0, WAIT_BOTTLE := 10, POSITION := 20, FILL := 30,
+                         CAP := 40, RELEASE := 50, MANUAL := 800, FAULT := 900) := IDLE;
+END_TYPE</code></pre>
+<ol start="3" type="1">
+<li>Dentro de la unidad crea un FB SCL de prueba con una Static
+<code>statState : nvtStationState</code> y un CASE con etiquetas
+<code>nvtStationState#IDLE</code>,
+<code>nvtStationState#WAIT_BOTTLE</code>, etc., y llámalo desde un OB de
+ciclo de programa creado dentro de la misma unidad (los bloques de una
+unidad no se llaman desde fuera, S41).</li>
+<li>En una tabla de observación, controla <code>statState</code>
+escribiendo el valor con nombre en lugar del número (novedad de V21,
+S01).</li>
+</ol>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable que hace crecer <code>EstacionLlenado</code>:</p>
+<ol type="1">
+<li>Implementa <code>FB_Station</code> en SCL con el código de la
+lección, llamado desde <code>Main</code> con la instancia única
+<code>instStation</code>. Quedan fuera las Static de L05 que la
+secuencia sustituye: <code>instFillPulse</code> (el llenado ahora lo
+cronometra el estado FILL) e <code>instBottleCounter</code> (ahora se
+incrementa <code>"DB_Hmi".prodCounter</code> al liberar cada botella).
+Si en L08 copiaste el valor del CTU a <code>prodCounter</code>, ese
+valor se conserva porque <code>prodCounter</code> es retentivo.</li>
+<li>Guarda en tu repositorio <code>docs/maquina-de-estados.md</code> con
+el diagrama mermaid, la tabla de prioridades y la tabla de salidas por
+estado.</li>
+<li>Ejecuta las 9 filas de la prueba normal y las 8 de falla. Anota en
+una tabla resultado esperado, resultado obtenido y captura.</li>
+<li>Extensión: agrega un comando manual del stopper
+(<code>"DB_Hmi".cmd.manStopperRetract</code>) que solo actúe en MANUAL y
+actualiza la tabla de salidas.</li>
+<li>Agrega un comentario de bloque con el encabezado de S10 y la nota de
+la excepción de globales.</li>
+</ol>
+<p>Criterio de aceptación: la secuencia completa funciona; cada falla
+lleva a FAULT con salidas seguras; el reset solo funciona sin causa;
+STOP/RUN reinicia en IDLE; no hay ningún número de estado escrito a mano
+fuera de la sección Constant.</p>
+<h2 id="errores-comunes">Errores comunes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Consecuencia</th>
+<th>Corrección</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Estados como números mágicos (<code>IF #statState = 30</code>)</td>
+<td>Nadie sabe qué es el 30; renumerar rompe todo</td>
+<td>Constantes locales (o NVT dentro de una software unit)</td>
+</tr>
+<tr class="even">
+<td>Cambiar <code>statState</code> en varios lugares</td>
+<td>Transiciones imposibles de rastrear</td>
+<td>Proponer <code>statNextState</code>; aplicar en un solo punto</td>
+</tr>
+<tr class="odd">
+<td>Escribir salidas dentro de las transiciones</td>
+<td>Salidas que se quedan activas al cambiar de estado</td>
+<td>Tabla de salidas por estado, una escritura por salida</td>
+</tr>
+<tr class="even">
+<td>Sin estado de falla ni de arranque definido</td>
+<td>Tras una falla la máquina queda en un estado intermedio</td>
+<td>IDLE y FAULT explícitos; prioridad de falla global</td>
+</tr>
+<tr class="odd">
+<td>Olvidar el <code>ELSE</code> del CASE</td>
+<td>Un valor corrupto deja la máquina congelada sin aviso</td>
+<td><code>ELSE</code> → FAULT (S10, 4.3.2)</td>
+</tr>
+<tr class="even">
+<td>Estado retentivo</td>
+<td>Tras un corte "sigue" llenando</td>
+<td>Static no retentivo</td>
+</tr>
+<tr class="odd">
+<td>Reset que borra la falla con la causa presente</td>
+<td>Rearranque en falla</td>
+<td>Reset enclavado + condición sin causa</td>
+</tr>
+<tr class="even">
+<td>Paro que aborta a mitad del llenado sin pensarlo</td>
+<td>Botellas a medio llenar en cada paro</td>
+<td>Paro a fin de ciclo; falla y paro de emergencia, inmediatos</td>
+</tr>
+<tr class="odd">
+<td>Creer que <code>eStopOk</code> en lógica estándar es seguridad</td>
+<td>Riesgo para personas</td>
+<td>Tecnología de seguridad certificada en máquina real (D8)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="plantilla-especificación-de-una-máquina-de-estados">Plantilla:
+especificación de una máquina de estados</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Estados</td>
+<td>Nombre, valor (espaciado de 10), significado</td>
+</tr>
+<tr class="even">
+<td>Estado de arranque</td>
+<td>Normalmente IDLE; qué pasa tras STOP/RUN y tras un corte</td>
+</tr>
+<tr class="odd">
+<td>Estado de falla</td>
+<td>Qué salidas van a estado seguro; condición de salida (reset sin
+causa)</td>
+</tr>
+<tr class="even">
+<td>Modos</td>
+<td>Auto, Manual, otros; desde qué estados se entra</td>
+</tr>
+<tr class="odd">
+<td>Transiciones</td>
+<td>Origen → destino, condición, y si tiene tiempo máximo</td>
+</tr>
+<tr class="even">
+<td>Prioridades globales</td>
+<td>Orden: falla &gt; manual &gt; paro</td>
+</tr>
+<tr class="odd">
+<td>Tabla de salidas</td>
+<td>Estado × cada salida o comando</td>
+</tr>
+<tr class="even">
+<td>Supervisiones de tiempo</td>
+<td>Estado, tiempo máximo, falla que genera</td>
+</tr>
+<tr class="odd">
+<td>Contadores y registros</td>
+<td>Qué se cuenta y en qué transición</td>
+</tr>
+<tr class="even">
+<td>Casos de prueba</td>
+<td>Camino normal + un caso por falla + STOP/RUN + paro a mitad</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Un solo número dice dónde está la máquina; hazlo visible en
+<code>DB_Hmi.sts.state</code>.</li>
+<li>Estados con nombre mediante constantes locales; los NVT de V21 son
+una alternativa en S7-1500 solo dentro de software units, lo que cambia
+toda la arquitectura.</li>
+<li>Transiciones propuestas en el CASE, aplicadas en un solo lugar;
+salidas calculadas desde el estado en una tabla.</li>
+<li>Falla &gt; manual &gt; paro: las prioridades globales se evalúan
+después del CASE y lo sobrescriben.</li>
+<li>El estado no es retentivo: tras STOP/RUN la máquina arranca en
+IDLE.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>Tu S7-1500 soporta named value data types. ¿Por qué el curso declara
+los estados como constantes locales?</li>
+<li>¿Qué es una transición gestionada y qué ventaja tiene para el
+diagnóstico?</li>
+<li>¿Dónde se escriben las salidas en esta máquina de estados y por qué
+ahí?</li>
+<li>La CPU pasa de STOP a RUN mientras la estación está en FILL. ¿En qué
+estado arranca y por qué?</li>
+<li>¿Cuándo sería razonable usar GRAPH en lugar de CASE, y qué choca con
+la arquitectura del curso?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Porque los NVT solo existen dentro de software units, y un bloque
+dentro de una unidad no puede llamar ni ser llamado por bloques de fuera
+ni leer DB globales que contengan PLC data types, como
+<code>DB_Hmi</code> (S41). Usarlos obligaría a mover todo el programa a
+una unidad. Las constantes locales dan la misma legibilidad y el CASE
+las acepta como etiquetas (S46; S09, 2.12).</li>
+<li>Que las condiciones solo proponen el siguiente estado
+(<code>statNextState</code>) y el cambio real de <code>statState</code>
+ocurre en un único lugar, que además marca
+<code>statStateChanged</code>. Para diagnosticar, hay un solo punto
+donde cambia el estado, y las prioridades globales quedan
+explícitas.</li>
+<li>En la región "Salidas por estado", cada una una sola vez y como
+función del estado actual. Así una salida no puede quedarse encendida
+por haberse escrito en una transición, y para saber cuándo se activa
+basta leer una línea (B01 cap. 15; S10 4.1.5).</li>
+<li>En IDLE (0): <code>statState</code> es Static no retentivo y en STOP
+→ RUN los no retentivos toman su valor de arranque (S44). La válvula
+queda cerrada según la tabla de IDLE.</li>
+<li>En secuencias largas en S7-1500, donde mantenimiento ya trabaja con
+GRAPH y se aprovechan la visualización de pasos en línea, los
+interbloqueos y la supervisión de tiempo de paso. Choca con el curso
+porque un FB GRAPH siempre se llama como instancia única (no puede ser
+multiinstancia dentro de <code>FB_Station</code>), tarda más en
+procesarse y no admite la descarga de ampliaciones sin reinicialización
+(S43; S44).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong> (B01): cap. 15, págs. 382-386 (secuencias:
+valores numéricos, transiciones gestionadas, salidas); cap. 5, págs.
+154-168 (GRAPH). Bee trabaja en V17 y con S7-1500, como tú. En el PDF,
+suma 17.</li>
+<li><strong>Hegamurl</strong>: H08 "Sequential Programming (S7-GRAPH)",
+03:51 (pasos y transiciones), 12:56 (calificador N), 27:50 (modo
+automático). V15/V16 y S7-1500: la mejor guía visual para la
+demostración de GRAPH.</li>
+<li><strong>Siemens</strong>: ejemplo de máquina de estados con NVT
+(S41), para cuando trabajes en un proyecto con software units.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<p>Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21"
+significa que la ruta o el comportamiento se leyó en la documentación
+<code>/v21/</code> de Siemens; lo que viene de guías anteriores (S09 de
+2018, S10 de 2015) se marca así. Los recuadros "Si usas S7-1200 G2" se
+verificaron en la documentación del G2 indicada.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación o ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NVT solo dentro de software units y creados en su carpeta "PLC data
+types"; S7-1500; sintaxis
+<code>Tipo : Base (NOMBRE := valor, ...) := default</code> y uso
+<code>Tipo#NOMBRE</code>; lenguajes LAD, FBD, SCL, GRAPH</td>
+<td>Verificado en V21</td>
+<td>S41</td>
+</tr>
+<tr class="even">
+<td>Reglas de software units: sin llamadas entre bloques de unidades y
+bloques de fuera; sin acceso a DB globales con PLC data types; tags y
+tipos de una unidad no accesibles desde fuera; "Add new software
+unit"</td>
+<td>Verificado en V21</td>
+<td>S41</td>
+</tr>
+<tr class="odd">
+<td>S7-1200 G2 no soporta software units / named values, GRAPH ni STL
+(recuadro)</td>
+<td>Verificado en V21</td>
+<td>S40</td>
+</tr>
+<tr class="even">
+<td>GRAPH en S7-1500: pasos, transiciones en LAD/FBD, calificadores
+N/S/R/D/L, entradas por flanco (INIT_SQ, OFF_SQ, ACK_EF),
+<code>T</code>/<code>T_MAX</code>/<code>T_WARN</code>, siempre instancia
+única, mayor tiempo de procesamiento</td>
+<td>Verificado en V21</td>
+<td>S43</td>
+</tr>
+<tr class="odd">
+<td>TIA no convierte LAD a SCL (solo LAD ↔︎ FBD)</td>
+<td>Verificado en V21</td>
+<td>S43</td>
+</tr>
+<tr class="even">
+<td>Sintaxis exacta para comparar el tiempo de paso en una transición
+GRAPH</td>
+<td>No verificada; la lección describe el concepto</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>NVT en V21: vista de detalles, control con valor con nombre en
+tablas de observación, comentarios en el punto de uso, renombrado con
+actualización de referencias</td>
+<td>Verificado en What's new V21</td>
+<td>S01</td>
+</tr>
+<tr class="even">
+<td>CASE acepta constantes locales y globales como etiquetas; sintaxis
+IF/CASE</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="odd">
+<td>CASE con ELSE obligatorio; CASE en lugar de varios ELSIF</td>
+<td>Guía de estilo 2015</td>
+<td>S10</td>
+</tr>
+<tr class="even">
+<td>TON_TIME en Static como multiinstancia; llamada
+<code>#instancia(IN := ..., PT := ...)</code></td>
+<td>Verificado en V21</td>
+<td>S46 ("TON")</td>
+</tr>
+<tr class="odd">
+<td>No retentivos toman su start value en STOP → RUN</td>
+<td>Verificado en V21</td>
+<td>S44</td>
+</tr>
+<tr class="even">
+<td>Descarga sin reinicialización no disponible para bloques GRAPH</td>
+<td>Verificado en V21</td>
+<td>S44</td>
+</tr>
+<tr class="odd">
+<td>Program status de SCL: valores por línea, True/False en IF, líneas
+no ejecutadas en gris</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="even">
+<td>Que el editor permita "renombrar" un FB LAD y crear otro en SCL con
+el mismo nombre</td>
+<td>Procedimiento general; no se leyó página específica</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S01</td>
+<td>Siemens AG</td>
+<td>What's new in V21 — SIMATIC STEP 7</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
+</tr>
+<tr class="even">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500, V1.6</td>
+<td><a
+href="https://support.industry.siemens.com/cs/ww/en/view/81318674">https://support.industry.siemens.com/cs/ww/en/view/81318674</a></td>
+</tr>
+<tr class="odd">
+<td>S10</td>
+<td>Siemens AG</td>
+<td>Programming Styleguide for S7-1200/S7-1500, V1.1</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S40</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and
+S7-1500</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2</a></td>
+</tr>
+<tr class="odd">
+<td>S41</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Named value data types (S7-1500) — Basics; Creating;
+Document-based programming; Application example: state machines; Using
+software units (S7-1500) — Introduction; Creating software units; Rules
+for program elements; Basics of relations</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/introduction-to-software-units-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/introduction-to-software-units-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/creating-and-managing-software-units-s7-1500/rules-for-program-elements-in-software-units-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/creating-and-managing-software-units-s7-1500/rules-for-program-elements-in-software-units-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/creating-relations-s7-1500/basics-of-relations-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/creating-relations-s7-1500/basics-of-relations-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/basics-of-named-value-data-types-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/basics-of-named-value-data-types-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-named-value-data-types-s7-1500/creating-named-value-data-types-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/declaring-named-value-data-types-s7-1500/creating-named-value-data-types-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/application-example-creating-state-machines-with-named-value-data-types-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/application-example-creating-state-machines-with-named-value-data-types-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-a-plc">https://docs.tia.siemens.cloud/r/en-us/v21/programming-a-plc</a></td>
+</tr>
+<tr class="even">
+<td>S43</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Creating GRAPH programs (S7-300, S7-400, S7-1500): GRAPH
+programming language; Basics on sequencers; Basics on transitions;
+Standard actions; Input parameters; Static parameters of a step; Basics
+of step time monitoring; Program editor: Rules for changing the
+programming language</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/graph-programming-language-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/graph-programming-language-s7-300-s7-400-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/actions-s7-300-s7-400-s7-1500/standard-actions-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/actions-s7-300-s7-400-s7-1500/standard-actions-s7-300-s7-400-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/block-interface-of-a-graph-function-block-s7-300-s7-400-s7-1500/input-parameters-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/block-interface-of-a-graph-function-block-s7-300-s7-400-s7-1500/input-parameters-s7-300-s7-400-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/programming-conditions-s7-300-s7-400-s7-1500/programming-supervisions-s7-300-s7-400-s7-1500/using-step-time-monitoring-s7-1500/basics-of-step-time-monitoring-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/programming-conditions-s7-300-s7-400-s7-1500/programming-supervisions-s7-300-s7-400-s7-1500/using-step-time-monitoring-s7-1500/basics-of-step-time-monitoring-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/program-editor/changing-the-programming-language/rules-for-changing-the-programming-language">https://docs.tia.siemens.cloud/r/en-us/v21/program-editor/changing-the-programming-language/rules-for-changing-the-programming-language</a></td>
+</tr>
+<tr class="odd">
+<td>S44</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Loading snapshots as actual values; Basic information on
+loading block extensions without reinitialization</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-data-blocks/online-and-diagnostic-functions-for-data-blocks/loading-snapshots-as-actual-values">https://docs.tia.siemens.cloud/r/en-us/v21/programming-data-blocks/online-and-diagnostic-functions-for-data-blocks/loading-snapshots-as-actual-values</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/compiling-and-downloading-plc-programs/downloading-blocks-for-s7-1200/1500-s7-1200-s7-1500-s7-1200-g2/loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2/basic-information-on-loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/compiling-and-downloading-plc-programs/downloading-blocks-for-s7-1200/1500-s7-1200-s7-1500-s7-1200-g2/loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2/basic-information-on-loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2</a></td>
+</tr>
+<tr class="even">
+<td>S46</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: SCL (S7-1200, S7-1500, S7-1200 G2) — CASE, TON; Program
+status display for SCL programs</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/case-create-multiway-branch-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/case-create-multiway-branch-s7-1200-s7-1500-s7-1200-g2</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/timer-operations-s7-1200-s7-1500-s7-1200-g2/ton-generate-on-delay-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/timer-operations-s7-1200-s7-1500-s7-1200-g2/ton-generate-on-delay-s7-1200-s7-1500-s7-1200-g2</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/examples-of-program-status-display/program-status-display-for-scl-programs">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/examples-of-program-status-display/program-status-display-for-scl-programs</a></td>
+</tr>
+<tr class="odd">
+<td>H08</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Sequential Programming (S7-GRAPH)</td>
+<td><a
+href="https://www.youtube.com/watch?v=CefjNWi0g9s">https://www.youtube.com/watch?v=CefjNWi0g9s</a></td>
+</tr>
+<tr class="even">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17, 2022)</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>

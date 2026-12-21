@@ -1,0 +1,730 @@
+<blockquote>
+<p>Módulo M05 · Prerrequisitos: L14 · Duración estimada: 3-4 h ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ul>
+<li>Crear una tabla de observación (Watch table) de mantenimiento y
+modificar valores con y sin disparador (trigger).</li>
+<li>Distinguir modificar de forzar, forzar solo periferia y quitar un
+forzado de forma segura.</li>
+<li>Detener la ejecución de un bloque SCL con un punto de parada
+(breakpoint) y avanzar paso a paso, una herramienta de S7-1500.</li>
+<li>Grabar un Trace del llenado y medir un retardo en la gráfica.</li>
+<li>Comparar el proyecto offline con la CPU simulada antes de
+descargar.</li>
+</ul>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L14: <code>PLC_Estacion</code> (CPU 1511-1 PN) corriendo en
+S7-PLCSIM con la secuencia <code>SEQ_01_CicloNormal</code>.</li>
+<li>L08 y L12: <code>DB_Recipe</code> y <code>FB_Tank</code> existen (el
+Trace usa el nivel del tanque).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>En mantenimiento ya viviste esto: alguien "puenteó" un sensor, se fue
+el turno y nadie lo quitó. En TIA Portal el equivalente es un forzado
+olvidado, y es una de las causas clásicas de accidentes y de horas
+perdidas de diagnóstico. En Studio 5000 tenías el indicador de "Forces"
+en la barra del controlador; en TIA Portal el forzado vive en la CPU, no
+en la tabla, y cerrar la tabla no lo quita.</p>
+<p>La segunda razón es la evidencia. Una tabla de observación te dice el
+valor ahora; un Trace te dice qué pasó ciclo a ciclo, que es lo que
+necesitas para encontrar un retardo o una condición de carrera. Y la
+comparación online/offline es tu seguro antes de cualquier descarga: te
+dice qué hay en la CPU que no está en tu proyecto, y al revés.</p>
+<h2 id="tablas-de-observación-monitorear-y-modificar">Tablas de
+observación: monitorear y modificar</h2>
+<p><strong>Crear la tabla</strong> (verificado en V21, S53): en la vista
+de proyecto, abre la CPU en el árbol del proyecto, carpeta
+<strong>"Watch and force tables"</strong> &gt; doble clic en
+<strong>"Add new watch table"</strong>. En la columna "Name" o "Address"
+escribes el tag; en "Display format" eliges el formato.</p>
+<p>Comandos de modificación que Siemens documenta en V21 (S53,
+"Introduction to modifying tags"):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Comando</th>
+<th>Qué hace</th>
+<th>Detalle importante</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Modify to "0" / Modify to "1"</td>
+<td>Pone el operando seleccionado en 0 o 1</td>
+<td>Para bits</td>
+</tr>
+<tr class="even">
+<td>Modify now</td>
+<td>Modifica de inmediato todos los operandos activados de la tabla</td>
+<td>Una sola vez</td>
+</tr>
+<tr class="odd">
+<td>Modify selection now</td>
+<td>Modifica de inmediato solo lo seleccionado</td>
+<td>Una sola vez</td>
+</tr>
+<tr class="even">
+<td>Modify with trigger</td>
+<td>Modifica en un punto definido del ciclo</td>
+<td>Solo en modo ampliado; no confirma si se ejecutó</td>
+</tr>
+<tr class="odd">
+<td>Enable peripheral outputs</td>
+<td>Quita el bloqueo de salidas de periferia para modificarlas en
+STOP</td>
+<td>Solo modo ampliado, CPU en STOP y sin forzado activo. <strong>No
+aplica a tu S7-1500</strong> (ver abajo)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para <strong>Modify with trigger</strong> (S53): marca las filas,
+cambia a modo ampliado con el icono "Show/hide advanced settings
+columns", elige el modo en la columna "Modify with trigger" y ejecuta
+<strong>Online &gt; Modify &gt; Modify with trigger</strong>. Las
+opciones de disparo son: Permanent; Permanently, at start of scan cycle;
+Once only, at start of scan cycle; Permanently, at end of scan cycle;
+Once only, at end of scan cycle; Permanently, at transition to STOP;
+Once only, at transition to STOP.</p>
+<p>Por qué importa el punto del ciclo (conecta con L02): si modificas un
+tag que el programa escribe en cada ciclo, en el siguiente ciclo el
+programa lo sobrescribe. Modificar es un "empujón" de un instante; si tu
+lógica escribe ese tag, el empujón dura nada. Eso no es una falla de
+TIA: es el ciclo de scan funcionando.</p>
+<p><strong>"Enable peripheral outputs" y la S7-1500.</strong> La página
+V21 de esta función dice textualmente que está disponible en la tabla de
+observación en modo ampliado "and only for CPUs of the S7-300/400 and
+S7-1200 family" (S84). No nombra a la S7-1500, así que con tu 1511-1 PN
+<strong>no cuentes con modificar salidas en STOP</strong>: para probar
+el cableado de una salida, la CPU debe estar en RUN con la lógica que la
+gobierna, o se usa la tabla de forzado (abajo) con el procedimiento de
+seguridad. Cuando sí está disponible (S7-1200), la función se desactiva
+sola si la CPU sale de STOP o se corta la conexión online (S84).</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la página dice "S7-1200 family"
+sin nombrar a la G2 (S84), y las decisiones del curso (D1) la tratan
+como no soportada en la G2 [no verificado en una página V21].
+Compruébalo: en modo ampliado, con la CPU en STOP, mira si el menú
+contextual de la tabla ofrece "Enable peripheral outputs".</p>
+</blockquote>
+<p>Advertencias oficiales (S53): modificar no se puede deshacer; si
+modificas el mismo operando con valores distintos en varias tablas, gana
+el último; controlar salidas de periferia desde la tabla puede provocar
+un time-out y la CPU pasa a STOP.</p>
+<p><strong>Novedad V21</strong>: puedes controlar en la tabla de
+observación los tags de un tipo de datos con valores con nombre (named
+value data types) usando sus valores con nombre, por ejemplo escribir
+<code>FILL</code> en lugar de <code>30</code> (S01, What's new STEP 7)
+[fuente única, oficial]. Si en L10 declaraste los estados como tipo con
+valores con nombre, aprovéchalo.</p>
+<h2 id="tabla-de-forzado-solo-periferia-y-con-disciplina">Tabla de
+forzado: solo periferia y con disciplina</h2>
+<p>Según Siemens V21 (S53, "Introduction for testing with the force
+table"):</p>
+<ul>
+<li>Forzar es asignar un valor <strong>permanente</strong>.
+Independientemente de la CPU, <strong>solo se fuerza periferia</strong>:
+entradas y salidas de periferia con <code>:P</code>, por ejemplo
+<code>"bottleAtFill":P</code>. Un <code>:P</code> no puede ser una marca
+(M).</li>
+<li>Para forzar: abre la tabla de forzado, escribe direcciones y
+valores, marca las casillas y ejecuta <strong>Online &gt; Force &gt;
+Force all</strong>; confirma con "Yes". Aparece una <strong>"F"
+roja</strong> en la primera columna.</li>
+<li>Para quitarlo: <strong>Online &gt; Force &gt; Stop forcing</strong>.
+La dirección forzada debe estar visible en la tabla de forzado
+activa.</li>
+<li><strong>Cerrar la tabla no detiene el forzado. Cortar la conexión
+online tampoco.</strong></li>
+<li>Antes de forzar, asegúrate de que nadie más esté forzando la misma
+CPU. En las CPU que tienen "Enable peripheral outputs" (no la S7-1500),
+mientras esa función está activa no se puede forzar (S84).</li>
+</ul>
+<p>Y desde el lado del simulador: los valores forzados desde STEP 7
+tienen prioridad sobre las operaciones de PLCSIM (S50, 6.2.3). Por eso,
+en L14 la primera casilla de la lista previa a cada sesión era "tabla de
+forzado vacía".</p>
+<blockquote>
+<p>Seguridad: en este curso solo modificas y fuerzas contra S7-PLCSIM.
+En una CPU real, modificar, forzar o descargar requiere el procedimiento
+de cambio de la planta y la autorización del responsable; Siemens
+advierte que un forzado incorrecto puede dañar personas y maquinaria
+(S53).</p>
+</blockquote>
+<blockquote>
+<p>Puente Studio 5000: en Logix forzabas y habilitabas los forces por
+controlador. En TIA el concepto equivalente es la tabla de forzado por
+CPU; la diferencia práctica es que en TIA solo fuerzas periferia
+(<code>:P</code>), no tags internos.</p>
+</blockquote>
+<h2 id="puntos-de-parada-breakpoints-ejecutar-scl-paso-a-paso">Puntos de
+parada (breakpoints): ejecutar SCL paso a paso</h2>
+<p>Esta herramienta es una de las ventajas de tu CPU base. La ayuda V21
+la titula "Testing with breakpoints (S7-300, S7-400, S7-1500)" (S83). Lo
+que documenta Siemens:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Aspecto</th>
+<th>Qué dice V21 (S83)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qué hace</td>
+<td>Ejecuta un bloque instrucción por instrucción. Activas los puntos de
+parada, la CPU corre hasta el primero y luego continúas con "Run" o "Run
+to cursor" (los modos de paso "Step over/into/out" son solo de
+S7-300/400)</td>
+</tr>
+<tr class="even">
+<td>Lenguajes</td>
+<td><strong>STL y SCL</strong>. LAD/FBD no se prueban directamente; sí
+el código SCL o STL insertado dentro de un bloque LAD/FBD</td>
+</tr>
+<tr class="odd">
+<td>CPU y firmware</td>
+<td>S7-1500 con firmware <strong>V2.5 o superior</strong> (tu 1511-1 PN
+con FW V4.1 cumple); los bloques compilados con versiones anteriores
+deben recompilarse</td>
+</tr>
+<tr class="even">
+<td>Cuántos</td>
+<td>Puedes poner los que quieras en el código, pero cuántos se pueden
+<strong>activar</strong> a la vez depende de la CPU</td>
+</tr>
+<tr class="odd">
+<td>Persistencia</td>
+<td>Se pierden al cortar la conexión online y <strong>no se
+guardan</strong> en el proyecto</td>
+</tr>
+<tr class="even">
+<td>Validez en S7-1500</td>
+<td>El compilador optimiza el código; un punto de parada en código
+optimizado puede quedar marcado como "invalid". En SCL no se admiten al
+inicio o al final de estructuras de control (<code>END_IF</code>,
+<code>END_CASE</code>, <code>END_FOR</code>, etc.)</td>
+</tr>
+<tr class="odd">
+<td>Tags</td>
+<td>Hay una sección "Monitoring tags when the breakpoint is reached
+(S7-1500)" para ver valores en ese instante</td>
+</tr>
+</tbody>
+</table></div>
+<p>Siemens advierte que con puntos de parada <strong>interfieres con el
+proceso en marcha</strong> (S83). La ayuda que leí no describe en qué
+estado queda la CPU ni qué pasa con las salidas mientras está detenida
+en un punto de parada [no verificado]; por eso, en este curso,
+<strong>solo contra PLCSIM</strong>. En una máquina real, un programa
+detenido a la mitad puede dejar salidas en un estado que nadie
+planeó.</p>
+<p>Tampoco encontré en el manual de PLCSIM V21 una mención explícita de
+puntos de parada con instancias simuladas [no verificado en PLCSIM]: el
+ejemplo de abajo es el experimento que lo confirma en tu instalación.
+Los comandos para poner, activar y borrar puntos de parada están en el
+editor de programa; sus nombres de sección en la ayuda son "Setting
+breakpoints", "Enabling breakpoints", "Deleting breakpoints" y "'Run to
+cursor' function" (S83), pero no copio la ruta exacta de menú porque no
+la leí [ruta no verificada en V21].</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la sección de V21 nombra solo
+S7-300, S7-400 y S7-1500 (S83); no cuentes con puntos de parada en la
+G2. Tu herramienta será la tabla de observación con "Modify with
+trigger" y el Trace.</p>
+</blockquote>
+<p>Consecuencia de diseño: el paso a paso existe solo para SCL/STL, otra
+razón para escribir en SCL la lógica que más vas a depurar
+(L11-L13).</p>
+<h2 id="trace-el-osciloscopio-de-la-plc">Trace: el osciloscopio de la
+PLC</h2>
+<p>El Trace graba señales en la CPU, ciclo a ciclo, y luego las ves en
+una gráfica. Datos de V21 para tu familia S7-1500 (S55, "Quantity
+structure" y páginas relacionadas):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Aspecto</th>
+<th>S7-1500 (tu 1511-1 PN, FW V4.1)</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Traces instalados (máx.)</td>
+<td>Al menos 42, según el tipo de CPU</td>
+<td>El valor exacto de tu CPU lo marca TIA</td>
+</tr>
+<tr class="even">
+<td>Señales por configuración (máx.)</td>
+<td><strong>64</strong> desde firmware V3.0 (16 con firmware
+anterior)</td>
+<td>Si copias una configuración a una CPU con menor límite, no se carga
+hasta borrar señales</td>
+</tr>
+<tr class="odd">
+<td>Trace de largo plazo</td>
+<td>Sí; desde STEP 7 V18, hasta dos grabaciones de largo plazo
+simultáneas</td>
+<td>Útil para fallas intermitentes</td>
+</tr>
+<tr class="even">
+<td>Project trace</td>
+<td>Sí (sección "Project trace (S7-1500)")</td>
+<td>Usa la misma estructura de cantidades que el dispositivo</td>
+</tr>
+<tr class="odd">
+<td>Áreas grabables</td>
+<td>Imagen de proceso de entradas y salidas, marcas, DB, periferia</td>
+<td>No se graban tags del área InOut de un FB</td>
+</tr>
+<tr class="even">
+<td>Momento de grabación</td>
+<td>Al final del OB elegido, después del programa de usuario</td>
+<td>"Recording levels"</td>
+</tr>
+<tr class="odd">
+<td>Persistencia</td>
+<td>La configuración se conserva al apagar; los valores grabados se
+pierden al reiniciar</td>
+<td>"Lifetime..."</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lo que no encontré en V21 es una página que confirme el Trace contra
+una instancia de S7-PLCSIM [no verificado en PLCSIM]. Pruébalo en el
+ejemplo; si tu simulación no lo admite, usa como plan B una tabla de
+observación con "Monitor with trigger" y anota los valores, o la
+evidencia del Activity Log de L14.</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la tabla de V21 habla de
+"S7-1200" (desde FW V4.0): 21 traces instalados, <strong>16
+señales</strong> por configuración, <strong>sin</strong> trace de largo
+plazo, y sin los tipos LWORD, LINT, ULINT, LTIME, LTOD y LDT (S55). No
+nombra por separado a la G2 [no verificado para G2], aunque la guía de
+migración de la G2 sí incluye pasar "Trace Tables" de una S7-1200 a la
+G2, lo que indica que la G2 tiene Trace (S16).</p>
+</blockquote>
+<p><strong>Disparadores (trigger events)</strong> documentados en V21
+(S55): para bits, =TRUE, =FALSE, Rising edge, Falling edge; para
+números, Rising signal, Falling signal, In the range, Outside of the
+range, = bit pattern, &lt;&gt; bit pattern; para enteros, = value y
+&lt;&gt; value; y Value change para todos los tipos. Las detecciones de
+flanco necesitan al menos dos ciclos tras activar.</p>
+<p><strong>Configuración</strong>: la editas offline; online se muestra
+solo lectura (S55, "Layout of the trace user interface"). En la pestaña
+"Configuration" están las áreas Signals, Event recording y Recording
+conditions. La ruta exacta para crear un Trace nuevo en el árbol del
+proyecto y los nombres de los botones para transferirlo a la CPU y
+activarlo no aparecen como texto en las páginas V21 que leí [ruta no
+verificada en V21]: búscalos como iconos en la barra del editor de
+Trace.</p>
+<p><strong>Novedad V21</strong>: el Trace también puede registrar
+eventos de objetos tecnológicos de Motion Control V9.0 o superior (S01).
+No aplica a la estación, pero es de lo que te preguntarán si la
+integradora hace motion.</p>
+<h2 id="comparación-onlineoffline">Comparación online/offline</h2>
+<p>Verificado en V21 (página de la ayuda en español, S56): en el árbol
+del proyecto selecciona <code>PLC_Estacion</code> y en el menú
+contextual elige <strong>"Comparar &gt; offline/online"</strong> (con la
+interfaz en inglés el comando equivalente es "Compare &gt;
+Offline/online"). Si no hay conexión online, aparece el diálogo para
+establecerla. Se abre el <strong>editor de comparación</strong>
+(comparison editor) con:</p>
+<ul>
+<li>Símbolos de estado por objeto: idénticos, diferentes, solo offline,
+solo online, resultado desconocido (por ejemplo, por falta de derechos
+de acceso a una CPU protegida o carga con una versión anterior a V14), y
+criterio de comparación desactivado.</li>
+<li>Botones de barra: mostrar solo los objetos diferentes, iniciar
+comparación detallada (no disponible para todos los objetos), actualizar
+la vista, definir criterios de comparación y <strong>ejecutar
+acciones</strong> para sincronizar.</li>
+<li>Columnas útiles: sello de tiempo de interfaz y de código, lenguaje,
+memoria de carga y de trabajo.</li>
+</ul>
+<p>Regla de integrador: <strong>comparar antes de descargar, y guardar
+la evidencia.</strong> Si en la CPU hay algo que no está en tu proyecto
+(por ejemplo, un cambio hecho en planta por otra persona), descargar lo
+borra.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<ol type="1">
+<li><strong>Tabla de mantenimiento.</strong> Crea
+<code>WT_Mantenimiento</code> con líneas de comentario como separadores:
+"Entradas", "Salidas", "Secuencia", "Receta". Agrega
+<code>startPb</code>, <code>stopPb</code>, <code>eStopOk</code>,
+<code>bottleAtFill</code>, <code>conveyorRun</code>,
+<code>fillValveOpen</code>, la variable de estado de
+<code>FB_Station</code> (dentro de <code>instStation</code>) y el tiempo
+de llenado de <code>DB_Recipe</code>. Activa "Monitor all". <strong>Qué
+observar:</strong> con <code>SEQ_01_CicloNormal</code> corriendo en
+PLCSIM, el estado avanza 10 → 20 → 30 → 40 → 50.</li>
+<li><strong>Modificar un parámetro.</strong> Cambia el tiempo de llenado
+en <code>DB_Recipe</code> con "Modify now". <strong>Resultado
+esperado:</strong> el siguiente llenado dura el nuevo tiempo. Ahora
+intenta modificar <code>fillValveOpen</code> a 1 en <code>IDLE</code>:
+<strong>resultado esperado:</strong> regresa a 0 en el siguiente ciclo,
+porque <code>FB_Valve</code> la escribe.</li>
+<li><strong>Forzado controlado.</strong> En una tabla de forzado nueva,
+fuerza <code>"bottleAtFill":P</code> = 1 y ejecuta "Force all". Observa
+la F roja. En la SIM table de PLCSIM pon <code>bottleAtFill</code> = 0:
+<strong>resultado esperado:</strong> el programa sigue viendo 1, porque
+el forzado manda. Cierra la tabla de forzado, vuelve a abrirla: el
+forzado sigue. Quítalo con "Stop forcing".</li>
+<li><strong>Punto de parada en SCL.</strong> Abre online el bloque SCL
+de <code>FB_Tank</code> (L12) o la región SCL de <code>FB_Station</code>
+donde se calcula el nivel o se evalúa el <code>CASE</code> de estados.
+Pon un punto de parada en la primera instrucción dentro de la rama de
+<code>FILL</code> (no en <code>END_CASE</code>, que no es válido) y
+actívalo. Corre <code>SEQ_01_CicloNormal</code>. <strong>Qué
+observar:</strong> si la ejecución se detiene en esa línea y ves los
+valores de los tags locales en ese instante (S83). Avanza con "Run" o
+"Run to cursor", luego desactiva y borra el punto de parada. <strong>Si
+PLCSIM no lo permite</strong> o el punto de parada sale como "invalid",
+anótalo en <code>ENTORNO.md</code>: es un resultado válido del
+experimento.</li>
+<li><strong>Trace del llenado.</strong> Configura un Trace con
+<code>fillValveOpen</code>, el nivel escalado de <code>FB_Tank</code> y
+el estado de la secuencia (con tu S7-1500 te sobran señales: hasta 64);
+grabación al final de <code>Main</code> (OB1); disparo "Rising edge" de
+<code>fillValveOpen</code>. Corre el ciclo normal. <strong>Qué
+observar:</strong> el tiempo entre el flanco de la válvula y el primer
+cambio del nivel. En PLCSIM ese retardo es el que tú simulaste; en
+planta sería el del proceso real.</li>
+<li><strong>Comparación.</strong> Cambia offline el comentario de una
+red de <code>FB_Station</code> y un valor de arranque de
+<code>DB_Recipe</code>, compila sin descargar y ejecuta la comparación
+offline/online. <strong>Resultado esperado:</strong> ambos objetos
+aparecen como diferentes; con la comparación detallada ves exactamente
+qué cambió.</li>
+</ol>
+<h2 id="práctica">Práctica</h2>
+<ol type="1">
+<li>Tabla <code>WT_Mantenimiento</code> agrupada y comentada (cada línea
+con comentario que diga qué es y qué valor es normal).</li>
+<li>Trace del ciclo completo guardado en el proyecto, con una captura en
+<code>pruebas/evidencia/trace-llenado.png</code>.</li>
+<li>Reporte <code>pruebas/comparacion-online-offline.md</code>: fecha,
+objetos diferentes, decisión tomada (descargar, subir o dejar igual) y
+por qué.</li>
+<li>Agrega a tu plan de pruebas de L14 la columna "Evidencia
+(tabla/Trace)".</li>
+<li>En <code>ENTORNO.md</code>, una línea con el resultado del
+experimento de puntos de parada en PLCSIM (funciona / no funciona /
+"invalid").</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Dejar forzados activos.</strong> Cerrar la tabla o
+desconectarte no los quita (S53).</li>
+<li><strong>Forzar en lugar de corregir la lógica.</strong> Un forzado
+es una herramienta de prueba temporal, no una solución.</li>
+<li><strong>Creer que un valor modificado "se queda".</strong> Si el
+programa escribe ese tag, lo sobrescribe en el siguiente ciclo.</li>
+<li><strong>Modificar el mismo tag desde dos tablas.</strong> Gana la
+última escritura (S53).</li>
+<li><strong>Intentar forzar una marca o un tag de DB.</strong> Solo se
+fuerza periferia (<code>:P</code>) (S53).</li>
+<li><strong>Descargar sin comparar antes.</strong> Puedes borrar cambios
+hechos en la CPU que no están en tu proyecto.</li>
+<li><strong>Grabar en el Trace un parámetro InOut de un FB.</strong> No
+está soportado (S55).</li>
+<li><strong>Dejar puntos de parada activos y esperar que "se
+guarden".</strong> Se pierden al desconectarte y no se guardan en el
+proyecto (S83); documenta dónde los pusiste.</li>
+<li><strong>Buscar "Enable peripheral outputs" en la S7-1500.</strong>
+V21 la ofrece solo para S7-300/400 y S7-1200 (S84).</li>
+</ul>
+<h2
+id="checklist-antes-de-entregar-una-sesión-de-pruebas-o-de-dejar-la-máquina">Checklist:
+antes de entregar una sesión de pruebas o de dejar la máquina</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Tabla de forzado abierta y sin F
+rojas ("Stop forcing" ejecutado)</label></li>
+<li><label><input type="checkbox" />Puntos de parada desactivados y
+borrados (S7-1500)</label></li>
+<li><label><input type="checkbox" />"Enable peripheral outputs"
+desactivado (solo si trabajas con S7-1200 u otra CPU que la
+tenga)</label></li>
+<li><label><input type="checkbox" />Ninguna tabla con "Modify with
+trigger: Permanent" activo</label></li>
+<li><label><input type="checkbox" />Comparación offline/online sin
+diferencias inesperadas, con reporte guardado</label></li>
+<li><label><input type="checkbox" />Trace y capturas guardados como
+evidencia</label></li>
+<li><label><input type="checkbox" />Bitácora: qué se modificó, por qué y
+quién lo regresó</label></li>
+</ul>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Modificar es momentáneo y el programa puede sobrescribirlo; forzar
+es permanente, solo para periferia y vive en la CPU.</li>
+<li>El forzado se quita con "Stop forcing", no cerrando la tabla.</li>
+<li>Los puntos de parada (S7-1500, FW V2.5 o superior) ejecutan SCL/STL
+paso a paso; no se guardan en el proyecto.</li>
+<li>"Enable peripheral outputs" no está documentada para S7-1500 en
+V21.</li>
+<li>El Trace graba al final del OB elegido; en S7-1500 con FW V3.0 o
+superior, hasta 64 señales por configuración y trace de largo
+plazo.</li>
+<li>Compara online/offline antes de cada descarga.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Cuál es la diferencia entre modificar y forzar en TIA Portal
+V21?</li>
+<li>¿Cómo sabes en la tabla de forzado que un operando está forzado, y
+qué pasa si cierras la tabla?</li>
+<li>¿Para qué sirve elegir "Once only, at start of scan cycle" en
+"Modify with trigger"?</li>
+<li>En la comparación offline/online un bloque aparece con estado "solo
+online". ¿Qué significa y qué riesgo tiene descargar sin pensarlo?</li>
+<li>¿Cuándo usarías un Trace en lugar de una tabla de observación?</li>
+<li>¿Qué lenguajes puedes depurar con puntos de parada en tu 1511-1 PN y
+qué pasa con ellos al cerrar la conexión online?</li>
+<li>Quieres comprobar el cableado de <code>conveyorRun</code> con la CPU
+en STOP usando "Enable peripheral outputs". ¿Puedes hacerlo con tu
+S7-1500 según la ayuda V21?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Modificar escribe un valor una vez (o en el punto del ciclo elegido)
+y el programa puede sobrescribirlo; forzar asigna un valor permanente,
+solo a periferia (<code>:P</code>), y se mantiene hasta ejecutar "Stop
+forcing" (S53).</li>
+<li>Aparece una "F" roja en la primera columna. Cerrar la tabla no
+detiene el forzado, ni tampoco cortar la conexión online (S53).</li>
+<li>Para escribir el valor en un punto definido del ciclo y una sola
+vez, por ejemplo antes de que el programa lea las entradas, evitando que
+el valor quede a medio ciclo.</li>
+<li>Que el objeto existe en la CPU pero no en tu proyecto. Si descargas
+sin decidir qué hacer, puedes borrar algo que alguien cargó en la CPU;
+primero investiga, sube o documenta (S56).</li>
+<li>Cuando necesitas ver la evolución en el tiempo, ciclo a ciclo
+(retardos, flancos de un solo ciclo, condiciones de carrera); la tabla
+solo muestra el valor actual con la frecuencia de refresco del
+monitoreo.</li>
+<li>SCL y STL (y código SCL/STL insertado en bloques LAD/FBD); LAD/FBD
+puros no. Al cortar la conexión online los puntos de parada se
+desactivan, y no se guardan en el proyecto (S83).</li>
+<li>No según V21: la función se documenta solo para S7-300/400 y S7-1200
+(S84). En S7-1500 pruebas la salida con la CPU en RUN, con la lógica o
+con un forzado controlado, siempre con el procedimiento de
+seguridad.</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>, cap. 7, págs. 220-223 (tablas de observación y
+forzado) y cap. 1, págs. 31-35 (entorno de prueba online, breakpoints,
+call hierarchy). Escrito para V17; los conceptos aplican. Los
+breakpoints que menciona son de S7-1500 y <strong>sí aplican a tu CPU
+base</strong> (en V21 la sección se titula "Testing with breakpoints
+(S7-300, S7-400, S7-1500)", S83).</li>
+<li><strong>Hegamurl</strong>, H02 "PLC Simulation (PLCSIM S7-1500)",
+06:22 (ir online y monitorear, V15; misma familia que tu CPU base).</li>
+<li><strong>Hegamurl</strong>, H14 "Overlapping Access", 05:38
+(referencias cruzadas como herramienta de diagnóstico).</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación / ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Watch and force tables" &gt; "Add new watch table"</td>
+<td>Verificado en V21</td>
+<td>S53</td>
+</tr>
+<tr class="even">
+<td>Comandos de modificación y opciones de "Modify with trigger"; Online
+&gt; Modify &gt; Modify with trigger</td>
+<td>Verificado en V21</td>
+<td>S53</td>
+</tr>
+<tr class="odd">
+<td>Solo periferia <code>:P</code> en forzado; Online &gt; Force &gt;
+Force all / Stop forcing; F roja; persistencia al cerrar tabla o
+desconectar</td>
+<td>Verificado en V21</td>
+<td>S53</td>
+</tr>
+<tr class="even">
+<td>Forzados de STEP 7 prevalecen sobre PLCSIM</td>
+<td>Verificado en V21</td>
+<td>S50 6.2.3</td>
+</tr>
+<tr class="odd">
+<td>NVT controlables en tablas de observación</td>
+<td>Verificado en V21 [fuente única, oficial]</td>
+<td>S01</td>
+</tr>
+<tr class="even">
+<td>Cantidades del Trace para S7-1500 (≥42 traces, 64 señales desde FW
+V3.0, 2 de largo plazo desde V18) y para S7-1200</td>
+<td>Verificado en V21</td>
+<td>S55 (Quantity structure)</td>
+</tr>
+<tr class="odd">
+<td>Trace en PLCSIM</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Trace en S7-1200 G2</td>
+<td>Indicio: la guía de migración G2 transfiere Trace Tables; cantidades
+G2 no verificadas</td>
+<td>S16</td>
+</tr>
+<tr class="odd">
+<td>Breakpoints: S7-300/400/1500, FW ≥ V2.5, STL/SCL, no se guardan, se
+pierden al desconectar, reglas de validez en SCL</td>
+<td>Verificado en V21</td>
+<td>S83</td>
+</tr>
+<tr class="even">
+<td>Breakpoints con PLCSIM; estado de la CPU y salidas durante la
+parada; ruta de menú</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>"Enable peripheral outputs" solo S7-300/400 y S7-1200 (no
+S7-1500)</td>
+<td>Verificado en V21</td>
+<td>S84</td>
+</tr>
+<tr class="even">
+<td>Crear Trace y botones de transferencia/activación</td>
+<td>[ruta no verificada en V21]</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>"Comparar &gt; offline/online" y editor de comparación</td>
+<td>Verificado en V21 (página es-ES); etiqueta inglesa inferida</td>
+<td>S56</td>
+</tr>
+<tr class="even">
+<td>"Enable peripheral outputs" en S7-1200 G2</td>
+<td>No verificado (la página dice "S7-1200 family" sin nombrar G2)</td>
+<td>S84</td>
+</tr>
+<tr class="odd">
+<td>Indicador de forzado en la CPU física (LED)</td>
+<td>No verificado; no se afirma</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S53</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21 Help: Testing the user program (watch table, force
+table)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program</a></td>
+</tr>
+<tr class="even">
+<td>S55</td>
+<td>Siemens AG</td>
+<td>Trace V21: S7-1200/1500 CPUs (recordable variables, quantity
+structure, recording levels, trigger event)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500</a>
+; <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500/quantity-structure-s7-1200-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500/quantity-structure-s7-1200-s7-1500</a></td>
+</tr>
+<tr class="odd">
+<td>S83</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21 Help: Testing with breakpoints (S7-300, S7-400, S7-1500):
+Introduction; Rules for testing with breakpoints</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500</a>
+; <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/rules-for-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/rules-for-testing-with-breakpoints-s7-300-s7-400-s7-1500</a></td>
+</tr>
+<tr class="even">
+<td>S84</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21 Help: Enable peripheral outputs (watch table)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-the-watch-table/modifying-tags-in-the-watch-table/enable-peripheral-outputs">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-the-watch-table/modifying-tags-in-the-watch-table/enable-peripheral-outputs</a></td>
+</tr>
+<tr class="odd">
+<td>S16</td>
+<td>Siemens AG (SIOS 109986503)</td>
+<td>SIMATIC S7-1200 G2 Migration Guideline V1.3 (05/2026), 4.6 Transfer
+Watch, Force and Trace Tables</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S56</td>
+<td>Siemens AG</td>
+<td>TIA Portal V21: Realización de una comparación offline/online;
+Resumen del editor de comparación (es-ES)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/es-es/v21/edicion-de-los-datos-de-proyecto/comparar-datos-de-proyecto/realizacion-de-una-comparacion-offline/online">https://docs.tia.siemens.cloud/r/es-es/v21/edicion-de-los-datos-de-proyecto/comparar-datos-de-proyecto/realizacion-de-una-comparacion-offline/online</a></td>
+</tr>
+<tr class="odd">
+<td>S50</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help V21</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S01</td>
+<td>Siemens AG</td>
+<td>What's new in V21 – SIMATIC STEP 7</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
+</tr>
+<tr class="odd">
+<td>H02</td>
+<td>Hegamurl</td>
+<td>TIA Portal: PLC Simulation (PLCSIM S7-1500)</td>
+<td><a
+href="https://www.youtube.com/watch?v=c6RNn3z00Fs">https://www.youtube.com/watch?v=c6RNn3z00Fs</a></td>
+</tr>
+<tr class="even">
+<td>H14</td>
+<td>Hegamurl</td>
+<td>TIA Portal: Overlapping Access (Advanced Cross References)</td>
+<td><a
+href="https://www.youtube.com/watch?v=jj4vnTIWLak">https://www.youtube.com/watch?v=jj4vnTIWLak</a></td>
+</tr>
+<tr class="odd">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17), caps. 1 y
+7</td>
+<td>Libro del alumno</td>
+</tr>
+</tbody>
+</table></div>

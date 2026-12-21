@@ -1,0 +1,740 @@
+<blockquote>
+<p>Módulo M04 · Prerrequisitos: L07 · Duración estimada: 3 horas ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Leer y escribir SCL con la sintaxis que usa TIA Portal
+(<code>#local</code>, <code>"Global"</code>, <code>:=</code>,
+<code>;</code>).</li>
+<li>Elegir entre IF/ELSIF, CASE y asignación booleana directa.</li>
+<li>Organizar un bloque largo con REGION y comentarios según la guía de
+estilo de Siemens.</li>
+<li>Monitorear un bloque SCL en línea y saber qué rama se ejecutó.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L07: interfaz de bloques (Input, Output, InOut, Temp, Static,
+Constant).</li>
+<li>Haber visto el código de <code>FB_Station</code> en L10 (se cursan
+en paralelo; aquí entiendes cada símbolo).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>Ladder es excelente para lógica de bits y para que el técnico siga
+una señal con la vista. Pero en cuanto aparecen cálculos, comparaciones
+encadenadas, estados o arreglos, Ladder se llena de cajas MOVE, CMP y
+variables auxiliares. Siemens recomienda SCL como lenguaje preferente
+para bloques por legibilidad, sin desventaja de rendimiento frente a los
+demás lenguajes, y deja LAD/FBD para interconectar bloques y para lógica
+binaria donde el personal de servicio necesita diagnóstico rápido (S10,
+4.1.3). Hegamurl opina distinto: usa SCL solo para funciones específicas
+y prefiere lenguajes gráficos para el resto (H07, 00:27). Las dos
+posturas conviven en la industria; L13 te da una tabla para decidir caso
+por caso.</p>
+<p>Para ti hay un atajo: SCL es la implementación de Siemens del Texto
+Estructurado (ST) de IEC 61131-3 (S10, 1). Si viste ST en Studio 5000,
+la lógica es la misma; cambian detalles de notación.</p>
+<h2 id="sintaxis-mínima-de-scl-en-tia-portal">Sintaxis mínima de SCL en
+TIA Portal</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Elemento</th>
+<th>Cómo se escribe</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Variable local (interfaz del bloque)</td>
+<td><code>#nombre</code></td>
+<td><code>#statState</code></td>
+</tr>
+<tr class="even">
+<td>Tag global o miembro de DB</td>
+<td>Entre comillas dobles</td>
+<td><code>"startPb"</code>, <code>"DB_Hmi".sts.state</code></td>
+</tr>
+<tr class="odd">
+<td>Asignación</td>
+<td><code>:=</code></td>
+<td><code>#tempRun := TRUE;</code></td>
+</tr>
+<tr class="even">
+<td>Comparación igual / distinto</td>
+<td><code>=</code> / <code>&lt;&gt;</code></td>
+<td><code>IF #statState = #FILL THEN</code></td>
+</tr>
+<tr class="odd">
+<td>Lógicos</td>
+<td><code>AND</code>, <code>OR</code>, <code>XOR</code>,
+<code>NOT</code></td>
+<td><code>NOT "stopPb"</code></td>
+</tr>
+<tr class="even">
+<td>Fin de instrucción</td>
+<td><code>;</code></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Comentario de línea</td>
+<td><code>//</code></td>
+<td><code>// paro NC</code></td>
+</tr>
+<tr class="even">
+<td>Comentario de bloque</td>
+<td><code>(* ... *)</code> o <code>/* ... */</code></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Constantes tipadas</td>
+<td><code>T#3S</code>, <code>INT#5</code>, <code>16#00FF</code></td>
+<td><code>#statTimeout := T#3S;</code></td>
+</tr>
+<tr class="even">
+<td>Llamada a FB (multiinstancia)</td>
+<td><code>#instancia(entrada := ..., salida =&gt; ...);</code></td>
+<td><code>#instStartEdge(CLK := "startPb");</code></td>
+</tr>
+<tr class="odd">
+<td>Leer salida de instancia</td>
+<td><code>#instancia.Q</code></td>
+<td><code>IF #instStartEdge.Q THEN</code></td>
+</tr>
+<tr class="even">
+<td>Llamada a FC con retorno</td>
+<td><code>#x := "FC_Nombre"(...);</code></td>
+<td>L12</td>
+</tr>
+</tbody>
+</table></div>
+<p>TIA escribe automáticamente el <code>#</code> y las comillas cuando
+eliges una variable con autocompletado; si escribes el nombre sin ellos,
+el editor los agrega al reconocerla. Cuando arrastras una instrucción
+desde la tarjeta "Instructions", el editor inserta la plantilla de
+llamada con todos los parámetros y, al terminar la línea, la reduce a
+los que llenaste (S09, 3.10.1). [Comportamiento descrito en la guía
+2018; no se verificó en una página V21].</p>
+<p>Interfaz en texto: en V21 la interfaz de un bloque SCL se puede ver
+en forma de tabla (por defecto) o en forma textual con secciones
+<code>VAR_INPUT ... END_VAR</code>, <code>VAR_OUTPUT</code>,
+<code>VAR_IN_OUT</code>, <code>VAR</code> (Static),
+<code>VAR_TEMP</code> y <code>VAR CONSTANT</code>. La vista por defecto
+para bloques nuevos se elige en "Options &gt; Settings &gt; PLC
+programming &gt; SCL", en "Default settings for new blocks &gt; Block
+interface" (S45, "Selecting tabular or textual representation of the
+block interface"; "Declaration sections"). La vista textual es cómoda si
+vienes de ST en Rockwell, porque se parece a una declaración de texto.
+En el curso usamos tablas para que las capturas coincidan con Bee y
+Hegamurl.</p>
+<h2 id="if-elsif-else">IF, ELSIF, ELSE</h2>
+<p>Forma general (S46, "IF"):</p>
+<pre class="scl"><code>IF #tempLevelPct &gt;= #HIGH_LIMIT THEN
+  #statHigh := TRUE;
+ELSIF #tempLevelPct &lt;= (#HIGH_LIMIT - #HYSTERESIS) THEN
+  #statHigh := FALSE;
+ELSE
+  ; // zona de histeresis: conserva el valor
+END_IF;</code></pre>
+<p>Reglas de la guía de estilo (S10, 4.3.1-4.3.2):</p>
+<ul>
+<li>Entre la condición y la instrucción siempre hay salto de línea;
+nunca <code>IF x THEN y := 1; END_IF;</code> en una sola línea.</li>
+<li>Cada instrucción dentro de una estructura de control va indentada;
+la indentación es de <strong>dos espacios</strong>, sin
+tabuladores.</li>
+<li>Espacio antes y después de cada operador binario y de
+<code>:=</code>.</li>
+<li>Expresiones compuestas siempre entre paréntesis para que el orden
+sea evidente.</li>
+<li>Si una condición no cabe en una línea, cada condición parcial va en
+su propia línea, con el operador al inicio, y <code>THEN</code> en su
+propia línea al nivel del <code>IF</code>.</li>
+</ul>
+<pre class="scl"><code>IF (#statState = #FILL)
+  AND &quot;bottleAtFill&quot;
+  AND NOT &quot;DB_Hmi&quot;.valveFill.sts.fault
+THEN
+  &quot;DB_Hmi&quot;.valveFill.cmd.autoOpen := TRUE;
+END_IF;</code></pre>
+<h3 id="el-if-innecesario">El IF innecesario</h3>
+<p>El error más común de quien viene de Ladder es pensar todo como
+IF-THEN-ELSE. Siemens lo señala explícitamente (S09, 3.10.11):</p>
+<pre class="scl"><code>// Mal: cuatro lineas para asignar un booleano
+IF #permitOk AND #requestOn THEN
+  #tempRun := TRUE;
+ELSE
+  #tempRun := FALSE;
+END_IF;
+
+// Bien: una asignacion directa
+#tempRun := #permitOk AND #requestOn;</code></pre>
+<p>Ojo con la variante peligrosa: un IF <strong>sin</strong> ELSE que
+solo pone TRUE se comporta como un set (la variable nunca regresa a
+FALSE). Si eso quieres, documéntalo; si no, usa asignación directa.</p>
+<h2 id="case">CASE</h2>
+<p>CASE ejecuta una rama según el valor de una expresión entera o de
+cadena de bits; las etiquetas pueden ser valores, rangos
+(<code>15..20</code>), listas (<code>10, 11, 15..20</code>) y constantes
+locales o globales (S46, "CASE"). Cuando se ejecuta una rama, el CASE
+termina: si los valores se traslapan, gana la primera rama que coincide
+(S09, 3.10.6).</p>
+<pre class="scl"><code>CASE #statState OF
+  #IDLE:
+    ; // instrucciones
+  #WAIT_BOTTLE, #POSITION:
+    ; // dos estados con la misma accion
+  #FILL..#RELEASE:
+    ; // rango (cuidado: depende de la numeracion)
+  ELSE
+    ; // valor inesperado: generar falla
+END_CASE;</code></pre>
+<p>Reglas: usa CASE en lugar de varios ELSIF cuando comparas la misma
+variable contra varios valores, y <strong>siempre</strong> escribe la
+rama <code>ELSE</code>, para detectar valores inesperados en tiempo de
+ejecución (S10, 4.3.2). La documentación de STEP 7 dice que
+<code>ELSE</code> es opcional; la guía de estilo lo hace obligatorio, y
+ese es el criterio del curso.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Situación</th>
+<th>Usa</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Una misma variable comparada contra varios valores (estado, modo,
+código de receta)</td>
+<td>CASE</td>
+</tr>
+<tr class="even">
+<td>Condiciones distintas con prioridad (falla antes que manual, manual
+antes que paro)</td>
+<td>IF / ELSIF en el orden de prioridad</td>
+</tr>
+<tr class="odd">
+<td>Un booleano que depende de otros</td>
+<td>Asignación directa</td>
+</tr>
+<tr class="even">
+<td>Un valor numérico con límites</td>
+<td>IF con histéresis, o MIN/MAX</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="region">REGION</h2>
+<p><code>REGION nombre ... END_REGION</code> divide el código en áreas
+con nombre que se pueden contraer y expandir; las regiones se pueden
+anidar (S46, "REGION"; S09, 3.10.4). Siemens recomienda estructurar con
+REGION todos los bloques SCL. En <code>FB_Station</code> (L10) cada
+región corresponde a una fase del ciclo del bloque: entradas,
+cronómetro, transiciones, prioridades globales, aplicar transición,
+salidas, objetos, HMI. Es la estructura que el técnico encontrará en
+todos tus bloques.</p>
+<p>Convención del curso para nombres de región: frase corta en español,
+sin acentos (los acentos y la ñ en identificadores están prohibidos por
+la guía, S10 3.3.1; en nombres de región y comentarios se permiten, pero
+evitarlos ahorra problemas de codificación al exportar a texto en
+L23).</p>
+<h2 id="comentarios-y-encabezado">Comentarios y encabezado</h2>
+<ul>
+<li>Solo comentarios <code>//</code> dentro del código: así puedes
+comentar bloques enteros con <code>(* *)</code> al depurar (S10,
+4.1.4).</li>
+<li>El comentario explica <strong>por qué</strong>, no repite la
+instrucción. <code>// stopPb es NC: 0 = paro o cable roto</code> sirve;
+<code>// si stopPb es 0</code> no.</li>
+<li>Cada bloque SCL empieza con el encabezado de la guía: compañía,
+biblioteca, probado con (CPU y firmware), versión de TIA, restricciones,
+requisitos, funcionalidad y tabla de cambios (S10, 4.1.4):</li>
+</ul>
+<pre class="scl"><code>//=============================================================================
+// Proyecto: EstacionLlenado
+//-----------------------------------------------------------------------------
+// Library:       (ninguna; bloque de proyecto)
+// Tested with:   CPU 1511-1 PN FW V4.1 (S7-PLCSIM V21)
+// Engineering:   TIA Portal V21
+// Restrictions:  Llamar una sola vez por ciclo desde Main (OB1)
+// Requirements:  DB_Hmi, DB_Recipe, tabla IO_Estacion
+// Functionality: Secuencia de llenado y tapado; modos Auto/Manual; fallas
+//-----------------------------------------------------------------------------
+// Change log table:
+// Version  Date        Expert in charge  Changes applied
+// 00.03.00 dd.mm.aaaa  (tu nombre)        Secuencia en SCL (L10)
+//=============================================================================</code></pre>
+<p>La guía pide además el idioma inglés para identificadores y
+comentarios (S10, 3.2-3.3). En el curso los identificadores van en
+inglés (convenciones) y los comentarios pueden ir en español si todo el
+proyecto es consistente: la guía también dice que los requisitos del
+cliente final tienen prioridad y que se documentan (S10, 3.1). En una
+integradora con clientes en México, pregunta al inicio del proyecto qué
+idioma pide el cliente.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p>Objetivo: ver en línea qué rama se ejecuta.</p>
+<ol type="1">
+<li>Crea un FB de prueba <code>FB_ModeDemo</code> en SCL. Interfaz:
+Input <code>autoSel</code>, <code>manReq</code>,
+<code>faultActive</code> (Bool); Output <code>mode</code> (Int);
+Constant <code>MODE_OFF</code> = 0, <code>MODE_AUTO</code> = 1,
+<code>MODE_MANUAL</code> = 2, <code>MODE_FAULT</code> = 9; Static
+<code>statModeText</code> (String[20]).</li>
+<li>Código:</li>
+</ol>
+<pre class="scl"><code>REGION Seleccion de modo (prioridad: falla &gt; manual &gt; auto)
+  IF #faultActive THEN
+    #mode := #MODE_FAULT;
+  ELSIF NOT #autoSel OR #manReq THEN
+    #mode := #MODE_MANUAL;
+  ELSE
+    #mode := #MODE_AUTO;   // aqui autoSel ya es 1 y no hay pedido manual
+  END_IF;
+END_REGION
+
+REGION Texto para diagnostico
+  CASE #mode OF
+    #MODE_AUTO:
+      #statModeText := &#39;AUTO&#39;;
+    #MODE_MANUAL:
+      #statModeText := &#39;MANUAL&#39;;
+    #MODE_FAULT:
+      #statModeText := &#39;FAULT&#39;;
+    ELSE
+      #statModeText := &#39;INVALID&#39;;   // MODE_OFF u otro valor inesperado
+  END_CASE;
+END_REGION</code></pre>
+<ol start="3" type="1">
+<li>Llámalo desde <code>Main</code> como instancia única
+<code>instModeDemo</code> con entradas de una tabla de prueba. Compila,
+descarga a PLCSIM, RUN.</li>
+<li>Abre el bloque y activa "Monitoring on/off". A la derecha del código
+aparece una tabla con el valor de las variables por línea; en las líneas
+con IF verás "True" o "False", y las líneas que no se ejecutaron
+aparecen en gris (S46, "Program status display for SCL programs").</li>
+<li>Cambia <code>autoSel</code>, <code>manReq</code> y
+<code>faultActive</code> desde la tabla y observa cómo se "mueve" la
+rama activa.</li>
+<li><strong>Qué esperar:</strong> con <code>faultActive</code> = 1 solo
+la primera rama está activa aunque <code>autoSel</code> = 1 (prioridad).
+Si alguna celda muestra tres signos de interrogación en fondo amarillo,
+activa "Create extended status information" en las propiedades del
+bloque y vuelve a descargar (S46).</li>
+<li>Comprueba el orden de prioridad: con <code>autoSel</code> = 0 y
+<code>faultActive</code> = 0, <code>mode</code> = 2 aunque
+<code>manReq</code> = 0.</li>
+</ol>
+<p>En tu S7-1500 también existen los puntos de parada (breakpoints) para
+SCL: ejecutas instrucción por instrucción desde un breakpoint con "Run"
+o "Run to cursor" (S46, "Testing with breakpoints"). Úsalos con cuidado:
+al llegar a un breakpoint la CPU pasa a HOLD, las salidas conservan su
+último estado sin ir a valores seguros, el tiempo de ciclo puede crecer
+y Siemens prohíbe usarlos con la planta en operación (S46). Que
+S7-PLCSIM V21 los soporte no se verificó. En el curso depuras SCL con el
+estado del programa (program status), tablas de observación y Trace
+(L15).</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> no hay breakpoints (S40); el
+estado del programa, las tablas de observación y Trace son tus
+herramientas.</p>
+</blockquote>
+<p>Borra <code>FB_ModeDemo</code> al terminar.</p>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable que hace crecer <code>EstacionLlenado</code>:</p>
+<ol type="1">
+<li><strong>Revisión de estilo de <code>FB_Station</code>.</strong> Pasa
+la checklist de abajo por todo el bloque de L10 y corrige lo que falle.
+Agrega el encabezado de bloque.</li>
+<li><strong>Región de modos.</strong> Extrae a una región
+<code>Modos</code> el cálculo de <code>tempManual</code> y de las
+prioridades globales, con IF/ELSIF en orden de prioridad y asignaciones
+booleanas directas donde aplique. Agrega
+<code>"DB_Hmi".cmd.manModeReq</code> (Bool) para que la HMI pueda pedir
+manual aunque el selector esté en Auto. Es un nivel, no un pulso:
+<code>FB_Station</code> limpia <code>cmd.start</code>,
+<code>cmd.stop</code> y <code>cmd.reset</code>, pero no este; documenta
+la decisión en <code>docs/maquina-de-estados.md</code>.</li>
+<li><strong><code>FB_Valve</code> en SCL.</strong> Escribe una versión
+SCL de <code>FB_Valve</code> (misma interfaz, en un bloque de prueba
+<code>FB_ValveScl</code>). Prueba en PLCSIM que se comporta igual que la
+versión LAD con los mismos casos de L09. Compara legibilidad y anota tu
+opinión; en L13 decidirás cuál queda como estándar.</li>
+</ol>
+<p>Criterio de aceptación: <code>FB_Station</code> pasa la checklist
+completa; con <code>cmd.manModeReq</code> = 1 la estación va a MANUAL;
+<code>FB_ValveScl</code> pasa los mismos casos de prueba que
+<code>FB_Valve</code>.</p>
+<h2 id="errores-comunes">Errores comunes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Síntoma</th>
+<th>Corrección</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>=</code> en lugar de <code>:=</code> para asignar</td>
+<td>Error de compilación o comparación sin efecto</td>
+<td><code>:=</code> asigna, <code>=</code> compara</td>
+</tr>
+<tr class="even">
+<td>Olvidar <code>;</code> o <code>END_IF;</code></td>
+<td>Errores en cascada en las líneas siguientes</td>
+<td>Revisar la primera marca roja</td>
+</tr>
+<tr class="odd">
+<td>IF anidados para comparar un estado</td>
+<td>Escalera de ELSIF ilegible</td>
+<td>CASE (S10, 4.3.2)</td>
+</tr>
+<tr class="even">
+<td>IF sin ELSE para asignar un booleano</td>
+<td>La variable se queda en TRUE para siempre (un set oculto)</td>
+<td>Asignación directa</td>
+</tr>
+<tr class="odd">
+<td>Asignar la misma variable en ramas distintas sin cubrir todos los
+casos</td>
+<td>En algún caso conserva el valor viejo</td>
+<td>Valor por defecto antes del IF o ELSE explícito</td>
+</tr>
+<tr class="even">
+<td>CASE sin <code>ELSE</code></td>
+<td>Un valor inesperado pasa en silencio</td>
+<td><code>ELSE</code> con generación de falla</td>
+</tr>
+<tr class="odd">
+<td>Rangos de CASE que se traslapan</td>
+<td>Una rama nunca se ejecuta</td>
+<td>Recordar que gana la primera coincidencia (S09, 3.10.6)</td>
+</tr>
+<tr class="even">
+<td>Bloque de 300 líneas sin REGION</td>
+<td>Nadie encuentra nada</td>
+<td>REGION por fase del bloque</td>
+</tr>
+<tr class="odd">
+<td>Tabuladores mezclados con espacios</td>
+<td>Indentación rota al exportar</td>
+<td>Dos espacios (S10, 3.2)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="checklist-de-estilo-scl-de-la-guía-de-siemens">Checklist de
+estilo SCL (de la guía de Siemens)</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Regla</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Encabezado de bloque con versión y tabla de cambios</td>
+<td>S10, 4.1.4</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Identificadores en inglés y camelCase; sin acentos ni ñ; máximo ~24
+caracteres</td>
+<td>S10, 3.3.1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Prefijos <code>stat</code>, <code>temp</code>, <code>inst</code>;
+parámetros formales sin prefijo; constantes en MAYÚSCULAS</td>
+<td>S10, 4.1.5 y 4.2</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Ningún número mágico distinto de 0: constantes</td>
+<td>S10, 4.2.2</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Salto de línea entre condición e instrucción; <code>THEN</code> en
+línea propia si la condición es larga</td>
+<td>S10, 4.3.2</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Indentación de dos espacios, sin tabuladores</td>
+<td>S10, 3.2 y 4.3.2</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Espacio alrededor de operadores y de <code>:=</code>; expresiones
+entre paréntesis</td>
+<td>S10, 4.3.1</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>CASE en lugar de cadenas de ELSIF sobre la misma variable; siempre
+con <code>ELSE</code></td>
+<td>S10, 4.3.2</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Sin IF innecesarios para asignar booleanos</td>
+<td>S09, 3.10.11</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Cada Temp escrita antes de leerse</td>
+<td>S10, 4.2.5</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Cada salida escrita una vez, al final</td>
+<td>S10, 4.1.5</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>REGION por fase; solo comentarios <code>//</code> en el código</td>
+<td>S09, 3.10.4; S10, 4.1.4</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Líneas de máximo 80 caracteres</td>
+<td>S10, 4.1.2</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Códigos de error de bloques llamados siempre evaluados</td>
+<td>S10, 4.3.3</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>SCL es el ST de IEC 61131-3 con notación de TIA:
+<code>#local</code>, <code>"Global"</code>, <code>:=</code> para
+asignar, <code>=</code> para comparar.</li>
+<li>CASE para una variable contra varios valores, siempre con
+<code>ELSE</code>; IF/ELSIF para prioridades; asignación directa para
+booleanos.</li>
+<li>REGION por fase del bloque y encabezado con versión: así se ve un
+bloque de integrador.</li>
+<li>Depura SCL con el estado del programa línea por línea; los
+breakpoints de S7-1500 congelan la CPU en HOLD y nunca se usan con la
+máquina en operación.</li>
+<li>La guía de Siemens prefiere SCL para bloques y LAD para
+interconectar y para lógica binaria de diagnóstico; no hay una sola
+respuesta (L13).</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Cuándo conviene CASE en lugar de una cadena de ELSIF?</li>
+<li>¿Qué hace <code>REGION</code> y qué beneficio tiene en un bloque
+largo?</li>
+<li>Reescribe sin IF: "si <code>#a</code> y <code>#b</code> son
+verdaderos, <code>#c</code> es verdadero; si no, falso".</li>
+<li>¿Qué tipo de comentarios recomienda la guía de estilo dentro del
+código SCL y por qué?</li>
+<li>En el program status de un bloque SCL, una línea aparece en gris.
+¿Qué significa?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Cuando comparas la misma variable (estado, modo, código) contra
+varios valores constantes. El programa queda más claro y CASE salta
+directo a la rama correspondiente (S10, 4.3.2; S09, 3.10.6). Si las
+condiciones son distintas y tienen prioridad, sigue siendo
+IF/ELSIF.</li>
+<li>Agrupa código en un área con nombre que se puede contraer y
+expandir; las regiones se pueden anidar. Da visión general, navegación
+fácil y permite plegar lo que ya está terminado (S46; S09, 3.10.4).</li>
+<li><code>#c := #a AND #b;</code> (S09, 3.10.11).</li>
+<li>Solo comentarios de línea <code>//</code>, para poder comentar
+secciones enteras con <code>(* *)</code> al depurar sin conflictos de
+anidamiento (S10, 4.1.4).</li>
+<li>Que ese código no se ejecutó en el ciclo observado: por ejemplo, la
+rama de un IF cuya condición fue falsa o una rama del CASE que no
+coincidió (S46).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong> (B01): cap. 5, págs. 145-154 (Structured
+Control Language); cap. 15, págs. 375-376 (IF) y 390 (comentarios en
+SCL). Bee usa V17; la sintaxis es la misma en V21. En el PDF, suma
+17.</li>
+<li><strong>Hegamurl</strong>: H07 "IF THEN ELSE ELSIF in SCL"
+(V15/V16), 00:27 (cuándo usar SCL, opinión del autor), 03:22 (plantilla
+de IF), 14:21-15:19 (ELSE y ELSIF).</li>
+<li><strong>Siemens</strong>: Programming Styleguide (S10), cap. 3 y
+4.3; Programming Guideline (S09), 3.10.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<p>Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21"
+significa que la ruta o el comportamiento se leyó en la documentación
+<code>/v21/</code> de Siemens; lo que viene de guías anteriores (S09 de
+2018, S10 de 2015) se marca así. Los recuadros "Si usas S7-1200 G2" se
+verificaron en la documentación del G2 indicada.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación o ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sintaxis y forma de IF/ELSIF/ELSE; CASE con valores, rangos, listas
+y constantes locales/globales; ELSE opcional</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="even">
+<td>REGION: sintaxis, regiones con nombre</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="odd">
+<td>Program status SCL: tabla por línea, True/False en IF, gris si no se
+ejecuta, "???" en amarillo y "Create extended status information"</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="even">
+<td>Interfaz textual y "Options &gt; Settings &gt; PLC programming &gt;
+SCL" → "Default settings for new blocks &gt; Block interface"</td>
+<td>Verificado en V21</td>
+<td>S45</td>
+</tr>
+<tr class="odd">
+<td>Secciones textuales VAR_INPUT, VAR_OUTPUT, VAR_IN_OUT, VAR_TEMP,
+VAR, VAR CONSTANT</td>
+<td>Verificado en V21</td>
+<td>S45</td>
+</tr>
+<tr class="even">
+<td>Breakpoints en S7-1500 (desde FW V2.5) para SCL y STL, también
+dentro de bloques LAD/FBD; "Run", "Run to cursor"; advertencias (HOLD,
+salidas sin valor seguro, no en operación)</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="odd">
+<td>Que S7-PLCSIM V21 soporte breakpoints</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>G2 sin breakpoints (recuadro)</td>
+<td>Verificado en V21</td>
+<td>S40</td>
+</tr>
+<tr class="odd">
+<td>Plantilla de llamada que se expande y reduce (CTRL+SHIFT+SPACE)</td>
+<td>Descrito en S09 (2018); no verificado en V21</td>
+<td>S09</td>
+</tr>
+<tr class="even">
+<td>Reglas de estilo (indentación, operadores, CASE con ELSE,
+comentarios, encabezado)</td>
+<td>Guía de estilo 2015</td>
+<td>S10</td>
+</tr>
+<tr class="odd">
+<td>Ajuste de tabulador a dos espacios en TIA</td>
+<td>Pedido por S10; ruta del ajuste no verificada [ruta no verificada en
+V21]</td>
+<td>S10</td>
+</tr>
+<tr class="even">
+<td>SCL preferente para bloques (S10) frente a SCL solo para funciones
+específicas (H07)</td>
+<td>Dos fuentes con posturas distintas</td>
+<td>S10; H07</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500, V1.6</td>
+<td><a
+href="https://support.industry.siemens.com/cs/ww/en/view/81318674">https://support.industry.siemens.com/cs/ww/en/view/81318674</a></td>
+</tr>
+<tr class="even">
+<td>S10</td>
+<td>Siemens AG</td>
+<td>Programming Styleguide for S7-1200/S7-1500, V1.1</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S40</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and
+S7-1500</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2</a></td>
+</tr>
+<tr class="even">
+<td>S45</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Selecting tabular or textual representation of the block
+interface; Declaration sections</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/selecting-tabular-or-textual-representation-of-the-block-interface">https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/selecting-tabular-or-textual-representation-of-the-block-interface</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/declare-block-interface-in-the-textual-view/declaration-sections">https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/declare-block-interface-in-the-textual-view/declaration-sections</a></td>
+</tr>
+<tr class="odd">
+<td>S46</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: SCL — IF, CASE, REGION; Program status display for SCL
+programs; Testing with breakpoints (Introduction; Rules; Safety
+information)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/if-run-conditionally-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/if-run-conditionally-s7-1200-s7-1500-s7-1200-g2</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/case-create-multiway-branch-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/case-create-multiway-branch-s7-1200-s7-1500-s7-1200-g2</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/region-structure-program-code-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/region-structure-program-code-s7-1200-s7-1500-s7-1200-g2</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/examples-of-program-status-display/program-status-display-for-scl-programs">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/examples-of-program-status-display/program-status-display-for-scl-programs</a></td>
+</tr>
+<tr class="even">
+<td>H07</td>
+<td>Hegamurl</td>
+<td>TIA Portal: IF THEN ELSE ELSIF in SCL</td>
+<td><a
+href="https://www.youtube.com/watch?v=kc4BmLucoXw">https://www.youtube.com/watch?v=kc4BmLucoXw</a></td>
+</tr>
+<tr class="odd">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17, 2022)</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>

@@ -1,0 +1,1590 @@
+<p>Curso completo y práctico en español de México. Fase 1: planeación
+para aprobación. Ninguna lección está escrita todavía; cada ficha de
+abajo es un plan.</p>
+<p>Las fuentes se citan por ID del inventario (<code>fuentes.md</code>).
+La terminología de TIA Portal se da en inglés entre paréntesis, como se
+usa en la industria en México, p. ej. "tabla de observación (Watch
+table)".</p>
+<hr />
+<h2 id="1-perfil-del-alumno-y-criterios-de-éxito">1. Perfil del alumno y
+criterios de éxito</h2>
+<h3 id="perfil">Perfil</h3>
+<ul>
+<li>Ingeniero mecatrónico recién egresado en México, con práctica de
+mantenimiento industrial.</li>
+<li>Sabe Ladder básico aprendido en Allen-Bradley/Studio 5000 (curso de
+Udemy, proyecto de semáforo, arrancador paro/marcha en AutoCAD
+Electrical). Todavía no ha hecho HMI.</li>
+<li>Tiene el libro de Liam Bee (TIA Portal V17, 2022) y sigue a Hegamurl
+en YouTube (videos grabados sobre todo en V15/V16, más una serie
+reciente de PLCSIM V20 y un video de IA).</li>
+<li>Meta: entrar a una integradora de automatización.</li>
+</ul>
+<h3 id="qué-implica-eso-para-el-diseño">Qué implica eso para el
+diseño</h3>
+<ul>
+<li><strong>No repetir</strong> lo que Bee y Hegamurl ya explican bien:
+cada lección los asigna como apoyo con capítulo/página y minuto, y el
+curso se concentra en (a) lo que cambia en V21, (b) el criterio de
+integrador (estructura, pruebas, documentación) y (c) el puente desde
+Studio 5000.</li>
+<li><strong>Sin hardware</strong>: todo se prueba en S7-PLCSIM y en la
+simulación de WinCC Unified.</li>
+<li><strong>Un solo hilo conductor</strong>: la misma máquina (la
+estación del proyecto final, sección 5) crece módulo a módulo, de unas
+cuantas redes en Ladder a un proyecto documentado en GitHub.</li>
+</ul>
+<h3 id="criterios-de-éxito-lo-que-podrá-hacer-al-terminar">Criterios de
+éxito (lo que podrá hacer al terminar)</h3>
+<ol type="1">
+<li>Explicar y razonar el ciclo de scan y el modelo de ejecución por
+OB.</li>
+<li>Escribir Ladder limpio y mantenible.</li>
+<li>Estructurar un programa con OB/FC/FB/DB/UDT y máquinas de
+estado.</li>
+<li>Programar en SCL.</li>
+<li>Crear una HMI WinCC Unified con alarmas y navegación (decisión
+Unified vs Comfort en la sección 6).</li>
+<li>Probar y diagnosticar todo en PLCSIM: tablas de observación y
+forzado, Trace, buffer de diagnóstico, comparación online/offline.</li>
+<li>Configurar una red PROFINET básica e integrar dispositivos
+(I-device, nombres de dispositivo, GSDML).</li>
+<li>Entregar un proyecto final documentado en GitHub.</li>
+<li>Usar IA (MCP, Talk2Tia, TIA Portal Openness) en un flujo seguro de
+solo lectura, sin descargar nunca a una PLC real.</li>
+</ol>
+<hr />
+<h2 id="2-skill-tree-de-competencias">2. Skill tree de competencias</h2>
+<h3 id="qué-se-tomó-del-plc-skill-tree-público-y-qué-es-propio">Qué se
+tomó del PLC Skill Tree público y qué es propio</h3>
+<ul>
+<li><strong>De Hans Schrynemakers (solo estructura, contenido público y
+gratuito, K02-K05)</strong>:
+<ul>
+<li>El orden general: primero PLC básico, después HMI básico, después
+estructura y temas avanzados (K05).</li>
+<li>La secuencia de la rama "Estructura": nombres y estructura →
+modularizar → interfaces claras → mantenimiento (K03).</li>
+<li>Los criterios para diseñar programas fáciles de diagnosticar: lógica
+modular, anidamiento limitado, datos en estructuras, escrituras fáciles
+de rastrear con referencias cruzadas (K04).</li>
+<li>La idea de un "puente" explícito Rockwell → Siemens (K02), clave
+para este alumno.</li>
+<li>Nota: el sitio no publica un árbol de habilidades gráfico; no se
+copió contenido de pago ni texto de los artículos.</li>
+</ul></li>
+<li><strong>Confirmación oficial del orden</strong>: la oferta de cursos
+SCE de Siemens sigue la misma progresión: básico → avanzado →
+visualización → PROFINET → SCL/Graph → control (S20).</li>
+<li><strong>Propio de este curso</strong>: las ramas Diagnóstico (con
+PLCSIM V21 como eje), Redes, Profesional (portafolio con SIMATIC SD y
+Git) e IA; la formulación de cada nodo como competencia observable; las
+dependencias.</li>
+</ul>
+<h3 id="nodos-competencias-observables">Nodos (competencias
+observables)</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Nodo</th>
+<th>Rama / nivel</th>
+<th>Competencia ("puede...")</th>
+<th>Depende de</th>
+<th>Lección(es)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F1</td>
+<td>Fundamentos 1</td>
+<td>Instalar TIA Portal V21 y PLCSIM desde fuentes oficiales, crear,
+archivar y recuperar un proyecto.</td>
+<td>—</td>
+<td>L01</td>
+</tr>
+<tr class="even">
+<td>F2</td>
+<td>Fundamentos 1</td>
+<td>Explicar el ciclo de scan (imagen de proceso, ejecución, escritura
+de salidas, tiempo de ciclo) y predecir su efecto en una lógica
+dada.</td>
+<td>F1</td>
+<td>L02</td>
+</tr>
+<tr class="odd">
+<td>F3</td>
+<td>Fundamentos 2</td>
+<td>Explicar el modelo de ejecución por OB (cíclico, interrupción
+cíclica, hardware, arranque, error), sus prioridades, y mapearlo a
+tareas de Studio 5000.</td>
+<td>F2</td>
+<td>L02</td>
+</tr>
+<tr class="even">
+<td>F4</td>
+<td>Fundamentos 2</td>
+<td>Configurar CPU y módulos, asignar direcciones y construir la tabla
+de tags a partir de una lista de E/S.</td>
+<td>F1</td>
+<td>L03</td>
+</tr>
+<tr class="odd">
+<td>L1</td>
+<td>Lenguajes 1</td>
+<td>Programar lógica de bits en LAD (NA/NC según el sensor real,
+set/reset, flancos) sin bobinas duplicadas.</td>
+<td>F2, F4</td>
+<td>L04</td>
+</tr>
+<tr class="even">
+<td>L2</td>
+<td>Lenguajes 1</td>
+<td>Usar temporizadores y contadores IEC como multiinstancia.</td>
+<td>L1</td>
+<td>L05</td>
+</tr>
+<tr class="odd">
+<td>L3</td>
+<td>Lenguajes 2</td>
+<td>Escribir Ladder mantenible: redes con título, comentarios, nombres
+según guía de estilo, sin accesos solapados.</td>
+<td>L1</td>
+<td>L06</td>
+</tr>
+<tr class="even">
+<td>E1</td>
+<td>Estructura 1</td>
+<td>Decidir entre FC y FB y declarar interfaces
+(Input/Output/InOut/Temp/Static/Constant).</td>
+<td>L2</td>
+<td>L07</td>
+</tr>
+<tr class="odd">
+<td>E2</td>
+<td>Estructura 1</td>
+<td>Usar DB globales y de instancia, bloques optimizados, retentividad y
+multiinstancias.</td>
+<td>E1</td>
+<td>L08</td>
+</tr>
+<tr class="even">
+<td>E3</td>
+<td>Estructura 2</td>
+<td>Modelar un equipo con PLC data types (UDT) y crear un objeto de
+control estándar reutilizable.</td>
+<td>E2</td>
+<td>L09</td>
+</tr>
+<tr class="odd">
+<td>E4</td>
+<td>Estructura 3</td>
+<td>Implementar una máquina de estados con estados nombrados,
+transiciones gestionadas y modos Manual/Auto.</td>
+<td>E3, L4</td>
+<td>L10</td>
+</tr>
+<tr class="even">
+<td>L4</td>
+<td>Lenguajes 2</td>
+<td>Programar en SCL con IF, CASE y REGION siguiendo la guía de
+estilo.</td>
+<td>E1</td>
+<td>L11</td>
+</tr>
+<tr class="odd">
+<td>L5</td>
+<td>Lenguajes 3</td>
+<td>Manipular arreglos con FOR y escalar señales analógicas en SCL.</td>
+<td>L4</td>
+<td>L12</td>
+</tr>
+<tr class="even">
+<td>L6</td>
+<td>Lenguajes 3</td>
+<td>Elegir el lenguaje por caso de uso y combinar SCL dentro de
+LAD.</td>
+<td>L3, L5</td>
+<td>L13</td>
+</tr>
+<tr class="odd">
+<td>E5</td>
+<td>Estructura 3</td>
+<td>Guardar bloques como tipos de librería con versiones.</td>
+<td>E3</td>
+<td>L13</td>
+</tr>
+<tr class="even">
+<td>D1</td>
+<td>Diagnóstico 1</td>
+<td>Simular la CPU en PLCSIM V21, estimular entradas con SIM tables y
+automatizar pruebas con secuencias.</td>
+<td>F4, L1</td>
+<td>L14</td>
+</tr>
+<tr class="odd">
+<td>D2</td>
+<td>Diagnóstico 2</td>
+<td>Monitorear y modificar con tablas de observación, forzar con
+criterio, grabar Trace y comparar online/offline.</td>
+<td>D1</td>
+<td>L15</td>
+</tr>
+<tr class="even">
+<td>D3</td>
+<td>Diagnóstico 3</td>
+<td>Leer el buffer de diagnóstico, provocar fallas de hardware
+simuladas, programar OB de error y elegir el tipo de descarga.</td>
+<td>D2, F3</td>
+<td>L16</td>
+</tr>
+<tr class="odd">
+<td>H1</td>
+<td>HMI 1</td>
+<td>Crear una HMI WinCC Unified conectada a la PLC y simularla junto con
+PLCSIM.</td>
+<td>E2, D1</td>
+<td>L17</td>
+</tr>
+<tr class="even">
+<td>H2</td>
+<td>HMI 2</td>
+<td>Diseñar navegación y reutilizar faceplates ligados a UDT.</td>
+<td>H1, E3</td>
+<td>L18</td>
+</tr>
+<tr class="odd">
+<td>H3</td>
+<td>HMI 2</td>
+<td>Configurar alarmas discretas y analógicas, clases, acuse y alarmas
+generadas desde el PLC.</td>
+<td>H1</td>
+<td>L19</td>
+</tr>
+<tr class="even">
+<td>R1</td>
+<td>Redes 1</td>
+<td>Configurar una red PROFINET: IP, nombre de dispositivo, GSDML,
+topología.</td>
+<td>F4</td>
+<td>L20</td>
+</tr>
+<tr class="odd">
+<td>R2</td>
+<td>Redes 2</td>
+<td>Intercambiar datos PLC-PLC con I-device y áreas de
+transferencia.</td>
+<td>R1, E2</td>
+<td>L21</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>Profesional 1</td>
+<td>Escribir la especificación funcional, la lista de E/S y el plan de
+pruebas de una máquina.</td>
+<td>E4, D2, H3</td>
+<td>L22</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>Profesional 2</td>
+<td>Publicar un proyecto en GitHub con fuentes SIMATIC SD, README,
+diagramas y video.</td>
+<td>P1</td>
+<td>L23</td>
+</tr>
+<tr class="even">
+<td>IA1</td>
+<td>IA 1</td>
+<td>Explicar MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering
+Agent, y sus riesgos.</td>
+<td>P1</td>
+<td>L24</td>
+</tr>
+<tr class="odd">
+<td>IA2</td>
+<td>IA 2</td>
+<td>Operar un flujo de IA de solo lectura sobre una copia del proyecto
+con PLCSIM como único destino y revisión humana.</td>
+<td>IA1, D2</td>
+<td>L25</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="diagrama-del-árbol">Diagrama del árbol</h3>
+<pre class="mermaid"><code>graph TD
+  subgraph Fundamentos
+    F1[F1 Entorno y proyecto] --&gt; F2[F2 Ciclo de scan]
+    F2 --&gt; F3[F3 Modelo de ejecucion OB]
+    F1 --&gt; F4[F4 Hardware y tags]
+  end
+  subgraph Lenguajes
+    L1[L1 Logica de bits LAD] --&gt; L2[L2 Timers y contadores]
+    L1 --&gt; L3[L3 Ladder mantenible]
+    L4[L4 SCL esencial] --&gt; L5[L5 Arreglos y analogicas]
+    L3 --&gt; L6[L6 Elegir lenguaje]
+    L5 --&gt; L6
+  end
+  subgraph Estructura
+    E1[E1 FC y FB] --&gt; E2[E2 Bloques de datos]
+    E2 --&gt; E3[E3 UDT y objeto estandar]
+    E3 --&gt; E4[E4 Maquina de estados]
+    E3 --&gt; E5[E5 Librerias y tipos]
+  end
+  subgraph Diagnostico
+    D1[D1 PLCSIM] --&gt; D2[D2 Watch Force Trace Compare]
+    D2 --&gt; D3[D3 Buffer OB de error descargas]
+  end
+  subgraph HMI
+    H1[H1 HMI Unified + simulacion] --&gt; H2[H2 Navegacion y faceplates]
+    H1 --&gt; H3[H3 Alarmas]
+  end
+  subgraph Redes
+    R1[R1 PROFINET basico] --&gt; R2[R2 I-device PLC-PLC]
+  end
+  subgraph Profesional
+    P1[P1 Especificacion y pruebas] --&gt; P2[P2 Portafolio GitHub]
+  end
+  subgraph IA
+    IA1[IA1 MCP Openness Talk2Tia Eigen] --&gt; IA2[IA2 Flujo seguro solo lectura]
+  end
+  F2 --&gt; L1
+  F4 --&gt; L1
+  L2 --&gt; E1
+  E1 --&gt; L4
+  L4 --&gt; E4
+  F4 --&gt; D1
+  L1 --&gt; D1
+  F3 --&gt; D3
+  E2 --&gt; H1
+  D1 --&gt; H1
+  E3 --&gt; H2
+  F4 --&gt; R1
+  E2 --&gt; R2
+  E4 --&gt; P1
+  D2 --&gt; P1
+  H3 --&gt; P1
+  P1 --&gt; IA1
+  D2 --&gt; IA2</code></pre>
+<hr />
+<h2 id="3-arco-narrativo">3. Arco narrativo</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Módulo</th>
+<th>Papel en la historia (una frase)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M01 Fundamentos y entorno</td>
+<td>Antes de escribir una sola red, entiendes cómo piensa la CPU (ciclo
+y OB) y traduces lo que ya sabes de Studio 5000 al mundo TIA.</td>
+</tr>
+<tr class="even">
+<td>M02 Ladder bien hecho</td>
+<td>Tomas tu Ladder básico y lo vuelves de nivel profesional: correcto
+frente al sensor real, sin bobinas duplicadas y legible para el técnico
+de mantenimiento.</td>
+</tr>
+<tr class="odd">
+<td>M03 Programación estructurada</td>
+<td>Dejas de programar "un OB1 gigante" y modelas la máquina con FB, DB
+y UDT, hasta llegar a una máquina de estados.</td>
+</tr>
+<tr class="even">
+<td>M04 SCL</td>
+<td>Agregas el lenguaje de texto para lo que Ladder hace mal (datos,
+arreglos, cálculos) y aprendes a elegir lenguaje por caso.</td>
+</tr>
+<tr class="odd">
+<td>M05 Pruebas y diagnóstico con PLCSIM</td>
+<td>Pruebas todo sin hardware y aprendes a encontrar fallas como lo
+harías en planta.</td>
+</tr>
+<tr class="even">
+<td>M06 HMI con WinCC Unified</td>
+<td>Le das cara a la máquina: operación, navegación y alarmas que un
+operador entiende.</td>
+</tr>
+<tr class="odd">
+<td>M07 PROFINET e integración</td>
+<td>Sales de la CPU aislada: red, dispositivos y comunicación entre PLC,
+el trabajo diario de una integradora.</td>
+</tr>
+<tr class="even">
+<td>M08 Proyecto final y portafolio</td>
+<td>Juntas todo en una máquina documentada que puedes enseñar en una
+entrevista.</td>
+</tr>
+<tr class="odd">
+<td>M09 IA en automatización</td>
+<td>Usas IA como asistente de análisis con reglas de seguridad de
+integrador: solo lectura, solo simulación, revisión humana siempre.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="4-temario">4. Temario</h2>
+<p>25 lecciones en 9 módulos (ver supuesto D6 sobre el tamaño). Cada
+ficha es un plan; el texto, ejemplos y quices completos se escriben en
+Fase 2.</p>
+<p>Formato de cada ficha: <strong>Objetivo</strong> ·
+<strong>Prerrequisitos</strong> · <strong>Ejemplo en PLCSIM</strong>
+(qué se simula) · <strong>Práctica</strong> · <strong>Errores comunes
+previstos</strong> · <strong>Quiz</strong> (tema de 3-5 preguntas) ·
+<strong>Fuentes previstas</strong> · <strong>Bee</strong> (capítulo y
+páginas impresas) · <strong>Hegamurl</strong> (video y minuto) ·
+<strong>Archivo</strong>.</p>
+<p>Notas generales:</p>
+<ul>
+<li>Todo menú o comportamiento específico de V21 se tomará de una fuente
+Siemens de V21. Cuando solo exista documentación V20, el texto llevará
+"[verificado en V20, pendiente confirmar en V21]".</li>
+<li>Bee está escrito para V17 y Hegamurl graba sobre todo en V15/V16: se
+usan como apoyo de conceptos, nunca como autoridad de menús V21.</li>
+<li>Páginas de Bee = páginas impresas del libro (en el PDF, sumar
+17).</li>
+</ul>
+<hr />
+<h3 id="m01--fundamentos-y-entorno">M01 — Fundamentos y entorno</h3>
+<h4
+id="l01-tia-portal-v21-instalación-licencias-y-un-proyecto-bien-cuidado">L01.
+TIA Portal V21: instalación, licencias y un proyecto bien cuidado</h4>
+<ul>
+<li><strong>Objetivo</strong>: instalar TIA Portal V21 (o V21.1) con
+S7-PLCSIM desde fuentes oficiales, entender el nuevo esquema de
+versiones y licencias, y crear, archivar y recuperar un proyecto.</li>
+<li><strong>Prerrequisitos</strong>: ninguno; PC con Windows (requisitos
+de sistema de V21 por verificar en Fase 2).</li>
+<li><strong>Ejemplo en PLCSIM</strong>: crear un proyecto vacío con una
+CPU, compilar y arrancar una instancia de PLCSIM para comprobar que la
+instalación está completa.</li>
+<li><strong>Práctica</strong>: crear el proyecto base del curso
+("Estación de llenado"), archivarlo (.zap) y recuperarlo en otra
+carpeta; documentar versiones instaladas en un archivo
+<code>ENTORNO.md</code>.</li>
+<li><strong>Errores comunes previstos</strong>: descargar instaladores
+de sitios no oficiales (Hegamurl lo menciona como opción; el curso lo
+prohíbe); confundir V21.1 con un service pack; suponer que un proyecto
+V21 se abre en V20; no archivar antes de cambios grandes; mezclar el
+proyecto de trabajo con la copia para IA (se usará en M09).</li>
+<li><strong>Quiz</strong>: qué cambia en V21.1 respecto a actualización
+de proyectos; de qué depende la licencia desde V21.1; qué proyectos se
+pueden actualizar a V21; diferencia entre archivar y guardar como; qué
+es un trial y sus límites de uso.</li>
+<li><strong>Fuentes previstas</strong>: S01, S02, S04, S05, H15, H25,
+K06 (contraste: proceso de alta de software Siemens).</li>
+<li><strong>Bee</strong>: cap. 1, págs. 4-35 (vistas Portal/Proyecto,
+árbol, librerías, entorno de prueba online).</li>
+<li><strong>Hegamurl</strong>: H15 "Archive and Retrieve Projects",
+01:25 (archivar) y 04:10 (recuperar); H25 "How to get SIEMENS TIA Portal
+V15..V20" [minuto no verificado].</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M01-L01-entorno-tia-v21-licencias.md</code></li>
+</ul>
+<h4
+id="l02-el-ciclo-de-scan-y-el-modelo-de-ejecución-por-ob-con-puente-desde-studio-5000">L02.
+El ciclo de scan y el modelo de ejecución por OB (con puente desde
+Studio 5000)</h4>
+<ul>
+<li><strong>Objetivo</strong>: explicar el ciclo (imagen de proceso de
+entradas → programa cíclico → imagen de salidas), el tiempo de ciclo y
+el papel de cada tipo de OB, y traducir tareas/programas/rutinas de
+Studio 5000 a OB/grupos/FB.</li>
+<li><strong>Prerrequisitos</strong>: L01.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: un contador de ciclos en OB1 y
+un OB de interrupción cíclica (Cyclic interrupt) que incrementa otro
+contador; comparar los valores y observar cómo cambia el tiempo de ciclo
+al agregar carga; demostrar con dos redes que escriben la misma salida
+que "gana la última escritura del ciclo".</li>
+<li><strong>Práctica</strong>: tabla de equivalencias Studio 5000 → TIA
+(Continuous task → OB1, Periodic task → OB de interrupción cíclica,
+Event task → OB de hardware, Routine → FB/FC, AOI → FB con DB de
+instancia, Controller tags → DB global); predecir el resultado de 3
+programas cortos antes de simularlos.</li>
+<li><strong>Errores comunes previstos</strong>: creer que la PLC "lee el
+sensor justo cuando la instrucción lo pide" (imagen de proceso);
+escribir una salida en dos sitios; poner lógica lenta en un OB cíclico
+rápido; ignorar la vigilancia de tiempo de ciclo máximo; suponer que el
+orden de OB1 es igual al orden de programas de Rockwell.</li>
+<li><strong>Quiz</strong>: fases de un ciclo; qué alarga el tiempo de
+ciclo; para qué sirve el tiempo mínimo de ciclo; qué OB usarías para un
+PID a periodo fijo; equivalente de una AOI en TIA.</li>
+<li><strong>Fuentes previstas</strong>: S11, S12, S09 (3.1-3.2), K02,
+H01, B01.</li>
+<li><strong>Bee</strong>: cap. 2, págs. 38-62 (estructura, call
+structure, dependencias); cap. 4, págs. 112-115 (diferencias Siemens vs
+otros PLC: timers, redes válidas).</li>
+<li><strong>Hegamurl</strong>: H01 "PLC Programming (Beginner Intro)",
+02:54 (OB1 y ejecución cíclica automática).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M01-L02-scan-cycle-y-obs.md</code></li>
+</ul>
+<h4
+id="l03-hardware-direccionamiento-y-tabla-de-tags-a-partir-de-una-lista-de-es">L03.
+Hardware, direccionamiento y tabla de tags a partir de una lista de
+E/S</h4>
+<ul>
+<li><strong>Objetivo</strong>: configurar CPU y módulos, entender
+direcciones de E/S, construir tablas de tags desde una lista de E/S y
+decidir qué tags son accesibles desde HMI.</li>
+<li><strong>Prerrequisitos</strong>: L01, L02.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: cargar la configuración de la
+estación (CPU de referencia, ver decisión D1) y verificar en una SIM
+table que cada entrada de la lista de E/S llega al tag correcto.</li>
+<li><strong>Práctica</strong>: lista de E/S de la estación de llenado
+(sensores B1-B3, botones, válvula, motor de banda, nivel analógico)
+importada a una tabla de tags; reasignar una dirección y ver cómo se
+propaga.</li>
+<li><strong>Errores comunes previstos</strong>: programar con
+direcciones absolutas en vez de símbolos; tablas de tags "default"
+desordenadas; olvidar comentarios; elegir firmware más nuevo que el del
+equipo real; activar memoria de marcas de ciclo (clock memory) sin
+documentarlo; dejar el nivel de protección sin revisar.</li>
+<li><strong>Quiz</strong>: diferencia entre dirección y símbolo; qué
+pasa si cambias la dirección de un módulo; por qué elegir el firmware
+del equipo real; qué hace "Accessible from HMI/OPC UA/Web API"; para qué
+sirven varias tablas de tags.</li>
+<li><strong>Fuentes previstas</strong>: S09 (3.6 direccionamiento
+simbólico), S16 (firmware G2), H03, H04, S12.</li>
+<li><strong>Bee</strong>: cap. 1, págs. 12-15 (agregar y configurar
+dispositivos).</li>
+<li><strong>Hegamurl</strong>: H03 "Hardware Configuration", 02:25 (CPU
+C/PN), 03:21 (firmware), 06:38-07:07 (direcciones), 09:56 (nivel de
+protección); H04 "PLC Tags", 06:40 (nueva tabla), 09:40 (importar desde
+Excel), 11:07 (accesibilidad desde HMI).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M01-L03-hardware-y-tags.md</code></li>
+</ul>
+<hr />
+<h3 id="m02--ladder-bien-hecho">M02 — Ladder bien hecho</h3>
+<h4
+id="l04-lógica-de-bits-en-lad-nanc-frente-al-sensor-real-setreset-y-flancos">L04.
+Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y
+flancos</h4>
+<ul>
+<li><strong>Objetivo</strong>: programar lógica de bits correcta
+respecto al estado eléctrico real de cada sensor, usar set/reset y
+detección de flancos, y evitar bobinas duplicadas.</li>
+<li><strong>Prerrequisitos</strong>: L02, L03.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: arranque de banda con B1 + S1
+(set), paro en B3 (reset) con un sensor que manda 1 cuando no hay pieza;
+stopper Y1 por asignación directa; comparar con una versión con la
+bobina escrita en dos redes.</li>
+<li><strong>Práctica</strong>: implementar el arranque/paro de la banda
+de la estación y un conteo de piezas con flanco positivo; documentar en
+una tabla "estado eléctrico del sensor → contacto en LAD".</li>
+<li><strong>Errores comunes previstos</strong>: usar contacto NC "porque
+el botón es NC" sin pensar en el estado lógico (el clásico error con
+paros NC); bobina doble; set sin reset alcanzable; usar flancos con la
+misma marca de memoria en dos lugares; redes que TIA no permite en LAD
+(diferencias con Rockwell).</li>
+<li><strong>Quiz</strong>: cómo se programa un botón de paro cableado
+NC; diferencia SR vs RS; qué ocurre con dos bobinas a la misma salida;
+para qué sirve un flanco; qué memoria necesita una instrucción de
+flanco.</li>
+<li><strong>Fuentes previstas</strong>: H01, S10, S09, H12 (13:03, el
+error de la IA con botones NC como caso real), B01.</li>
+<li><strong>Bee</strong>: cap. 4, págs. 112-114 (timers y redes válidas
+en ladder); cap. 5, págs. 123-135 (Ladder logic).</li>
+<li><strong>Hegamurl</strong>: H01, 03:50 (SR), 08:32-09:29 (sensor que
+manda 1 sin pieza y contacto NC), 09:29 (rama OR en paralelo), 10:55
+(asignación directa).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M02-L04-logica-de-bits-lad.md</code></li>
+</ul>
+<h4 id="l05-temporizadores-y-contadores-iec-como-multiinstancia">L05.
+Temporizadores y contadores IEC como multiinstancia</h4>
+<ul>
+<li><strong>Objetivo</strong>: usar TON, TOF, TP, TONR y contadores IEC
+correctamente, declarados como multiinstancia dentro de un FB en lugar
+de DB sueltos.</li>
+<li><strong>Prerrequisitos</strong>: L04.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: retardo de arranque de banda
+(TON), tiempo de llenado (TP), alarma de atasco si B2 no cambia en X
+segundos; observar <code>ET</code> y <code>Q</code> en vivo.</li>
+<li><strong>Práctica</strong>: agregar a la estación la supervisión de
+atasco y el contador de piezas, primero con DB de instancia sueltos y
+luego refactorizados a multiinstancia; comparar el árbol de
+bloques.</li>
+<li><strong>Errores comunes previstos</strong>: un DB de instancia por
+cada timer en el nivel superior; reusar la misma instancia en dos
+llamadas; esperar que un TON cuente con la entrada en falso; confundir
+TP con TON; olvidar que el tipo de dato TIME/LTIME tiene unidades.</li>
+<li><strong>Quiz</strong>: diferencia TON/TOF/TP/TONR; qué es una
+multiinstancia y por qué la recomienda Siemens; qué pasa si se llama dos
+veces la misma instancia; cómo se monitorea el tiempo transcurrido.</li>
+<li><strong>Fuentes previstas</strong>: S09 (3.2.5 multiinstancias,
+3.10.10 tiempos), S10 (regla de multiinstancias), H16, B01.</li>
+<li><strong>Bee</strong>: cap. 15, págs. 372-374 (delay timers); cap. 4,
+pág. 112 (timers en Siemens).</li>
+<li><strong>Hegamurl</strong>: H16 "How to use Timers (TON, TOF, TP,
+TONR)" [minuto no verificado].</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M02-L05-timers-y-contadores.md</code></li>
+</ul>
+<h4
+id="l06-ladder-mantenible-nombres-comentarios-referencias-cruzadas-y-accesos-solapados">L06.
+Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos
+solapados</h4>
+<ul>
+<li><strong>Objetivo</strong>: aplicar la guía de estilo de Siemens y
+criterios de diagnóstico fácil para que un técnico de mantenimiento
+encuentre una falla en minutos.</li>
+<li><strong>Prerrequisitos</strong>: L04, L05.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: provocar una salida que "se
+activa sola" por un acceso solapado (escritura de byte que incluye el
+bit) y encontrarla con referencias cruzadas.</li>
+<li><strong>Práctica</strong>: revisar el programa de la estación con
+una lista de verificación (nombres camelCase y prefijos, título y
+comentario en cada red, una sola escritura por salida, sin lógica
+muerta, anidamiento limitado) y corregirlo.</li>
+<li><strong>Errores comunes previstos</strong>: nombres crípticos o en
+spanglish inconsistente; comentarios que repiten la instrucción; lógica
+deshabilitada que se queda en el programa; escribir un tag en muchos
+lugares; no usar la búsqueda global ni las referencias cruzadas.</li>
+<li><strong>Quiz</strong>: 3 reglas de nombres de la guía de estilo; qué
+es un acceso solapado; cómo encontrar todos los lugares donde se escribe
+un tag; por qué limitar la profundidad de anidamiento.</li>
+<li><strong>Fuentes previstas</strong>: S10, S09 (2.10 simbólico y
+comentarios), K03, K04, H14, S01 (filtros de búsqueda global V21).</li>
+<li><strong>Bee</strong>: cap. 15, págs. 386-393 (naming y comentarios);
+cap. 3, pág. 86 (cross-referencing).</li>
+<li><strong>Hegamurl</strong>: H14 "Overlapping Access", 04:13 (acceso
+solapado), 05:38 (verificar accesos solapados); H01, 10:25 (título de
+red).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M02-L06-ladder-mantenible.md</code></li>
+</ul>
+<hr />
+<h3 id="m03--programación-estructurada">M03 — Programación
+estructurada</h3>
+<h4 id="l07-fc-y-fb-interfaces-temp-y-static">L07. FC y FB: interfaces,
+Temp y Static</h4>
+<ul>
+<li><strong>Objetivo</strong>: decidir cuándo usar FC o FB, declarar la
+interfaz correctamente y entender la vida de cada tipo de variable.</li>
+<li><strong>Prerrequisitos</strong>: L05, L06.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: la misma lógica de "memoria de
+arranque" en un FC con Temp y en un FB con Static; observar que la
+versión Temp falla.</li>
+<li><strong>Práctica</strong>: encapsular la banda transportadora en
+<code>FB_Conveyor</code> con interfaz limpia y llamarla dos veces (dos
+bandas) con instancias distintas.</li>
+<li><strong>Errores comunes previstos</strong>: usar Temp para guardar
+estado; leer Temp antes de escribirla; acceder a tags globales desde
+dentro del bloque (rompe la reutilización); demasiados parámetros
+elementales en vez de estructuras; FB sin DB de instancia propio por
+equipo.</li>
+<li><strong>Quiz</strong>: diferencia FC/FB; qué variable conserva su
+valor entre ciclos; qué es call-by-value vs call-by-reference (InOut);
+por qué la guía pide solo variables locales dentro del bloque.</li>
+<li><strong>Fuentes previstas</strong>: S09 (3.2-3.4), S10 (reglas de
+interfaz y prefijos), H13, H17, H23, K02, B01.</li>
+<li><strong>Bee</strong>: cap. 2, págs. 48-62 (instancia vs global, paso
+de datos por interfaces).</li>
+<li><strong>Hegamurl</strong>: H13 "Static vs Temp Variables", 04:16,
+08:26-09:51, 11:17; H17 "FC's and FB's When and How" [minuto no
+verificado]; H23 "Functions (and how to reuse them)" [minuto no
+verificado].</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M03-L07-fc-fb-interfaces.md</code></li>
+</ul>
+<h4
+id="l08-bloques-de-datos-globales-de-instancia-optimizados-y-retentivos">L08.
+Bloques de datos: globales, de instancia, optimizados y retentivos</h4>
+<ul>
+<li><strong>Objetivo</strong>: usar DB globales y de instancia, entender
+el acceso optimizado, la retentividad y los valores de arranque, y
+reemplazar marcas (M) por DB.</li>
+<li><strong>Prerrequisitos</strong>: L07.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: reiniciar la CPU simulada
+(STOP/RUN y apagado de instancia) y observar qué valores se conservan
+según la retentividad; cambiar un valor de arranque y descargar.</li>
+<li><strong>Práctica</strong>: crear <code>DB_Recipe</code> (global,
+retentivo) y convertir las marcas usadas hasta ahora a un DB global de
+interfaz con la HMI.</li>
+<li><strong>Errores comunes previstos</strong>: mezclar acceso
+optimizado y no optimizado sin razón; usar marcas M para todo; no
+distinguir valor de arranque y valor actual; descargar y perder valores
+de producción; DB global como "basurero".</li>
+<li><strong>Quiz</strong>: ventajas del acceso optimizado; diferencia
+entre valor de arranque y actual; qué se conserva tras un STOP/RUN; por
+qué Siemens recomienda DB globales en lugar de marcas.</li>
+<li><strong>Fuentes previstas</strong>: S09 (2.6, 3.2.7, 3.5, 4.2), S10,
+H18, H19, B01.</li>
+<li><strong>Bee</strong>: cap. 2, págs. 54-56 (datos optimizados/no
+optimizados); cap. 13, págs. 343-350 (retener datos, descarga sin
+reinicialización, snapshots).</li>
+<li><strong>Hegamurl</strong>: H18 "DB's (Data Blocks)... why and how?!"
+[minuto no verificado]; H19 "Function Block Instances (Single, Multi,
+Parameter)" [minuto no verificado].</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M03-L08-bloques-de-datos.md</code></li>
+</ul>
+<h4 id="l09-plc-data-types-udt-y-objetos-de-control-estándar">L09. PLC
+data types (UDT) y objetos de control estándar</h4>
+<ul>
+<li><strong>Objetivo</strong>: modelar un equipo con UDT (comandos,
+estados, parámetros, fallas) y construir un objeto de control estándar
+que pueda reutilizarse y conectarse a la HMI.</li>
+<li><strong>Prerrequisitos</strong>: L08.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: <code>FB_Valve</code> con
+<code>typeValve</code> (Cmd/Sts/Par/Flt) instanciado para dos válvulas;
+operar todo desde una SIM table usando solo la estructura.</li>
+<li><strong>Práctica</strong>: definir los UDT de banda, válvula y
+tanque de la estación; refactorizar <code>FB_Conveyor</code> para usar
+InOut con UDT.</li>
+<li><strong>Errores comunes previstos</strong>: UDT gigantes "por si
+acaso"; cambiar un UDT usado en muchos lugares sin plan; estructuras
+anónimas (Struct) donde convenía UDT; pasar estructuras grandes por
+valor; no prever datos para la HMI.</li>
+<li><strong>Quiz</strong>: diferencia Struct vs UDT; por qué pasar UDT
+como InOut; qué secciones debe tener un objeto estándar; inconvenientes
+de abusar de UDT.</li>
+<li><strong>Fuentes previstas</strong>: S09 (3.6.4-3.6.5), S10 (prefijo
+<code>type</code>, UDT en vez de Struct), K02 (estructura
+Cfg/Par/Sts/Cmd/Flt), B01.</li>
+<li><strong>Bee</strong>: cap. 3, págs. 64-89 (structs y UDT, buenas
+prácticas, inconvenientes); cap. 6, págs. 184-211 (objetos de control
+estándar).</li>
+<li><strong>Hegamurl</strong>: H20 "Data Types and How to know what you
+need!" [minuto no verificado].</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M03-L09-udt-objetos-estandar.md</code></li>
+</ul>
+<h4
+id="l10-máquinas-de-estado-estados-con-nombre-transiciones-gestionadas-y-modos">L10.
+Máquinas de estado: estados con nombre, transiciones gestionadas y
+modos</h4>
+<ul>
+<li><strong>Objetivo</strong>: implementar la secuencia de la estación
+como máquina de estados con CASE, estados con nombre (tipos <em>named
+value</em> de V21 o constantes) y transiciones controladas, más modos
+Manual/Auto y reinicio seguro.</li>
+<li><strong>Prerrequisitos</strong>: L09; L11 se cursa en paralelo (CASE
+en SCL).</li>
+<li><strong>Ejemplo en PLCSIM</strong>: correr la secuencia completa
+(esperar botella → posicionar → llenar → tapar → liberar) con una
+secuencia de PLCSIM que simula los sensores; provocar un atasco y
+verificar que el estado de falla se alcanza.</li>
+<li><strong>Práctica</strong>: diagrama de estados (mermaid) +
+implementación; comparar brevemente con la misma secuencia en GRAPH
+(solo demostración, no se profundiza).</li>
+<li><strong>Errores comunes previstos</strong>: estados como números
+mágicos; transiciones dispersas en muchas redes; salidas activadas en
+varios estados sin una tabla de salidas por estado; no definir estado de
+arranque ni de falla; olvidar el ELSE del CASE.</li>
+<li><strong>Quiz</strong>: por qué usar estados con nombre; qué es una
+transición gestionada; dónde se escriben las salidas; qué pasa al volver
+de STOP a RUN a mitad de la secuencia; cuándo GRAPH es una alternativa
+razonable.</li>
+<li><strong>Fuentes previstas</strong>: S01 (named value data types),
+S10 (CASE con ELSE), S09 (3.10.6 CASE), H08, B01. Marcar [fuente única]
+el uso de NVT específico de V21.</li>
+<li><strong>Bee</strong>: cap. 15, págs. 382-386 (secuencias: valores
+numéricos, transiciones gestionadas, salidas); cap. 5, págs. 154-168
+(GRAPH).</li>
+<li><strong>Hegamurl</strong>: H08 "Sequential Programming (S7-GRAPH)",
+03:51 (pasos y transiciones), 12:56 (calificador N), 27:50 (modo
+automático).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M03-L10-maquinas-de-estado.md</code></li>
+</ul>
+<hr />
+<h3 id="m04--scl">M04 — SCL</h3>
+<h4 id="l11-scl-esencial-sintaxis-if-case-y-region">L11. SCL esencial:
+sintaxis, IF, CASE y REGION</h4>
+<ul>
+<li><strong>Objetivo</strong>: escribir bloques SCL legibles con
+IF/ELSIF, CASE y REGION siguiendo la guía de estilo.</li>
+<li><strong>Prerrequisitos</strong>: L07.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: selector de modo de operación en
+SCL; monitorear el bloque SCL en línea y ver qué rama se ejecuta.</li>
+<li><strong>Práctica</strong>: reescribir en SCL la lógica de modos de
+la estación; aplicar la regla "condición e instrucción en líneas
+separadas" e indentación.</li>
+<li><strong>Errores comunes previstos</strong>: IF anidados donde va
+CASE; asignaciones a la misma variable en ramas distintas sin cubrir
+todos los casos; usar <code>=</code> y <code>:=</code> al revés; IF
+innecesarios para asignar booleanos; sin REGION en bloques largos.</li>
+<li><strong>Quiz</strong>: cuándo CASE en lugar de ELSIF; qué hace
+REGION; cómo se escribe una asignación booleana sin IF; cómo se comenta
+en SCL según la guía.</li>
+<li><strong>Fuentes previstas</strong>: S09 (3.10 consejos SCL), S10
+(reglas de instrucciones), H07, B01.</li>
+<li><strong>Bee</strong>: cap. 5, págs. 145-154 (Structured Control
+Language); cap. 15, págs. 375-376 (IF) y 390 (comentarios en SCL).</li>
+<li><strong>Hegamurl</strong>: H07 "IF THEN ELSE ELSIF in SCL", 00:27
+(cuándo usar SCL), 03:22 (plantilla IF), 14:21-15:19 (ELSE/ELSIF).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M04-L11-scl-esencial.md</code></li>
+</ul>
+<h4 id="l12-arreglos-bucles-y-procesamiento-analógico-en-scl">L12.
+Arreglos, bucles y procesamiento analógico en SCL</h4>
+<ul>
+<li><strong>Objetivo</strong>: manejar ARRAY con índices y constantes,
+usar FOR correctamente y escalar señales analógicas (normalización y
+escalamiento).</li>
+<li><strong>Prerrequisitos</strong>: L11.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: simular el nivel del tanque como
+valor entero crudo desde una SIM table y escalarlo a litros; promedio
+móvil de 10 muestras en un arreglo.</li>
+<li><strong>Práctica</strong>: bloque <code>FC_ScaleAnalog</code>
+reutilizable y un historial de las últimas N botellas en un arreglo de
+UDT.</li>
+<li><strong>Errores comunes previstos</strong>: índice fuera de rango;
+modificar el contador del FOR dentro del bucle; bucles largos que
+alargan el ciclo; confundir rango crudo del módulo con unidades de
+ingeniería; divisiones entre cero.</li>
+<li><strong>Quiz</strong>: por qué el índice termina en una constante;
+qué hace NORM_X y SCALE_X; riesgo de un FOR largo en el ciclo; cómo
+recorrer un arreglo hacia atrás.</li>
+<li><strong>Fuentes previstas</strong>: S09 (3.6.2 ARRAY, 3.10.5-3.10.8
+bucles), S10 (arreglos en plural, índice desde 0 hasta constante), H22,
+S11 (efecto en tiempo de ciclo).</li>
+<li><strong>Bee</strong>: cap. 15, págs. 374 (AT constructor) y 376-380
+(serialización).</li>
+<li><strong>Hegamurl</strong>: H22 "Analog Processing / NORM_X and
+SCALE_X" [minuto no verificado]; H07, 04:27 (uso de arreglos).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M04-L12-arreglos-bucles-analogicas.md</code></li>
+</ul>
+<h4
+id="l13-elegir-lenguaje-scl-dentro-de-lad-y-librerías-con-tipos-versionados">L13.
+Elegir lenguaje, SCL dentro de LAD y librerías con tipos
+versionados</h4>
+<ul>
+<li><strong>Objetivo</strong>: elegir LAD, SCL (o GRAPH) según el caso,
+insertar redes SCL dentro de LAD y guardar objetos estándar como tipos
+de librería con versiones.</li>
+<li><strong>Prerrequisitos</strong>: L06, L12, L09.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: el mismo cálculo en LAD y en una
+red SCL dentro de LAD; actualizar una versión del tipo
+<code>FB_Valve</code> y ver cómo se actualizan las instancias.</li>
+<li><strong>Práctica</strong>: crear la librería de proyecto del curso
+con <code>FB_Conveyor</code>, <code>FB_Valve</code> y sus UDT como tipos
+versionados; tabla de decisión "qué lenguaje para qué".</li>
+<li><strong>Errores comunes previstos</strong>: escribir todo en SCL
+porque "es más moderno" (el técnico de planta no lo lee); librería sin
+versionado; editar una instancia en lugar del tipo; copiar y pegar
+bloques entre proyectos sin librería.</li>
+<li><strong>Quiz</strong>: criterios para elegir LAD o SCL; diferencia
+entre copia maestra y tipo; qué ocurre al liberar una versión; ventajas
+de la librería global.</li>
+<li><strong>Fuentes previstas</strong>: S09 (2.3, 3.6.7, 3.7), S10 (4.6
+librerías), B01, K04.</li>
+<li><strong>Bee</strong>: cap. 4, págs. 94-115 (lenguajes y cómo
+elegir); cap. 1, págs. 19-31 (instrucciones y librerías).</li>
+<li><strong>Hegamurl</strong>: H07, 00:27 (SCL solo para funciones
+específicas, opinión del autor).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M04-L13-elegir-lenguaje-y-librerias.md</code></li>
+</ul>
+<hr />
+<h3 id="m05--pruebas-y-diagnóstico-con-plcsim">M05 — Pruebas y
+diagnóstico con PLCSIM</h3>
+<h4
+id="l14-s7-plcsim-v21-instancias-sim-tables-y-secuencias-de-prueba">L14.
+S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba</h4>
+<ul>
+<li><strong>Objetivo</strong>: simular la CPU en PLCSIM V21, estimular
+entradas con SIM tables y automatizar casos de prueba con secuencias,
+incluyendo las novedades de V21 (Activity Log, Global Properties,
+secuencias en tabla).</li>
+<li><strong>Prerrequisitos</strong>: L03, L04 (se usa desde M02 de forma
+básica; aquí se formaliza).</li>
+<li><strong>Ejemplo en PLCSIM</strong>: tres casos de prueba como
+secuencias: ciclo normal, botella faltante, sensor de nivel congelado;
+revisar el Activity Log.</li>
+<li><strong>Práctica</strong>: plan de pruebas de la estación con al
+menos 6 casos (normal, falla, paro, reinicio), cada uno como secuencia
+de PLCSIM.</li>
+<li><strong>Errores comunes previstos</strong>: probar solo el "camino
+feliz"; dejar activada la simulación en el proyecto y luego intentar
+conectarse a una CPU real (la simulación deshabilita otras interfaces);
+confundir PLCSIM con PLCSIM Advanced; no guardar el workspace de
+simulación; más de una secuencia activa.</li>
+<li><strong>Quiz</strong>: diferencia PLCSIM vs PLCSIM Advanced; qué
+hace una SIM table que no hace una tabla de observación; cómo se dispara
+una secuencia; qué registra el Activity Log.</li>
+<li><strong>Fuentes previstas</strong>: S05, H09, H10, H02, B01, S02
+(límites de simulación con protección de copia).</li>
+<li><strong>Bee</strong>: cap. 7, págs. 213-236 (PLCSIM, watch tables,
+capa de mapeo de entradas, interfaz de simulación, proteger
+salidas).</li>
+<li><strong>Hegamurl</strong>: H09 "PLC Simulation (PLCSIM S7-1500
+V20)", 00:59-01:55 (variantes de PLCSIM), 06:45-08:38 (comunicación
+externa deshabilitada), 15:21-16:17 (SIM tables), 17:15 (workspace); H10
+"PLC Simulation Sequences", 03:46-04:44 (crear secuencia), 10:28-12:25
+(secuencia de inicialización); H02, 10:15 (cargar tags del proyecto) y
+14:59 (secuencias, versión V15).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M05-L14-plcsim-v21-pruebas.md</code></li>
+</ul>
+<h4
+id="l15-tablas-de-observación-y-forzado-trace-y-comparación-onlineoffline">L15.
+Tablas de observación y forzado, Trace y comparación online/offline</h4>
+<ul>
+<li><strong>Objetivo</strong>: monitorear y modificar valores con tablas
+de observación (incluido el control con valores con nombre de V21),
+forzar solo cuando procede, grabar un Trace y comparar
+online/offline.</li>
+<li><strong>Prerrequisitos</strong>: L14.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: grabar un Trace del llenado
+(válvula, nivel, estado) y encontrar un retardo; modificar un parámetro
+de receta desde una tabla de observación; comparar el proyecto con la
+CPU simulada después de un cambio no descargado.</li>
+<li><strong>Práctica</strong>: tabla de observación "de mantenimiento"
+de la estación (agrupada y comentada); Trace del ciclo completo; reporte
+de comparación online/offline.</li>
+<li><strong>Errores comunes previstos</strong>: dejar forzados activos;
+forzar en lugar de corregir la lógica; modificar valores sin saber en
+qué punto del ciclo se escriben (triggers); creer que un valor
+modificado se queda (lo sobrescribe el programa); descargar sin comparar
+antes.</li>
+<li><strong>Quiz</strong>: diferencia entre modificar y forzar; qué
+indica la CPU cuando hay un forzado activo; para qué sirve un trigger de
+observación; qué muestra la comparación online/offline; cuándo usar
+Trace en lugar de tabla de observación.</li>
+<li><strong>Fuentes previstas</strong>: S13 (temas de V20: watch/force,
+triggers, comparación), S01 (NVT en watch tables, Trace de eventos), S09
+(2.10.2 comentarios en tablas), B01. Menús: "[verificado en V20,
+pendiente confirmar en V21]" hasta leer las páginas V21 en Fase 2.</li>
+<li><strong>Bee</strong>: cap. 7, págs. 220-223 (watch tables y
+forzado); cap. 1, págs. 31-35 (entorno de prueba online, breakpoints,
+call hierarchy).</li>
+<li><strong>Hegamurl</strong>: H02, 06:22 (online y monitoreo); H14,
+05:38 (referencias cruzadas en diagnóstico).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M05-L15-watch-force-trace-compare.md</code></li>
+</ul>
+<h4
+id="l16-diagnóstico-de-fallas-buffer-ob-de-error-eventos-de-hardware-simulados-y-tipos-de-descarga">L16.
+Diagnóstico de fallas: buffer, OB de error, eventos de hardware
+simulados y tipos de descarga</h4>
+<ul>
+<li><strong>Objetivo</strong>: leer el buffer de diagnóstico, provocar
+fallas de módulo/estación en PLCSIM, programar la reacción en OB de
+error, y elegir entre descarga normal, descarga sin reinicialización
+("Keep actual values" en V21) y snapshots.</li>
+<li><strong>Prerrequisitos</strong>: L15, L02.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: disparar la falla de un módulo
+de E/S con un evento de hardware de PLCSIM, ver la entrada en el buffer,
+la reacción del OB de error y la alarma; "reparar" y verificar
+recuperación.</li>
+<li><strong>Práctica</strong>: rutina de diagnóstico de la estación (qué
+hace la máquina cuando falla una tarjeta); prueba de descarga de un
+cambio estructural de DB conservando valores (si la CPU de referencia lo
+permite) y uso de snapshot.</li>
+<li><strong>Errores comunes previstos</strong>: CPU que pasa a STOP por
+no tener el OB de error; ignorar el buffer y "adivinar"; descargar con
+reinicialización y perder datos de producción; suponer que "Keep actual
+values" aplica a cualquier cambio (no aplica a cambios de tipo, longitud
+de String, dimensión de arreglo ni retentividad).</li>
+<li><strong>Quiz</strong>: qué guarda el buffer de diagnóstico; qué OB
+atiende la falla de un rack/estación; requisitos de "Keep actual values"
+en V21; para qué sirve un snapshot; qué eventos de hardware puede
+simular PLCSIM.</li>
+<li><strong>Fuentes previstas</strong>: S01 (Keep actual values, [fuente
+única]), S02 (borrado de snapshots), S09 (2.14 STOP por errores, 3.2.8),
+H11, B01.</li>
+<li><strong>Bee</strong>: cap. 13, págs. 336-358 (descargas, acciones de
+carga, retentivos, descarga sin reinicialización, snapshots,
+upload).</li>
+<li><strong>Hegamurl</strong>: H11 "PLC Simulation Hardware Events",
+00:57-01:55 (tipos de eventos), 05:47-06:42 (provocar falla), 07:39
+(reparar), 11:25 (OB de error), 09:31 (PLCSIM se cuelga: guardar trabajo
+antes).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M05-L16-diagnostico-y-descargas.md</code></li>
+</ul>
+<hr />
+<h3 id="m06--hmi-con-wincc-unified">M06 — HMI con WinCC Unified</h3>
+<h4 id="l17-primera-hmi-wincc-unified-conectada-a-plcsim">L17. Primera
+HMI WinCC Unified conectada a PLCSIM</h4>
+<ul>
+<li><strong>Objetivo</strong>: agregar un panel Unified, configurar la
+conexión con la PLC, crear tags y una pantalla de operación, y simular
+HMI + PLC en la PC.</li>
+<li><strong>Prerrequisitos</strong>: L08, L14.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: arrancar primero la simulación
+de WinCC Unified y después PLCSIM; operar la banda desde el navegador
+(https://localhost) y ver el efecto en la CPU simulada.</li>
+<li><strong>Práctica</strong>: pantalla principal de la estación con
+estados, botones de marcha/paro y nivel del tanque, ligada al DB de
+interfaz HMI.</li>
+<li><strong>Errores comunes previstos</strong>: arrancar las
+simulaciones en orden inverso; ligar la HMI a marcas o entradas físicas
+en vez de a un DB de interfaz; botones que escriben 1 sin regresarlo a
+0; tags HMI renombrados que ya no coinciden; no configurar usuario y no
+poder entrar al runtime.</li>
+<li><strong>Quiz</strong>: orden de arranque de la simulación; qué pasa
+sin licencia de runtime; por qué un DB de interfaz HMI; diferencia entre
+tag HMI interno y externo; ciclo de adquisición.</li>
+<li><strong>Fuentes previstas</strong>: S06 ([fuente única] orden de
+arranque y modo demo), S01, S03, H05, B01.</li>
+<li><strong>Bee</strong>: cap. 9, págs. 256-270 (entorno HMI; en Bee con
+Comfort Panel); cap. 14, págs. 360-369 (conexiones, simular una HMI
+Unified).</li>
+<li><strong>Hegamurl</strong>: H05 "HMI/TP Integration" (Comfort, V15),
+04:23 (conexión), 06:22 (tags), 11:18-13:13 (eventos de botón), 17:15
+(campo E/S), 22:15-26:21 (simulación con PLCSIM). Diferencias con
+Unified señaladas en la lección.</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M06-L17-hmi-unified-primera-pantalla.md</code></li>
+</ul>
+<h4 id="l18-navegación-plantillas-y-faceplates-ligados-a-udt">L18.
+Navegación, plantillas y faceplates ligados a UDT</h4>
+<ul>
+<li><strong>Objetivo</strong>: diseñar una navegación clara (pantallas,
+popups) y crear un faceplate reutilizable para el objeto estándar
+(válvula/banda) ligado a su UDT.</li>
+<li><strong>Prerrequisitos</strong>: L17, L09.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: abrir el faceplate de cada
+válvula desde la pantalla principal y operar cada instancia de forma
+independiente.</li>
+<li><strong>Práctica</strong>: estructura de pantallas de la estación
+(Principal, Manual, Recetas, Alarmas, Diagnóstico) y faceplate de
+válvula con modos Auto/Manual.</li>
+<li><strong>Errores comunes previstos</strong>: copiar y pegar objetos
+en vez de faceplate; faceplates con tags fijos en lugar de interfaz;
+navegación sin regreso; demasiada información por pantalla; ignorar la
+diferencia de faceplates Comfort vs Unified.</li>
+<li><strong>Quiz</strong>: qué es un faceplate y su interfaz; cómo se
+liga a un UDT; ventajas de una plantilla de pantalla; cómo se cambia de
+pantalla en Unified.</li>
+<li><strong>Fuentes previstas</strong>: S01 (faceplates y thresholds en
+Unified V21), S03 (propiedad "Aussetzbar" de faceplates), B01, K05 (HMI
+después de PLC). Menús de Unified: verificar en Fase 2.</li>
+<li><strong>Bee</strong>: cap. 10, págs. 272-290 (propiedades, eventos,
+scripts); cap. 11, págs. 292-304 (faceplates V17); cap. 12, págs.
+306-310 (navegación).</li>
+<li><strong>Hegamurl</strong>: H05, 14:14 (switch) y 20:13 (tags HMI);
+H26 "HMI Faceplates Part 3 - UDT implementation" [minuto no
+verificado].</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M06-L18-navegacion-y-faceplates.md</code></li>
+</ul>
+<h4
+id="l19-alarmas-discretas-analógicas-clases-y-alarmas-desde-el-plc">L19.
+Alarmas: discretas, analógicas, clases y alarmas desde el PLC</h4>
+<ul>
+<li><strong>Objetivo</strong>: configurar alarmas discretas y
+analógicas, clases y acuse en Unified, usar los nuevos objetos de V21
+(alarm indicator, alarm line) y entender las alarmas generadas desde el
+PLC.</li>
+<li><strong>Prerrequisitos</strong>: L17.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: provocar atasco, nivel alto y
+falla de módulo; verificar llegada, acuse y salida de cada alarma en el
+runtime simulado.</li>
+<li><strong>Práctica</strong>: catálogo de alarmas de la estación
+(texto, clase, causa, acción para el operador) y su configuración.</li>
+<li><strong>Errores comunes previstos</strong>: textos de alarma
+inútiles ("Error 3"); una sola clase para todo; alarmas que no se pueden
+acusar o que se acusan solas; bits de alarma reutilizados; no distinguir
+advertencia y falla.</li>
+<li><strong>Quiz</strong>: diferencia alarma discreta y analógica; qué
+define una clase de alarma; qué tipos de datos acepta una alarma
+discreta en V21; qué muestra un alarm indicator; qué es una alarma
+generada en el PLC.</li>
+<li><strong>Fuentes previstas</strong>: S01 (alarm indicator, alarm
+line, alarmas discretas con enteros, thresholds), S03 (notas de alarmas
+en Unified), H06, B01 (supervisiones ProDiag/PLC-driven).</li>
+<li><strong>Bee</strong>: cap. 12, págs. 310-330 (controles de alarma,
+clases, alarm tags, alarmas desde PLC, supervisiones).</li>
+<li><strong>Hegamurl</strong>: H06 "HMI Easy Alarms" (Comfort, V15),
+03:27-04:26 (alarmas discretas), 06:30 (clase), 12:23 (acuse),
+13:18-16:24 (analógicas).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M06-L19-alarmas-unified.md</code></li>
+</ul>
+<hr />
+<h3 id="m07--profinet-e-integración">M07 — PROFINET e integración</h3>
+<h4
+id="l20-profinet-básico-ip-nombre-de-dispositivo-gsdml-y-topología">L20.
+PROFINET básico: IP, nombre de dispositivo, GSDML y topología</h4>
+<ul>
+<li><strong>Objetivo</strong>: configurar una red PROFINET con un IO
+device (p. ej. ET 200SP), asignar IP y nombre de dispositivo, instalar
+un GSDML de terceros y entender la topología.</li>
+<li><strong>Prerrequisitos</strong>: L03.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: periferia descentralizada
+configurada en el proyecto; simular la falla de la estación (evento de
+hardware) y ver el diagnóstico (enlaza con L16). Lo que PLCSIM no
+reproduce (asignación real del nombre en el equipo) se explica con
+capturas y documentación.</li>
+<li><strong>Práctica</strong>: pasar las E/S de la estación a una ET
+200SP; instalar un GSDML de ejemplo (fabricante de variador o válvulas)
+y revisar su versión.</li>
+<li><strong>Errores comunes previstos</strong>: confundir dirección IP
+con nombre de dispositivo; nombres de dispositivo duplicados o que no
+coinciden con el proyecto; GSDML de versión equivocada; olvidar que
+PLCSIM no sustituye la puesta en marcha de red real.</li>
+<li><strong>Quiz</strong>: qué identifica a un IO device en PROFINET;
+partes del nombre de archivo GSDML; qué pasa si el nombre no coincide;
+qué se puede probar en PLCSIM y qué no.</li>
+<li><strong>Fuentes previstas</strong>: S15, S14, S20 (PROFINET en la
+progresión oficial), H03, H11, B01. Menús de asignación de nombre:
+"[pendiente confirmar en V21]".</li>
+<li><strong>Bee</strong>: cap. 14, págs. 360-364 (conexiones, Devices
+&amp; networks).</li>
+<li><strong>Hegamurl</strong>: H03, 02:25 (CPU con PN); H11, 00:57-01:55
+(falla de estación simulada).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M07-L20-profinet-basico.md</code></li>
+</ul>
+<h4 id="l21-comunicación-plc-plc-con-i-device">L21. Comunicación PLC-PLC
+con I-device</h4>
+<ul>
+<li><strong>Objetivo</strong>: configurar una CPU como I-device con
+áreas de transferencia, en el mismo proyecto y exportada como GSD para
+otro proyecto; conocer alternativas (PUT/GET, Open User Communication)
+solo a nivel de criterio.</li>
+<li><strong>Prerrequisitos</strong>: L20, L08.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: dos instancias de PLCSIM
+(estación de llenado + línea/supervisor) intercambiando estado y receta.
+Pendiente verificar en V21 que funcione con PLCSIM estándar; si no, se
+usará PLCSIM Advanced o se limitará a configuración + exportación (ver
+decisión D3).</li>
+<li><strong>Práctica</strong>: el supervisor envía la receta y recibe
+conteo y estado de la estación; exportar el I-device como GSD.</li>
+<li><strong>Errores comunes previstos</strong>: áreas de transferencia
+con longitudes distintas en ambos lados; confundir entradas y salidas
+desde el punto de vista de cada CPU; usar PUT/GET sin considerar
+seguridad; no documentar el mapa de intercambio.</li>
+<li><strong>Quiz</strong>: qué es un I-device; qué es un área de
+transferencia; cuándo exportar como GSD; ventajas del I-device frente a
+PUT/GET.</li>
+<li><strong>Fuentes previstas</strong>: S14, S15, H21, H09 (PLCSIM soft
+bus entre dispositivos simulados).</li>
+<li><strong>Bee</strong>: sin capítulo equivalente (Bee no cubre
+I-device); usar cap. 14, págs. 360-362 como repaso de conexiones.</li>
+<li><strong>Hegamurl</strong>: H21 "IO-Devices / PLC-PLC Communication"
+[minuto no verificado]; H09, 09:35 (PLCSIM soft bus).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M07-L21-plc-plc-i-device.md</code></li>
+</ul>
+<hr />
+<h3 id="m08--proyecto-final-y-portafolio">M08 — Proyecto final y
+portafolio</h3>
+<h4
+id="l22-especificación-arquitectura-y-plan-de-pruebas-del-proyecto-final">L22.
+Especificación, arquitectura y plan de pruebas del proyecto final</h4>
+<ul>
+<li><strong>Objetivo</strong>: escribir la especificación funcional de
+la estación, cerrar la arquitectura de software y ejecutar un plan de
+pruebas completo en PLCSIM.</li>
+<li><strong>Prerrequisitos</strong>: L10, L15, L19 (idealmente
+L21).</li>
+<li><strong>Ejemplo en PLCSIM</strong>: ejecución del plan de pruebas
+completo (secuencias de L14 + Trace de L15 + fallas de L16 + HMI de M06)
+con registro de resultados.</li>
+<li><strong>Práctica</strong>: documento de especificación (alcance,
+lista de E/S, máquina de estados, modos, alarmas, interbloqueos),
+diagrama de arquitectura de bloques y matriz de pruebas con
+evidencia.</li>
+<li><strong>Errores comunes previstos</strong>: especificar después de
+programar; pruebas sin criterio de aceptación; no probar paro/reinicio a
+mitad de ciclo; tratar el paro de emergencia como función de seguridad
+hecha en lógica estándar (fuera de alcance; se documenta como
+limitación).</li>
+<li><strong>Quiz</strong>: qué debe contener una especificación
+funcional; qué es un criterio de aceptación; cómo se documenta una
+prueba; por qué el paro de emergencia real necesita tecnología de
+seguridad.</li>
+<li><strong>Fuentes previstas</strong>: S10, S09, K03, K04, S20, B01,
+H12 (fallas típicas que una revisión debe atrapar).</li>
+<li><strong>Bee</strong>: cap. 6, págs. 184-211 (planeación de
+interfaces estándar); cap. 15, págs. 394-400 (documentación y
+soporte).</li>
+<li><strong>Hegamurl</strong>: H10, 10:28-12:25 (secuencias de
+inicialización para pruebas repetibles).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M08-L22-proyecto-final-especificacion-y-pruebas.md</code></li>
+</ul>
+<h4
+id="l23-portafolio-en-github-simatic-sd-readme-diagramas-y-video-demo">L23.
+Portafolio en GitHub: SIMATIC SD, README, diagramas y video demo</h4>
+<ul>
+<li><strong>Objetivo</strong>: publicar el proyecto en GitHub de forma
+profesional, usando la exportación de texto SIMATIC SD de V21 para que
+el código sea legible y versionable, más el archivo .zap como
+respaldo.</li>
+<li><strong>Prerrequisitos</strong>: L22.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: grabación del video demo con
+PLCSIM + HMI Unified simulada ejecutando el ciclo y una falla.</li>
+<li><strong>Práctica</strong>: repositorio con README, diagrama de
+arquitectura, lista de E/S, máquina de estados (mermaid), resultados de
+pruebas, manual de operador HMI, fuentes SIMATIC SD
+(<code>.s7dcl</code>/<code>.s7res</code>) y enlace al video.</li>
+<li><strong>Errores comunes previstos</strong>: subir solo el archivo
+binario del proyecto (nadie lo puede leer sin TIA); subir licencias,
+claves o librerías de terceros; README sin instrucciones para
+reproducir; commits sin mensaje útil; no anotar la versión exacta de
+TIA.</li>
+<li><strong>Quiz</strong>: qué archivos genera SIMATIC SD por bloque;
+qué lenguajes exporta V21 en SIMATIC SD; qué no debe ir en el
+repositorio; qué debe tener el README para un reclutador.</li>
+<li><strong>Fuentes previstas</strong>: S01 (SIMATIC SD V21), S02 y S04
+(V21.1 agrega hardware), S03 (preparar para SIMATIC SD al actualizar),
+H15, K03.</li>
+<li><strong>Bee</strong>: cap. 15, pág. 399 (archivo de
+documentación).</li>
+<li><strong>Hegamurl</strong>: H15, 01:25 (archivar proyecto para
+respaldo).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M08-L23-portafolio-github.md</code></li>
+</ul>
+<hr />
+<h3 id="m09--ia-en-automatización-flujo-seguro-de-solo-lectura">M09 — IA
+en automatización (flujo seguro de solo lectura)</h3>
+<h4
+id="l24-mcp-tia-portal-openness-talk2tia-y-eigen-engineering-agent-qué-son-y-qué-riesgos-tienen">L24.
+MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering Agent: qué son y
+qué riesgos tienen</h4>
+<ul>
+<li><strong>Objetivo</strong>: explicar la cadena modelo de IA → cliente
+MCP → servidor MCP (Talk2Tia) → API Openness → TIA Portal, comparar con
+la oferta oficial de Siemens (Eigen Engineering Agent, antes Engineering
+Copilot TIA) y analizar riesgos.</li>
+<li><strong>Prerrequisitos</strong>: L22.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: ninguno ejecutable; análisis de
+un caso documentado: el video de Hegamurl donde la IA genera SCL para
+una estación simulada y comete errores (botones NC, condición de
+carrera).</li>
+<li><strong>Práctica</strong>: matriz de riesgos (qué puede hacer cada
+herramienta: leer, escribir, compilar, descargar; quién lo publica;
+licencia; requisitos) y política personal de uso de IA para
+ingeniería.</li>
+<li><strong>Errores comunes previstos</strong>: creer que el código
+generado "ya funciona" porque compila; dar a la IA acceso de escritura y
+descarga; conectar el servidor a una red con CPU reales; confiar en
+descripciones de herramientas de servidores no confiables; no leer la
+licencia y el aviso de responsabilidad; olvidar cancelar una prueba que
+se convierte en suscripción anual.</li>
+<li><strong>Quiz</strong>: qué es MCP y sus tres primitivas; qué
+requisito de Windows exige Openness; qué incluye y qué excluye el perfil
+de solo lectura de Talk2Tia; quién publica Talk2Tia y bajo qué licencia;
+qué ofrece el Eigen Engineering Agent y cómo se obtiene.</li>
+<li><strong>Fuentes previstas</strong>: O03, S07, S08, O01, O02, S18,
+S01, S04, K06, H12, O04.</li>
+<li><strong>Bee</strong>: sin equivalente (libro anterior a estas
+herramientas).</li>
+<li><strong>Hegamurl</strong>: H12 "FREE AI-Code Generation", 01:30
+(lista de E/S como contexto), 13:03 (la IA no consideró paros NC), 17:03
+(condición de carrera), 17:34 ("no es un reemplazo completo").</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M09-L24-ia-mcp-openness-talk2tia.md</code></li>
+</ul>
+<h4
+id="l25-laboratorio-seguro-análisis-de-solo-lectura-con-talk2tia-sobre-una-copia-en-plcsim">L25.
+Laboratorio seguro: análisis de solo lectura con Talk2Tia sobre una
+copia en PLCSIM</h4>
+<ul>
+<li><strong>Objetivo</strong>: ejecutar un flujo de IA de solo lectura
+que revise el proyecto final (estructura, guía de estilo, referencias
+cruzadas, comparación online con PLCSIM) sin posibilidad de escribir ni
+descargar, con revisión humana de cada propuesta.</li>
+<li><strong>Prerrequisitos</strong>: L24, L15.</li>
+<li><strong>Ejemplo en PLCSIM</strong>: la IA lee bloques y tags de la
+copia del proyecto, consulta la comparación online contra la instancia
+de PLCSIM y produce un reporte; el alumno decide qué corregir, lo
+corrige a mano en la copia y lo prueba en PLCSIM.</li>
+<li><strong>Práctica</strong> (flujo seguro, obligatorio):
+<ol type="1">
+<li>Recuperar el .zap del proyecto final en una carpeta separada ("copia
+para IA"); el original no se abre durante el laboratorio.</li>
+<li>PC sin conexión a redes con CPU reales; la interfaz online del
+proyecto apunta solo a PLCSIM.</li>
+<li>Talk2Tia con <code>"profile": "readonly"</code> y además
+<code>"deny": ["plc_download"]</code> como segunda barrera; sin sección
+<code>plcs</code> (ninguna IP real para la Web API); verificar con
+<code>talk2tia --doctor</code>.</li>
+<li>Pedir a la IA análisis, nunca cambios: revisión de nombres contra la
+guía de estilo, escrituras múltiples, bloques sin comentario,
+diferencias online/offline.</li>
+<li>Cada hallazgo se revisa a mano; los cambios los hace el alumno en la
+copia, se prueban en PLCSIM y se registran en el repositorio con su
+commit.</li>
+<li>Bitácora: qué preguntó, qué respondió la IA, qué se aceptó o rechazó
+y por qué.</li>
+</ol></li>
+<li><strong>Errores comunes previstos</strong>: usar el perfil completo
+"para ir más rápido"; olvidar que el perfil de solo lectura sí permite
+ir online (por eso el destino debe ser solo PLCSIM); abrir el proyecto
+original; aceptar el reporte sin verificarlo; compartir proyectos de
+clientes con servicios de IA externos.</li>
+<li><strong>Quiz</strong>: cuáles son las dos barreras que impiden la
+descarga en la configuración del laboratorio; por qué se trabaja sobre
+una copia recuperada; qué hace <code>talk2tia --doctor</code>; qué
+principio de MCP exige consentimiento antes de invocar herramientas; qué
+evidencia queda en el repositorio.</li>
+<li><strong>Fuentes previstas</strong>: O01, O02 ([fuente única]
+detalles del perfil), O03, S07, S08, H12, S06/S05 (simulación como
+destino).</li>
+<li><strong>Bee</strong>: sin equivalente.</li>
+<li><strong>Hegamurl</strong>: H12, 08:48-10:39 (importación de fuente
+externa y generación de bloques: lo que en este laboratorio NO se hace
+con IA, se hace a mano).</li>
+<li><strong>Archivo</strong>:
+<code>modulos/M09-L25-laboratorio-ia-solo-lectura.md</code></li>
+</ul>
+<hr />
+<h2 id="5-proyecto-final">5. Proyecto final</h2>
+<h3
+id="máquina-propuesta-estación-de-llenado-y-tapado-de-botellas">Máquina
+propuesta: estación de llenado y tapado de botellas</h3>
+<p>Elegida porque combina todo el alcance sin hardware y se parece a lo
+que una integradora entrega en México (alimentos y bebidas, cosmética,
+farmacéutica):</p>
+<ul>
+<li><strong>Discretas</strong>: banda transportadora (motor), stopper,
+sensores de presencia B1-B3, cilindro de tapado con sensores de fin de
+carrera, botones de marcha/paro/reset, selector Manual/Auto, señal de
+paro de emergencia (simulada como entrada estándar; se documenta que una
+máquina real exige tecnología de seguridad, fuera de alcance).</li>
+<li><strong>Analógicas</strong>: nivel del tanque (escalado en SCL),
+tiempo o volumen de llenado por receta.</li>
+<li><strong>Estructura</strong>: <code>FB_Conveyor</code>,
+<code>FB_Valve</code>, <code>FB_Capper</code>, <code>FB_Tank</code> como
+objetos estándar con UDT; secuencia principal como máquina de estados
+con estados con nombre.</li>
+<li><strong>HMI Unified</strong>: pantallas Principal, Manual, Recetas,
+Alarmas y Diagnóstico; faceplates; alarmas con clases.</li>
+<li><strong>Red</strong>: E/S en una ET 200SP por PROFINET; I-device con
+un "supervisor de línea" (sujeto a la decisión D3).</li>
+<li><strong>Diagnóstico</strong>: OB de error, buffer, alarmas por falla
+de módulo/estación simulada.</li>
+</ul>
+<h3 id="entregables-de-portafolio-repositorio-github">Entregables de
+portafolio (repositorio GitHub)</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Entregable</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>README</td>
+<td>Qué hace la máquina, versión exacta de TIA/PLCSIM, cómo reproducir
+la simulación, capturas, enlace al video.</td>
+</tr>
+<tr class="even">
+<td>Diagrama de arquitectura</td>
+<td>Bloques (OB/FB/FC/DB/UDT) y flujo de datos PLC-HMI-supervisor
+(mermaid).</td>
+</tr>
+<tr class="odd">
+<td>Lista de E/S</td>
+<td>Tabla con tag, dirección, tipo, descripción y estado eléctrico
+normal.</td>
+</tr>
+<tr class="even">
+<td>Máquina de estados</td>
+<td>Diagrama mermaid + tabla de transiciones y salidas por estado.</td>
+</tr>
+<tr class="odd">
+<td>Pruebas en PLCSIM</td>
+<td>Matriz de casos con criterio de aceptación, resultado y evidencia
+(secuencias, Trace, capturas).</td>
+</tr>
+<tr class="even">
+<td>Manual de operador HMI</td>
+<td>Pantallas, modos, alarmas y qué hacer ante cada una.</td>
+</tr>
+<tr class="odd">
+<td>Código fuente</td>
+<td>Exportación SIMATIC SD (<code>.s7dcl</code>/<code>.s7res</code>) de
+bloques y tipos + .zap del proyecto como respaldo.</td>
+</tr>
+<tr class="even">
+<td>Bitácora de IA</td>
+<td>Resultado del laboratorio L25 (qué se aceptó/rechazó).</td>
+</tr>
+<tr class="odd">
+<td>Video demo</td>
+<td>3-5 minutos: ciclo normal, falla y recuperación, alarmas en la
+HMI.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6-supuestos-y-decisiones-abiertas-para-tu-aprobación">6.
+Supuestos y decisiones abiertas (para tu aprobación)</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Tema</th>
+<th>Opciones</th>
+<th>Recomendación</th>
+<th>Por qué / qué falta verificar</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D1</td>
+<td>CPU de referencia</td>
+<td>(a) S7-1500 (p. ej. CPU 1511-1 PN) · (b) S7-1200 G2 (p. ej. 1214C) ·
+(c) ambas</td>
+<td>(a) S7-1500 como base, con recuadros de diferencias para S7-1200
+G2</td>
+<td>"Keep actual values" de V21 exige S7-1500 FW V4.1 (S01); el
+diagnóstico Web API de Talk2Tia soporta S7-1500/G2/PLCSIM Advanced
+(O02); PLCSIM V21 simula ambas (S05, S17). Falta confirmar qué firmware
+de CPU ofrece V21 para el modelo elegido.</td>
+</tr>
+<tr class="even">
+<td>D2</td>
+<td>HMI</td>
+<td>(a) WinCC Unified (Unified Comfort Panel o PC) · (b) WinCC Comfort
+clásico</td>
+<td>(a) Unified como línea principal; Comfort solo como nota para
+mantenimiento de equipos existentes</td>
+<td>Siemens dedica V21/V21.1 a facilitar la transición a Unified (S01,
+S02); Comfort sigue en V21 (S03). Bee y Hegamurl usan Comfort, así que
+el curso marcará diferencias. La simulación de Unified requiere el
+runtime Unified instalado; sin licencia corre en modo demo (S06).</td>
+</tr>
+<tr class="odd">
+<td>D3</td>
+<td>Simulador</td>
+<td>(a) S7-PLCSIM (incluido con STEP 7 según Hegamurl) · (b) S7-PLCSIM
+Advanced</td>
+<td>(a) en todo el curso; (b) opcional solo para L21 (si I-device entre
+instancias no funciona en PLCSIM estándar) y para diagnóstico Web API en
+L25</td>
+<td>No verificado: licencia de PLCSIM V21 (solo H02/H09) y comunicación
+I-device entre dos PLCSIM estándar. PLCSIM Advanced V8.0 con G2 es
+[fuente única] (S21).</td>
+</tr>
+<tr class="even">
+<td>D4</td>
+<td>Versión de TIA</td>
+<td>(a) V21 · (b) V21.1</td>
+<td>(b) V21.1 si es lo que ofrece el trial; el curso marca lo que sea
+exclusivo de V21.1</td>
+<td>V21.1 es la versión vigente desde nov-2026 (S04). Talk2Tia declara
+V21; Openness dice que apps V21 corren en V21.1 (S07), sin confirmación
+del autor. Si Talk2Tia no funciona en V21.1, L25 se hará con V21 o se
+limitará a la parte conceptual.</td>
+</tr>
+<tr class="odd">
+<td>D5</td>
+<td>Licencias</td>
+<td>(a) Trial de 21 días · (b) Licencia de empresa/escuela (SCE) · (c)
+Comprar</td>
+<td>Planear el curso en bloques: hacer M01-M05 con trial y reservar el
+resto para cuando tengas acceso estable, o conseguir licencia por la
+integradora o la universidad</td>
+<td>El trial de V21.1 de 21 días solo se confirmó por buscador; no se
+verificó si incluye la opción TIA Portal Openness (necesaria para
+Talk2Tia). Las licencias de prueba son para uso no productivo.</td>
+</tr>
+<tr class="even">
+<td>D6</td>
+<td>Tamaño del curso</td>
+<td>25 lecciones / 9 módulos (la guía Deep sugiere 12-18 lecciones y 4-7
+módulos; el brief permite 18-26)</td>
+<td>Mantener 25</td>
+<td>El alcance pide 9 áreas distintas (fundamentos, Ladder, estructura,
+SCL, HMI, diagnóstico, redes, proyecto, IA). Agruparlas en 7 módulos
+mezclaría temas que se evalúan por separado.</td>
+</tr>
+<tr class="odd">
+<td>D7</td>
+<td>Idioma de la interfaz</td>
+<td>TIA en inglés · TIA en español</td>
+<td>Inglés, con términos en español en el texto</td>
+<td>Así se usa en la industria en México y coincide con Bee y
+Hegamurl.</td>
+</tr>
+<tr class="even">
+<td>D8</td>
+<td>Safety</td>
+<td>Mencionar · Profundizar</td>
+<td>Solo mencionar (paro de emergencia como señal estándar simulada, con
+advertencia)</td>
+<td>Fuera de alcance por el brief.</td>
+</tr>
+<tr class="odd">
+<td>D9</td>
+<td>GRAPH</td>
+<td>Demostración en L10 · Lección propia</td>
+<td>Solo demostración</td>
+<td>La máquina de estados con CASE es más portable y legible para el
+alumno que viene de Rockwell; GRAPH se ve en Bee cap. 5 y Hegamurl
+H08.</td>
+</tr>
+<tr class="even">
+<td>D10</td>
+<td>Simulación 3D (Factory I/O u otras)</td>
+<td>Incluir · Excluir</td>
+<td>Excluir</td>
+<td>No se investigó; Hegamurl la usa en H12, pero no es necesaria para
+los criterios de éxito.</td>
+</tr>
+<tr class="odd">
+<td>D11</td>
+<td>Máquina del proyecto final</td>
+<td>Estación de llenado y tapado · otra (p. ej. clasificadora por color,
+mezcladora)</td>
+<td>Estación de llenado y tapado</td>
+<td>Cubre discretas, analógicas, secuencia, recetas, alarmas y red. Se
+acepta cambiarla si prefieres una máquina parecida a la de la
+integradora a la que aplicarás.</td>
+</tr>
+<tr class="even">
+<td>D12</td>
+<td>Requisitos de PC</td>
+<td>—</td>
+<td>Windows 10/11 x64</td>
+<td>No se leyeron los requisitos de sistema de V21; se verificarán en
+L01.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3
+id="decisiones-finales-aprobadas-por-el-usuario-2026-12-21">Decisiones
+finales aprobadas por el usuario (2026-12-21)</h3>
+<ul>
+<li><strong>Aprobado</strong>: inventario, skill tree y temario
+("aprobado, sigue"), con D1, D3 y D6-D12 como se propusieron.</li>
+<li><strong>D2 (cambio)</strong>: Unified sigue como HMI principal y se
+agrega la lección puente <strong>L19A. Puente a WinCC Comfort: mantener
+y modificar Comfort Panels en planta</strong>
+(<code>modulos/M06-L19A-puente-wincc-comfort.md</code>, prerrequisitos
+L17-L19). Total: 26 lecciones.</li>
+<li><strong>D4 (cambio)</strong>: el curso se basa en <strong>TIA Portal
+V21</strong>, no V21.1: es la versión instalada del usuario y la única
+que declara Talk2Tia. Lo exclusivo de V21.1 se menciona como "disponible
+en V21.1, no en tu V21".</li>
+<li><strong>D1 (cambio)</strong>: la licencia del usuario es
+<strong>STEP 7 Basic</strong>, así que la CPU de referencia pasa a ser
+<strong>S7-1200 G2</strong> (CPU 1214C G2). Lo exclusivo de S7-1500 se
+marca como tal.</li>
+<li><strong>D2 (ajuste por licencia)</strong>: la HMI se define según lo
+que cubra WinCC Basic en V21 (a verificar: Basic Panels / Unified Basic
+Panels); L19A se mantiene.</li>
+<li><strong>D4 (corrección final)</strong>: el entorno real del usuario
+es <strong>TIA Portal V20 + S7-PLCSIM V20 + STEP 7 Basic</strong>. El
+curso se ejecuta en V20 y marca en cada lección qué cambia en V21
+(recuadros "En V21:"). L25 queda condicionada a instalar V21 (Talk2Tia
+solo V21).</li>
+<li><strong>D1/D2/D5 (corrección final de licencias)</strong>: el
+usuario tiene todas las ediciones (STEP 7 Professional, WinCC
+Comfort/Unified, S7-PLCSIM). CPU base S7-1500 con recuadros para S7-1200
+G2; HMI Unified Comfort; L19A práctica completa con Comfort Panel. D4
+(versión) en espera de confirmación.</li>
+<li><strong>D5 (cambio)</strong>: el usuario tiene <strong>licencia
+completa de TIA Portal V21</strong> (no trial). Se eliminan las
+consideraciones de vencimiento; L01 revisa qué productos cubre la
+licencia y que la opción Openness esté instalada.</li>
+</ul>
+<p>Fase 1 lista para revisión. Cuando escribas "aprobado, sigue" (con
+los cambios que quieras en las decisiones D1-D12), se escriben las
+lecciones en <code>modulos/</code>, una por archivo.</p>

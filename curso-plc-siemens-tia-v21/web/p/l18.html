@@ -1,0 +1,543 @@
+<blockquote>
+<p>Módulo M06 · Prerrequisitos: L09, L13, L17 · Duración estimada: 4 h ·
+Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM
+V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ul>
+<li>Diseñar la estructura de pantallas de la estación (Principal,
+Manual, Recetas, Alarmas, Diagnóstico) con navegación de ida y
+regreso.</li>
+<li>Crear un faceplate (<code>FP_Valve</code>) cuya interfaz es el PLC
+data type <code>typeValve</code> de L09.</li>
+<li>Abrir el faceplate como ventana emergente (pop-up) y operar cada
+instancia de forma independiente.</li>
+<li>Revisar una pantalla con una lista de calidad antes de
+entregarla.</li>
+</ul>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L09: <code>typeValve</code> con secciones <code>cmd</code>,
+<code>sts</code>, <code>par</code>, <code>flt</code> y
+<code>FB_Valve</code> con InOut de ese tipo.</li>
+<li>L13: librería de proyecto y tipos versionados (aquí la usas desde el
+lado HMI).</li>
+<li>L17: <code>HMI_Estacion</code> (MTP700 Unified Comfort) simulando
+junto con PLCSIM y <code>PLC_Estacion</code> (CPU 1511-1 PN).</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>En L09 hiciste un objeto estándar en la PLC: un FB, un UDT, una
+instancia por equipo. Si en la HMI copias y pegas el mismo grupo de
+botones para cada válvula y cambias tags a mano, perdiste la mitad del
+beneficio: un cambio de diseño se vuelve N cambios, y uno se te olvida.
+El faceplate es la contraparte HMI del objeto estándar: <strong>un tipo,
+muchas instancias, una sola interfaz.</strong></p>
+<p>La navegación es la otra cara: el operador debe llegar en dos toques
+a cualquier pantalla y siempre poder regresar. Si se pierde, llama a
+mantenimiento, y mantenimiento te llama a ti.</p>
+<h2 id="qué-es-un-faceplate-en-wincc-unified-v21">Qué es un faceplate en
+WinCC Unified V21</h2>
+<p>Según Siemens (S58, "Basics of faceplates"):</p>
+<ul>
+<li>Un faceplate es un grupo definido por el usuario de objetos de
+visualización y operación, una "pantalla pequeña" reutilizable, también
+llamada <strong>HMI block</strong>. Conviene para objetos de planta
+repetidos con la misma estructura de datos: válvulas, motores,
+tanques.</li>
+<li>Sigue el modelo <strong>tipo/instancia</strong>: el tipo de
+faceplate se crea en la <strong>librería de proyecto</strong> (project
+library), se versiona y se administra ahí; la instancia es un
+<strong>faceplate container</strong> que colocas en la pantalla y que
+queda ligado a la versión de la que se creó.</li>
+<li>Tiene interfaces para <strong>tags</strong> (por ejemplo, tags de
+PLC y tipos de datos de usuario), <strong>propiedades</strong>
+(interface properties) y <strong>eventos</strong> (interface events).
+Los tags locales pasan información dentro del faceplate.</li>
+<li>Cambiar una versión del faceplate afecta de inmediato a todas las
+instancias de esa versión.</li>
+<li>Soporta scripts, de modo que un faceplate puede abrir otro en una
+ventana emergente.</li>
+</ul>
+<p>Dispositivos: la página "Device dependency of faceplates" de V21
+lista como compatibles "Panels / WinCC Runtime Advanced", "SIMATIC
+Unified Panels" y "SIMATIC WinCC Unified PC", y dice que la
+funcionalidad depende de la versión de dispositivo más baja del tipo
+(S58). Tu MTP700 Unified Comfort es un SIMATIC Unified Panel, así que el
+faceplate aplica directamente. La página no distingue entre Unified
+Basic y Unified Comfort; si usas el MTP700 Unified Basic alternativo, la
+inclusión es una interpretación [no verificado explícitamente para
+Unified Basic].</p>
+<blockquote>
+<p>Bee (cap. 11) y Hegamurl (H26) muestran faceplates en WinCC clásico.
+En Unified el concepto tipo/instancia/versiones es el mismo, pero
+cambian el editor ("Faceplate types"), la forma de abrir pop-ups
+(scripts JavaScript) y la propiedad de suspender faceplates no visibles
+(S03).</p>
+</blockquote>
+<h2 id="ligar-el-faceplate-al-plc-data-type">Ligar el faceplate al PLC
+data type</h2>
+<p>Procedimiento documentado por Siemens en V21 (S58, "Using a PLC user
+data type (RT Unified)"):</p>
+<p><strong>Requisitos:</strong> controlador S7-1200 o S7-1500
+configurado (tu 1511-1 PN cumple), HMI configurada, al menos un PLC data
+type y un tag de PLC basado en él, el tipo de faceplate abierto y una
+pantalla creada.</p>
+<ol type="1">
+<li>Arrastra el PLC data type (<code>typeValve</code>) desde el árbol a
+la carpeta <strong>"Types"</strong> de la librería de proyecto. Así el
+UDT queda versionado (enlaza con L13).</li>
+<li>Crea el tag de PLC con tipo <code>typeValve</code>.</li>
+<li>En el editor <strong>"HMI tags"</strong>, crea un tag HMI, elige la
+conexión a la PLC en "Connection" y lígalo al tag de PLC basado en el
+UDT.</li>
+<li>En el editor <strong>"Faceplate types"</strong>, pestaña
+<strong>"Tag interface"</strong>, crea un tag de interfaz con tipo
+<strong>"PLCUDT"</strong> y en "User data type structure" elige
+<code>typeValve</code> de la librería (o arrastra la versión del UDT a
+"<Add>").</li>
+<li>Libera (release) el tipo de faceplate.</li>
+<li>Inserta la instancia en la pantalla y, en el Inspector,
+<strong>"Properties &gt; Properties &gt; Miscellaneous &gt;
+Interfaces"</strong>, asigna el tag HMI en la columna "Static
+value".</li>
+</ol>
+<p>Cadena resultante: tag de PLC → tag HMI → instancia del
+faceplate.</p>
+<p>Reglas y avisos de Siemens (S58):</p>
+<ul>
+<li>No uses más de una versión de un mismo PLC data type dentro de un
+tipo de faceplate.</li>
+<li>Si cambias la versión del UDT, la versión ligada en el faceplate
+<strong>no</strong> se actualiza sola: usa "Clean up inconsistencies" en
+el menú contextual del tipo, o actualiza la versión del UDT en la
+interfaz de tags y libera.</li>
+<li>Si pones el UDT "In test", el faceplate pasa a "In progress"; al
+liberar el UDT revisa la referencia.</li>
+<li>UDT grandes o muy anidados vuelven lento asignar el UDT y abrir el
+faceplate.</li>
+</ul>
+<h3 id="dónde-viven-las-estructuras-typevalve">Dónde viven las
+estructuras typeValve</h3>
+<p>Para que el patrón sea limpio, las estructuras de cada válvula viven
+en <code>DB_Hmi</code> y se pasan al InOut de su
+<code>FB_Valve</code>:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Tag en <code>DB_Hmi</code></th>
+<th>Tipo</th>
+<th>Conectado a</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>valveFill</code></td>
+<td><code>typeValve</code></td>
+<td>InOut de <code>instFillValve</code> (<code>FB_Valve</code>) dentro
+de <code>FB_Station</code>; salida física
+<code>fillValveOpen</code></td>
+</tr>
+<tr class="even">
+<td><code>valveTest</code></td>
+<td><code>typeValve</code></td>
+<td>Segunda instancia solo para validar el faceplate (opcional; puedes
+borrarla después)</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="scl"><code>// Dentro de FB_Station: la multiinstancia recibe la estructura de la HMI por InOut
+#instFillValve(valve := &quot;DB_Hmi&quot;.valveFill);
+&quot;fillValveOpen&quot; := &quot;DB_Hmi&quot;.valveFill.sts.isOpen;</code></pre>
+<p>(Los nombres de los miembros, como <code>sts.isOpen</code>, son los
+de tu <code>typeValve</code> de L09; ajústalos. Si en L09 pasaste la
+estructura desde otro DB, mantén tu diseño: lo importante es que la HMI
+vea una estructura <code>typeValve</code> por equipo.)</p>
+<h2 id="faceplate-como-ventana-emergente">Faceplate como ventana
+emergente</h2>
+<p>Siemens documenta en V21 dos formas (S58, "Configure faceplate as
+pop-up"):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Desde</th>
+<th>Función</th>
+<th>Cierre</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fuera de un tipo de faceplate (p. ej., un botón en la pantalla
+<code>Main</code>)</td>
+<td><code>UI.OpenFaceplateInPopup(...)</code> con tipo y versión
+completa (puntos y espacios cambiados por guion bajo), título y el
+parámetro con los tags e interfaces</td>
+<td>Botón con <code>po.Close()</code>; por defecto la ventana se queda
+abierta hasta cerrarla o hasta salir del runtime, salvo que actives el
+cierre al salir de la pantalla</td>
+</tr>
+<tr class="even">
+<td>Dentro de un tipo (un faceplate pequeño abre su detalle)</td>
+<td><code>Faceplate.OpenFaceplateInPopup(...)</code>; ambos tipos deben
+tener tags e interfaces con los mismos nombres y tipos</td>
+<td><code>Faceplate.Close()</code>; por defecto se cierra al salir del
+faceplate o de la pantalla</td>
+</tr>
+</tbody>
+</table></div>
+<p>El evento del objeto se configura en "Properties &gt; Events" con
+"Convert function to script". Restricciones: solo están disponibles en
+runtime las versiones de faceplate usadas en el dispositivo; nombres
+generados dinámicamente no se resuelven; no se pasan listas de gráficos
+(S58).</p>
+<p>Diseño recomendado para la estación: un faceplate pequeño
+<code>FP_ValveIcon</code> (símbolo con color por estado) en la pantalla
+<code>Main</code> que, al tocarlo, abre <code>FP_ValveDetail</code> como
+pop-up con modo Auto/Manual, botones Abrir/Cerrar y el bit de falla. No
+verifiqué los límites de configuración del MTP700 Unified Comfort
+(scripts, objetos por pantalla) en una fuente V21 [no verificado]:
+vigila los mensajes de compilación y, por criterio, usa scripts solo
+donde una función de sistema no alcance.</p>
+<blockquote>
+<p>Si usas el <strong>MTP700 Unified Basic</strong> alternativo: el
+manual V20 le da un límite de 50 scripts (S52) [verificado en V20,
+pendiente confirmar en V21]; cada pop-up y cada botón de navegación por
+script cuenta en ese presupuesto.</p>
+</blockquote>
+<h2 id="navegación">Navegación</h2>
+<p>Cambio de pantalla verificado en V21 (S58): en el botón, "Events"
+&gt; <strong>"Click left mouse button"</strong> &gt; "Add script"; en
+<strong>"Code templates &gt; HMIRuntime &gt; Screen"</strong> elige
+<strong>"Change base screen"</strong> y escribe el nombre de la pantalla
+destino.</p>
+<p>Estructura propuesta (decisión de diseño del curso, no de
+Siemens):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Pantalla</th>
+<th>Contenido</th>
+<th>Navega a</th>
+<th>Regreso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Main</code></td>
+<td>Estado, marcha/paro, nivel, contador, iconos de válvula y banda</td>
+<td>Todas</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>Manual</code></td>
+<td>Faceplates en modo manual, solo si <code>autoSel</code> = 0</td>
+<td><code>Main</code></td>
+<td>Botón "Inicio"</td>
+</tr>
+<tr class="odd">
+<td><code>Recipes</code></td>
+<td>Parámetros de <code>DB_Recipe</code></td>
+<td><code>Main</code></td>
+<td>Botón "Inicio"</td>
+</tr>
+<tr class="even">
+<td><code>Alarms</code></td>
+<td>Control de alarmas (L19)</td>
+<td><code>Main</code></td>
+<td>Botón "Inicio"</td>
+</tr>
+<tr class="odd">
+<td><code>Diagnostics</code></td>
+<td><code>DB_Diag</code> de L16, contador de fallas</td>
+<td><code>Main</code></td>
+<td>Botón "Inicio"</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para no repetir la barra de botones en cada pantalla, hazla un
+faceplate <code>FP_NavBar</code> y colócala igual en todas: un cambio,
+todas actualizadas. V21 también documenta "screen windows", historial de
+navegación y pantalla de inicio (títulos de S58: "Screen window",
+"Setting navigation history", "Defining the start screen"); no los
+detallo porque no leí esas páginas completas. Si usas el MTP700 Unified
+Basic alternativo, recuerda que admite 5 objetos de "Controls" por
+pantalla (S52, V20); si usas ventanas de pantalla, cuéntalas.</p>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<ol type="1">
+<li>Crea <code>FP_Valve</code> (o el par
+<code>FP_ValveIcon</code>/<code>FP_ValveDetail</code>) con interfaz
+<code>PLCUDT</code> = <code>typeValve</code>. Libera el tipo.</li>
+<li>Crea los tags HMI <code>valveFill</code> y <code>valveTest</code>
+ligados a <code>DB_Hmi</code>.</li>
+<li>En <code>Main</code>, coloca dos instancias y asigna cada tag en
+"Interfaces".</li>
+<li>Arranca la simulación (HMI primero, luego PLCSIM; L17). Pon
+<code>autoSel</code> = 0 en la SIM table.</li>
+<li>Abre el pop-up de <code>valveFill</code> y presiona "Abrir".
+<strong>Resultado esperado:</strong> <code>"DB_Hmi".valveFill.cmd</code>
+cambia, <code>FB_Valve</code> responde y <code>fillValveOpen</code> = 1;
+<code>valveTest</code> no cambia.</li>
+<li>Abre el pop-up de <code>valveTest</code> y comprueba lo inverso.
+<strong>Qué observar:</strong> dos instancias, un solo tipo, datos
+independientes.</li>
+<li>Navega <code>Main</code> → <code>Manual</code> → <code>Main</code> →
+<code>Diagnostics</code> → <code>Main</code>. <strong>Resultado
+esperado:</strong> siempre hay regreso.</li>
+<li>Cambia el color de "abierta" en el tipo, crea versión nueva y
+libera. <strong>Resultado esperado:</strong> al actualizar las
+instancias, ambas cambian.</li>
+</ol>
+<h2 id="práctica">Práctica</h2>
+<ol type="1">
+<li>Cinco pantallas de la tabla de navegación, con
+<code>FP_NavBar</code>.</li>
+<li>Faceplate de válvula con modos Auto/Manual ligado a
+<code>typeValve</code>, y el mismo patrón para la banda con
+<code>typeConveyor</code>.</li>
+<li>Mapa de navegación (mermaid) en
+<code>docs/hmi/navegacion.md</code>:</li>
+</ol>
+<pre class="mermaid"><code>graph LR
+  Main --&gt; Manual --&gt; Main
+  Main --&gt; Recipes --&gt; Main
+  Main --&gt; Alarms --&gt; Main
+  Main --&gt; Diagnostics --&gt; Main</code></pre>
+<ol start="4" type="1">
+<li>Caso de prueba P-10 "Operación manual de válvula desde faceplate" en
+el plan de pruebas.</li>
+</ol>
+<h2 id="errores-comunes">Errores comunes</h2>
+<ul>
+<li><strong>Copiar y pegar objetos en vez de faceplate.</strong> Cada
+cambio futuro se multiplica.</li>
+<li><strong>Tags fijos dentro del faceplate.</strong> Todo lo que cambia
+por equipo va en la interfaz.</li>
+<li><strong>Dos versiones del mismo UDT en un faceplate</strong>, o UDT
+actualizado sin limpiar inconsistencias (S58).</li>
+<li><strong>Navegación sin regreso</strong> o pantallas a las que solo
+se llega por un camino.</li>
+<li><strong>Demasiada información por pantalla</strong>; en los 7" del
+MTP700 menos es más.</li>
+<li><strong>Resolver con scripts lo que hace una función de
+sistema.</strong> Más scripts, más mantenimiento; en el Unified Basic
+alternativo, además, un tope de 50 (S52).</li>
+<li><strong>Esperar que los faceplates de Comfort se importen tal cual a
+Unified.</strong> Son tecnologías distintas (ver L19A).</li>
+</ul>
+<h2 id="checklist-de-revisión-de-pantalla">Checklist de revisión de
+pantalla</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Cada pantalla tiene título y botón
+de regreso a <code>Main</code></label></li>
+<li><label><input type="checkbox" />Todos los objetos repetidos son
+instancias de faceplate</label></li>
+<li><label><input type="checkbox" />Ningún tag fijo dentro de un tipo de
+faceplate</label></li>
+<li><label><input type="checkbox" />Colores con significado consistente
+(marcha, paro, falla) en todas las pantallas</label></li>
+<li><label><input type="checkbox" />Botones de operación manual solo
+habilitados en <code>MANUAL</code> (lo valida la PLC, no solo la
+HMI)</label></li>
+<li><label><input type="checkbox" />Textos en el idioma del operador,
+sin abreviaturas crípticas</label></li>
+<li><label><input type="checkbox" />Scripts contados frente al límite
+del panel</label></li>
+<li><label><input type="checkbox" />Tipos de faceplate liberados (sin
+"In progress")</label></li>
+</ul>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>El faceplate es el objeto estándar de la HMI: tipo en la librería,
+instancias en las pantallas, interfaz ligada a un PLC data type.</li>
+<li>La cadena es tag de PLC → tag HMI → instancia del faceplate.</li>
+<li>Los pop-ups se abren con <code>UI.OpenFaceplateInPopup</code> o
+<code>Faceplate.OpenFaceplateInPopup</code>.</li>
+<li>Navegación: "Change base screen" en "Click left mouse button",
+siempre con regreso.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>¿Qué es un faceplate y qué tres tipos de interfaz ofrece en Unified
+V21?</li>
+<li>¿Cuáles son los pasos para que un faceplate use
+<code>typeValve</code> como interfaz?</li>
+<li>Actualizaste <code>typeValve</code> a una nueva versión y el
+faceplate marca inconsistencia. ¿Qué haces?</li>
+<li>¿Qué diferencia hay entre abrir un pop-up con
+<code>UI.OpenFaceplateInPopup</code> y con
+<code>Faceplate.OpenFaceplateInPopup</code>?</li>
+<li>¿Cómo se configura el cambio de pantalla en un botón de Unified
+V21?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Un grupo reutilizable de objetos de visualización y operación (HMI
+block) con modelo tipo/instancia; interfaces de tags, de propiedades y
+de eventos (S58).</li>
+<li>Llevar el UDT a "Types" de la librería de proyecto; crear el tag de
+PLC de ese tipo; crear el tag HMI ligado; en "Faceplate types" &gt; "Tag
+interface" crear un tag "PLCUDT" con la estructura
+<code>typeValve</code>; liberar; insertar la instancia y asignar el tag
+en "Interfaces" (S58).</li>
+<li>"Clean up inconsistencies" en el menú contextual del tipo, o abrir
+la versión, actualizar la versión del UDT en la interfaz de tags y
+liberar (S58).</li>
+<li><code>UI.OpenFaceplateInPopup</code> se usa fuera de un tipo y le
+pasas todos los tags e interfaces;
+<code>Faceplate.OpenFaceplateInPopup</code> se usa dentro de un tipo y
+el pop-up hereda tags e interfaces con los mismos nombres. Por defecto,
+el primero queda abierto hasta cerrarlo; el segundo se cierra al salir
+del faceplate o de la pantalla (S58).</li>
+<li>"Events" &gt; "Click left mouse button" &gt; "Add script", y desde
+"Code templates &gt; HMIRuntime &gt; Screen" la función "Change base
+screen" con el nombre de la pantalla (S58).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong>, cap. 10, págs. 272-290 (propiedades, eventos,
+scripts), cap. 11, págs. 292-304 (faceplates, V17) y cap. 12, págs.
+306-310 (navegación). Basado en WinCC clásico/V17; los scripts de
+Unified son JavaScript.</li>
+<li><strong>Hegamurl</strong>, H05 (Comfort, V15): 14:14 (switch) y
+20:13 (tags HMI).</li>
+<li><strong>Hegamurl</strong>, H26 "HMI Faceplates Part 3 - UDT
+implementation" [minuto no verificado] (faceplates con UDT en
+Comfort).</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación / ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conceptos de faceplate (tipo, container, versiones, interfaces,
+scripts)</td>
+<td>Verificado en V21</td>
+<td>S58</td>
+</tr>
+<tr class="even">
+<td>Dispositivos compatibles: "SIMATIC Unified Panels" (incluye tu
+Unified Comfort Panel)</td>
+<td>Verificado en V21; inclusión del Unified Basic Panel alternativo es
+interpretación</td>
+<td>S58</td>
+</tr>
+<tr class="odd">
+<td>Procedimiento PLCUDT ("Types", "HMI tags", "Faceplate types" &gt;
+"Tag interface", "Interfaces" &gt; "Static value")</td>
+<td>Verificado en V21</td>
+<td>S58</td>
+</tr>
+<tr class="even">
+<td><code>UI.OpenFaceplateInPopup</code>,
+<code>Faceplate.OpenFaceplateInPopup</code>, <code>po.Close()</code>,
+<code>Faceplate.Close()</code></td>
+<td>Verificado en V21</td>
+<td>S58</td>
+</tr>
+<tr class="odd">
+<td>"Click left mouse button" + "Code templates &gt; HMIRuntime &gt;
+Screen" &gt; "Change base screen"</td>
+<td>Verificado en V21</td>
+<td>S58</td>
+</tr>
+<tr class="even">
+<td>Límites del Unified Basic Panel alternativo (5 controls por
+pantalla, 50 scripts)</td>
+<td>[verificado en V20, pendiente confirmar en V21]</td>
+<td>S52</td>
+</tr>
+<tr class="odd">
+<td>Límites de configuración del MTP700 Unified Comfort</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Screen windows, historial de navegación, pantalla de inicio</td>
+<td>Solo títulos vistos; contenido no verificado</td>
+<td>S58 (navegación)</td>
+</tr>
+<tr class="odd">
+<td>Cómo cuentan los scripts de tipos de faceplate en el límite</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S58</td>
+<td>Siemens AG</td>
+<td>WinCC Unified V21: Configuring screens (faceplates: Basics, Device
+dependency, Using a PLC user data type, Configure faceplate as pop-up;
+Example: Configure the system function "Screen change")</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/configuring-faceplates-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/configuring-faceplates-rt-unified</a>
+; <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/triggering-events-rt-unified/example-configure-the-system-function-screen-change-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/triggering-events-rt-unified/example-configure-the-system-function-screen-change-rt-unified</a></td>
+</tr>
+<tr class="even">
+<td>S52</td>
+<td>Siemens AG</td>
+<td>Unified Basic Panels, Betriebsanleitung TIA V20 (12/2024) (solo para
+la alternativa Unified Basic)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf">https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf</a></td>
+</tr>
+<tr class="odd">
+<td>S03</td>
+<td>Siemens AG</td>
+<td>Liesmich TIA Portal Updates (V21)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates">https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates</a></td>
+</tr>
+<tr class="even">
+<td>K05</td>
+<td>Hans Schrynemakers</td>
+<td>PLC Skill Tree – Store (secuencia PLC → HMI)</td>
+<td><a
+href="https://www.plcskilltree.com/store">https://www.plcskilltree.com/store</a></td>
+</tr>
+<tr class="odd">
+<td>H05</td>
+<td>Hegamurl</td>
+<td>TIA Portal: HMI/TP Integration</td>
+<td><a
+href="https://www.youtube.com/watch?v=cUN7lic-1hE">https://www.youtube.com/watch?v=cUN7lic-1hE</a></td>
+</tr>
+<tr class="even">
+<td>H26</td>
+<td>Hegamurl</td>
+<td>TIA Portal: HMI Faceplates Part 3 - UDT implementation</td>
+<td><a
+href="https://www.youtube.com/watch?v=vxVSMVLh2Mw">https://www.youtube.com/watch?v=vxVSMVLh2Mw</a></td>
+</tr>
+<tr class="odd">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17), caps.
+10-12</td>
+<td>Libro del alumno</td>
+</tr>
+</tbody>
+</table></div>

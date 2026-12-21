@@ -1,0 +1,826 @@
+<blockquote>
+<p>Módulo M04 · Prerrequisitos: L06, L09, L12 · Duración estimada: 3 a 4
+horas · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) +
+S7-PLCSIM V21 · CPU base S7-1500</p>
+</blockquote>
+<h2 id="objetivo">Objetivo</h2>
+<p>Al terminar esta lección podrás:</p>
+<ol type="1">
+<li>Elegir LAD, SCL o GRAPH para cada bloque con criterios que puedas
+defender ante un líder de proyecto.</li>
+<li>Insertar una red SCL dentro de un bloque LAD para resolver un
+cálculo sin crear un bloque aparte.</li>
+<li>Guardar <code>FB_Conveyor</code>, <code>FB_Valve</code> y sus UDT
+como <strong>tipos</strong> versionados en la librería del proyecto,
+sacar una versión de prueba, liberarla y actualizar el proyecto; y pasar
+los tipos a una librería global.</li>
+</ol>
+<h2 id="prerrequisitos">Prerrequisitos</h2>
+<ul>
+<li>L06: ladder mantenible y referencias cruzadas.</li>
+<li>L09: objetos estándar <code>FB_Conveyor</code>,
+<code>FB_Valve</code>, <code>FB_Cylinder</code> con
+<code>typeConveyor</code>, <code>typeValve</code>,
+<code>typeCylinder</code>.</li>
+<li>L11 y L12: SCL, <code>FB_ValveScl</code> (pendiente de decisión
+desde L11), <code>FC_ScaleAnalog</code> y <code>FB_Tank</code>.</li>
+</ul>
+<h2 id="por-qué-importa">Por qué importa</h2>
+<p>En una integradora vas a escuchar dos discusiones: "todo en SCL
+porque es más moderno" contra "todo en Ladder porque el técnico no lee
+texto", y la carpeta compartida con <code>FB_Valve_v2_final_BUENO</code>
+copiado entre proyectos sin saber qué versión corre en cada máquina.
+Esta lección cierra las dos con criterio y con librerías de tipos
+versionados.</p>
+<h2 id="cómo-elegir-el-lenguaje">Cómo elegir el lenguaje</h2>
+<p>Primero, lo que <strong>no</strong> decide: el rendimiento. Siemens
+indica que en S7-1200/1500 todos los lenguajes se compilan directo a
+código máquina con el mismo rendimiento para el mismo tipo de acceso
+(S09, 2.4). Lo que decide es el problema y quién va a mantener el
+bloque.</p>
+<p>Bee propone preguntarse por el caso de uso de cada bloque: qué
+controla, cómo encaja con los demás y quién lo va a mantener; y concluye
+que un proyecto con lenguajes mezclados según la necesidad funciona
+mejor que uno forzado a un solo lenguaje (B01, cap. 4, págs. 105-110).
+La guía de estilo de Siemens prefiere SCL para la mayoría de los bloques
+y deja LAD/FBD para interconectar bloques y para lógica binaria donde el
+personal de servicio necesita diagnóstico rápido (S10, 4.1.3). Hegamurl,
+en cambio, usa SCL solo para funciones específicas (H07, 00:27). Ambas
+posturas ponen al que diagnostica en el centro.</p>
+<p>Restricciones de la herramienta que conviene saber antes de elegir
+(S43):</p>
+<ul>
+<li>Solo se cambia el lenguaje de bloques completos. Entre LAD y FBD
+puedes ir y venir en S7-1200/1500; un bloque <strong>SCL o GRAPH no se
+convierte</strong> a otro lenguaje.</li>
+<li>Un FB GRAPH siempre se llama como <strong>instancia única</strong> y
+necesita más tiempo de procesamiento por su diagnóstico implícito y sus
+modos de operación. No cabe como multiinstancia dentro de
+<code>FB_Station</code>.</li>
+<li>La CPU 1511-1 PN admite LAD, FBD, STL, SCL y GRAPH, entre otros
+(S49). STL no se usa en código nuevo del curso: Bee recuerda que la
+tercera edición de IEC 61131-3 lo dejó obsoleto (B01, cap. 4, pág. 102)
+[fuente única].</li>
+</ul>
+<p>Aplicado a la estación:</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Bloque</th>
+<th>Lenguaje</th>
+<th>Razón</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FB_Conveyor</code>, <code>FB_Valve</code>,
+<code>FB_Cylinder</code></td>
+<td>LAD</td>
+<td>Enclavamientos, timers y fallas booleanas que el técnico sigue con
+la vista</td>
+</tr>
+<tr class="even">
+<td><code>FB_Station</code></td>
+<td>SCL</td>
+<td>Máquina de estados con CASE y tabla de salidas (L10)</td>
+</tr>
+<tr class="odd">
+<td><code>FC_ScaleAnalog</code>, <code>FB_Tank</code></td>
+<td>SCL</td>
+<td>Matemática, arreglos y FOR (L12)</td>
+</tr>
+<tr class="even">
+<td>Un cálculo dentro de un bloque LAD</td>
+<td>Red SCL dentro del LAD</td>
+<td>Evita cadenas de cajas MUL/DIV sin crear otro bloque</td>
+</tr>
+<tr class="odd">
+<td>Secuencia larga en una planta que ya mantiene GRAPH</td>
+<td>GRAPH (instancia única)</td>
+<td>Visualización de pasos en línea; ver demostración de L10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Decisión pendiente de L11: <code>FB_Valve</code> queda en
+<strong>LAD</strong> como estándar y <code>FB_ValveScl</code> se borra.
+Las dos versiones pasan las mismas pruebas, pero la válvula es lógica
+binaria que diagnostica mantenimiento.</p>
+<h2 id="redes-scl-dentro-de-lad">Redes SCL dentro de LAD</h2>
+<p>En un bloque LAD o FBD puedes insertar redes de lenguaje textual: en
+S7-1200 redes SCL, y en S7-1500 redes SCL y STL. Se hace con clic
+derecho sobre la red después de la cual quieres insertar y el comando
+<strong>"Insert SCL network"</strong> del menú contextual. Mientras la
+red SCL tiene el foco, el editor ofrece las instrucciones de SCL
+(S43).</p>
+<p>Tres reglas de la documentación V21 (S43):</p>
+<ul>
+<li>Dentro de una red SCL en un bloque LAD no puedes usar
+<code>GOTO</code>.</li>
+<li>Si la <strong>última</strong> red del bloque es SCL, el estado de
+error del bloque (ENO) lo determina la variable <code>ENO</code> de esa
+red; si es LAD sin bobinas RET, el bloque termina con ENO = TRUE.</li>
+<li>El código SCL insertado en un bloque LAD/FBD se puede probar con
+puntos de parada (breakpoints) en S7-1500 (S46). Advertencia de Siemens:
+con breakpoints la CPU queda en HOLD y las salidas conservan su último
+estado sin pasar a valores seguros, así que nunca se usan con la máquina
+en operación (S46).</li>
+</ul>
+<p>La recomendación de la guía de programación es usar las redes SCL
+para cálculos matemáticos en lugar de cajas ADD, SUB y similares (S09,
+3.6.7). Bee lo resume como mezclar lenguajes sin tener que crear bloques
+hijos (B01, cap. 4, págs. 110-111).</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> la documentación V21 dice
+"S7-1200: SCL networks" sin nombrar al G2 explícitamente [no verificado
+para G2]; las redes STL no existen porque el G2 no soporta STL ni GRAPH,
+y tampoco breakpoints (S40). Depura las redes SCL con el estado del
+programa (L11).</p>
+</blockquote>
+<h2 id="librerías-tipos-y-copias-maestras">Librerías: tipos y copias
+maestras</h2>
+<p>Cada proyecto tiene una <strong>librería de proyecto</strong> que se
+abre, guarda y cierra con él; además puedes crear <strong>librerías
+globales</strong> que se usan en varios proyectos. Ambas guardan dos
+clases de elementos (S42):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Tipo (type)</th>
+<th>Copia maestra (master copy)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qué puede ser</td>
+<td>FC, FB, PLC data types, named value data types, faceplates,
+pantallas, estilos, funciones de usuario</td>
+<td>Casi cualquier objeto: dispositivos completos, tablas de tags,
+tablas de observación, grupos de bloques, listas de textos, clases de
+alarma</td>
+</tr>
+<tr class="even">
+<td>Relación con el proyecto</td>
+<td>Cada uso queda <strong>ligado</strong> a una versión del tipo</td>
+<td>Plantilla: lo insertado ya no tiene relación con la librería</td>
+</tr>
+<tr class="odd">
+<td>Versiones</td>
+<td>Sí, con estados y liberación</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Dependencias</td>
+<td>Los UDT y bloques llamados se tipifican automáticamente</td>
+<td>Se copian tal cual</td>
+</tr>
+</tbody>
+</table></div>
+<p>La guía de estilo lo vuelve regla: FC, FB y PLC data types van como
+tipos; todo lo demás, en especial OB y tablas de tags, como copia
+maestra (S10, 4.6.2).</p>
+<p><strong>Choque de vocabulario.</strong> En librerías, Siemens llama
+<em>instance</em> al uso de un tipo en el proyecto: el
+<code>FB_Valve</code> que ves en "Program blocks", marcado con un
+triángulo negro (S42). No es el DB de instancia ni la multiinstancia
+<code>instFillValve</code> de L07; aquí lo llamamos "uso del tipo".</p>
+<p><strong>Versiones y estados.</strong> El número tiene tres partes:
+las dos primeras las eliges tú (de 1 a 999) y la tercera es un número de
+compilación que TIA incrementa solo. Una versión puede estar "in work"
+(solo faceplates y tipos de datos de HMI), "in test" (todos los demás
+tipos) o "released"; una versión liberada se abre protegida contra
+escritura y para cambiarla hay que crear una versión nueva (S42).</p>
+<p><strong>Cambios compatibles e incompatibles.</strong> Desde V17, TIA
+revisa al liberar si el cambio rompe a quien usa el tipo (S42):</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Objeto</th>
+<th>Compatible</th>
+<th>Incompatible</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FB</td>
+<td>Temp, Constant, <strong>Static</strong>, títulos y comentarios</td>
+<td>Input, Output, InOut, Return</td>
+</tr>
+<tr class="even">
+<td>FC</td>
+<td>Temp, Constant, títulos y comentarios</td>
+<td>Input, Output, InOut, Return</td>
+</tr>
+<tr class="odd">
+<td>PLC data type</td>
+<td>Comentarios</td>
+<td>Cualquier cambio de un UDT usado en bloques</td>
+</tr>
+<tr class="even">
+<td>Named value data type</td>
+<td>—</td>
+<td>Todo, incluso un comentario</td>
+</tr>
+</tbody>
+</table></div>
+<p>Con un cambio incompatible, los tipos que llaman al tipo modificado
+pasan a "in test" al liberar. Esto se traduce directo a tu numeración:
+primer número para cambios incompatibles (interfaz), segundo para
+extensiones compatibles. La guía de estilo pide que la primera versión
+liberada sea 1.0.0 y que cada cambio quede en el encabezado del bloque
+(S10, 4.6.3); como TIA controla el tercer dígito, la versión completa
+con corrección de errores la llevas en el encabezado y en la
+documentación de la librería.</p>
+<p><strong>Tipos y tags globales.</strong> Un bloque sin protección de
+know-how puede leer DB globales o tags y aun así convertirse en tipo,
+pero esos objetos <strong>no</strong> se tipifican: en otra CPU faltarán
+y el bloque queda inconsistente (S42). Es la razón práctica de la regla
+de L07 (solo datos locales en objetos estándar) y de que
+<code>FB_Station</code>, que lee <code>IO_Estacion</code> y
+<code>DB_Hmi</code>, <strong>no</strong> sea tipo.</p>
+<h3 id="el-ciclo-de-vida-de-una-versión">El ciclo de vida de una
+versión</h3>
+<ol type="1">
+<li><strong>Agregar el tipo.</strong> Con la tarjeta de tareas
+"Libraries" abierta, arrastra el bloque compilado a la carpeta "Types"
+de la librería de proyecto. En el diálogo "Add type" escribe nombre,
+versión, autor y comentario. El tipo nace con una versión liberada
+marcada "default", ligada al bloque del proyecto; los UDT que usa se
+tipifican también (S42).</li>
+<li><strong>Crear la versión de prueba.</strong> Clic derecho sobre el
+tipo o sobre su uso en el árbol del proyecto, comando <strong>"Edit
+type"</strong>, y eliges la CPU que será el entorno de prueba. Solo
+puede haber una versión "in test" por tipo y ligada a un solo uso
+(S42).</li>
+<li><strong>Probar.</strong> Editas, compilas y descargas a PLCSIM con
+todas las funciones en línea. Si el proyecto usa librerías, compila
+hardware y software antes de descargar a S7-PLCSIM; una compilación
+parcial hace fallar la descarga (S50, 8.25).</li>
+<li><strong>Liberar.</strong> Clic derecho, <strong>"Release
+version"</strong>: TIA revisa la consistencia y abre "Release type
+version" con versión, autor y comentario, y las opciones "Set dependent
+types to edit mode", "Update instances in the project" y "Delete unused
+type versions from the library" (S42).</li>
+<li><strong>Actualizar el proyecto.</strong> Si no marcaste la
+actualización al liberar: clic derecho sobre la librería o el tipo,
+<strong>"Update types &gt; Project"</strong>. El registro queda en
+"Common data" del árbol del proyecto (S42).</li>
+</ol>
+<h3 id="librería-global">Librería global</h3>
+<p>Créala con el icono "Create new global library" de la paleta "Global
+libraries" o con "Options &gt; Global libraries &gt; Create new
+library"; en V21 el archivo tiene extensión <code>.al21</code> (S42).
+Los tipos solo se editan en la librería de proyecto: cuando liberas,
+arrastras el tipo a la global. Al usar un tipo de la global en otro
+proyecto, TIA copia ese tipo y sus dependencias a la librería de ese
+proyecto y liga el uso a esa copia (S42). Si varias personas la
+comparten en una unidad de red, todos la abren con protección contra
+escritura (S42).</p>
+<blockquote>
+<p><strong>Si usas S7-1200 G2:</strong> las librerías funcionan igual,
+pero un tipo solo se puede usar en una CPU con la que el bloque sea
+compatible; un bloque incompatible aparece con un símbolo de
+incompatibilidad y no compila (S42). Además, la protección de know-how
+ata el bloque al tipo de CPU y firmware de la última compilación (S10,
+4.6.2). Si un objeto estándar debe servir en S7-1500 y en G2, pruébalo
+en ambas CPU antes de liberarlo.</p>
+</blockquote>
+<h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
+<p><strong>Parte A: el mismo cálculo en LAD y en una red SCL.</strong>
+Crea una FC de prueba <code>FC_DemoLang</code> en LAD. Interfaz: Input
+<code>liters</code>, <code>capacity</code> (Real); Output
+<code>pctLad</code>, <code>pctScl</code> (Real); Temp
+<code>tempProd</code> (Real).</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Red</th>
+<th>Lenguaje</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>LAD</td>
+<td>Comparador <code>capacity &gt; 0.0</code> → caja MUL
+(<code>liters</code> × 100.0 → <code>tempProd</code>) → caja DIV
+(<code>tempProd</code> / <code>capacity</code> →
+<code>pctLad</code>)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>LAD</td>
+<td>Comparador <code>capacity &lt;= 0.0</code> → MOVE 0.0 →
+<code>pctLad</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>SCL</td>
+<td>Código de abajo</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="scl"><code>// Red 3 (SCL): mismo calculo en tres lineas legibles
+IF #capacity &gt; 0.0 THEN
+  #pctScl := #liters * 100.0 / #capacity;
+ELSE
+  #pctScl := 0.0;
+END_IF;</code></pre>
+<p>Llámala desde <code>Main</code> con dos Real de un DB de prueba,
+descarga a PLCSIM y observa en una tabla: con 50.0 y 200.0 ambas salidas
+valen 25.0; con <code>capacity</code> = 0.0, ambas valen 0.0. Compara
+cuántos elementos necesitó cada versión y borra <code>FC_DemoLang</code>
+al terminar.</p>
+<p><strong>Parte B: una versión nueva de <code>FB_Valve</code>.</strong>
+Con <code>FB_Valve</code> 1.0 ya liberado como tipo (práctica, paso
+2):</p>
+<ol type="1">
+<li>"Edit type" sobre <code>FB_Valve</code>, con
+<code>PLC_Estacion</code> como entorno de prueba. La versión queda "in
+test".</li>
+<li>Agrega dos Static, <code>statOpenCount</code> (DInt) e
+<code>instOpenEdge</code> (R_TRIG), y al final una red SCL:</li>
+</ol>
+<pre class="scl"><code>// Contador de aperturas para mantenimiento (Static: cambio compatible)
+#instOpenEdge(CLK := #valve.sts.isOpen);
+IF #instOpenEdge.Q THEN
+  #statOpenCount := #statOpenCount + 1;
+END_IF;</code></pre>
+<ol start="3" type="1">
+<li>Compila hardware y software, descarga y abre
+<code>instStation</code> en línea. Abre y cierra la válvula de llenado
+en manual: <code>instFillValve.statOpenCount</code> sube. Si conservaste
+<code>instTestValve</code> de L09, su contador también existe y es
+independiente: un solo tipo, dos multiinstancias.</li>
+<li>"Release version" como 1.1 con comentario. Como solo cambiaron
+Static, el diálogo debe proponer "Set dependent types to edit mode"
+desmarcado (S42).</li>
+</ol>
+<p><strong>Qué esperar al descargar:</strong> agregar Static cambia la
+estructura de <code>instStation</code>. En S7-1500 con firmware V4.1, la
+acción "Keep actual values" del diálogo "Load preview" permite cargar
+sin reinicializar si se cumplen sus condiciones; ver L08 (S01) [no
+verificado con S7-PLCSIM]. Si no se ofrece, se reinicializa
+<code>instStation</code> y la secuencia vuelve a IDLE; en principio los
+DB que no cambiaron, como <code>DB_Recipe</code>, no se recargan [no
+verificado en V21].</p>
+<h2 id="práctica">Práctica</h2>
+<p>Entregable que hace crecer <code>EstacionLlenado</code>:</p>
+<ol type="1">
+<li>Llena la tabla de decisión de abajo para todos los bloques del
+proyecto y guárdala en <code>docs/lenguajes.md</code>. Borra
+<code>FB_ValveScl</code>.</li>
+<li>Agrega como tipos a la librería de proyecto
+<code>FB_Conveyor</code>, <code>FB_Valve</code>,
+<code>FB_Cylinder</code> y <code>FB_Tank</code>, versión 1.0, con tu
+nombre como autor. Comprueba que <code>typeConveyor</code>,
+<code>typeValve</code>, <code>typeCylinder</code>, <code>typeTank</code>
+y <code>FC_ScaleAnalog</code> aparecieron solos como tipos. Actualiza
+cada encabezado de bloque a 1.0.0 (S10, 4.6.3).</li>
+<li>Ejecuta la Parte B y libera <code>FB_Valve</code> 1.1.</li>
+<li>Crea la librería global <code>LCurso</code> (prefijo L y máximo 8
+caracteres, S10 4.6.1) y arrastra a ella los tipos liberados. Agrega
+como copias maestras la tabla de tags <code>IO_Estacion</code> y la
+tabla de observación <code>TestEquipos</code>.</li>
+<li>Escribe <code>docs/librerias.md</code> con la lista de tipos,
+versión y tabla de cambios (S10, 4.6). Documenta como desviación de la
+guía que los bloques no llevan el prefijo de la librería (S10, 4.6.1),
+igual que las desviaciones de L06.</li>
+</ol>
+<p>Criterio de aceptación: los cuatro FB aparecen como tipos liberados
+con sus UDT; <code>FB_Valve</code> muestra la versión 1.1 en el
+proyecto; el proyecto compila sin errores de consistencia;
+<code>LCurso</code> contiene los tipos y las dos copias maestras.</p>
+<h2 id="errores-comunes">Errores comunes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Consecuencia</th>
+<th>Corrección</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Todo en SCL "porque es más moderno"</td>
+<td>El técnico de planta no puede seguir un enclavamiento</td>
+<td>Tabla de decisión: lógica binaria de equipo en LAD</td>
+</tr>
+<tr class="even">
+<td>Cajas MUL/DIV encadenadas para una fórmula</td>
+<td>Red ilegible y difícil de modificar</td>
+<td>Red SCL dentro del LAD (S09, 3.6.7)</td>
+</tr>
+<tr class="odd">
+<td>Librería sin versionado (copiar y pegar bloques)</td>
+<td>Nadie sabe qué versión corre en cada máquina</td>
+<td>Tipos con versión liberada y registro de cambios</td>
+</tr>
+<tr class="even">
+<td>Editar el bloque del proyecto en lugar del tipo</td>
+<td>No se puede: una versión liberada está protegida</td>
+<td>"Edit type", probar y liberar</td>
+</tr>
+<tr class="odd">
+<td>Cambiar la interfaz como si fuera un ajuste menor</td>
+<td>Los que llaman al tipo pasan a "in test" y hay que revisar
+llamadas</td>
+<td>Subir el primer número y planear la actualización</td>
+</tr>
+<tr class="even">
+<td>Tipificar un bloque que lee tags globales</td>
+<td>En otro proyecto queda inconsistente</td>
+<td>Solo datos locales en objetos estándar (L07)</td>
+</tr>
+<tr class="odd">
+<td>Descargar a PLCSIM con compilación parcial</td>
+<td>La descarga falla</td>
+<td>Compilar hardware y software (S50, 8.25)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tabla-de-decisión-y-checklist-de-liberación">Tabla de decisión y
+checklist de liberación</h2>
+<p><strong>Qué lenguaje para qué</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Si el bloque...</th>
+<th>Usa</th>
+<th>Comprueba</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Es lógica binaria de un equipo (enclavamientos, timers, fallas)</td>
+<td>LAD</td>
+<td>¿Un técnico lo puede diagnosticar en línea sin ayuda?</td>
+</tr>
+<tr class="even">
+<td>Tiene cálculos, comparaciones encadenadas, arreglos o bucles</td>
+<td>SCL</td>
+<td>¿Lo vas a reutilizar? Hazlo FC o FB con interfaz limpia</td>
+</tr>
+<tr class="odd">
+<td>Es LAD pero necesita una fórmula</td>
+<td>Red SCL dentro del LAD</td>
+<td>¿Es la última red? Recuerda el ENO</td>
+</tr>
+<tr class="even">
+<td>Es una secuencia</td>
+<td>SCL con CASE (curso) o GRAPH en S7-1500</td>
+<td>GRAPH: instancia única, más tiempo de ciclo</td>
+</tr>
+<tr class="odd">
+<td>Es heredado en STL</td>
+<td>Mantener; no escribir STL nuevo</td>
+<td>¿Hay presupuesto para migrarlo?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Antes de liberar una versión</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Verificación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>La versión "in test" pasó los casos de prueba del objeto en
+PLCSIM</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Sabes si el cambio es compatible o incompatible y elegiste el
+número</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Encabezado del bloque y <code>docs/librerias.md</code>
+actualizados</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Comentario de liberación escrito</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>"Update instances in the project" marcado o actualización
+planeada</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Proyecto compilado sin inconsistencias; tipos copiados a
+<code>LCurso</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="puntos-clave">Puntos clave</h2>
+<ul>
+<li>Todos los lenguajes rinden igual en S7-1500; elige por el problema y
+por quién va a diagnosticar.</li>
+<li>La red SCL dentro de LAD resuelve fórmulas sin crear otro bloque; en
+S7-1500 se puede depurar con breakpoints, nunca con la máquina en
+operación.</li>
+<li>Tipos para FC, FB y UDT; copias maestras para lo demás.</li>
+<li>"Edit type" crea la versión de prueba; "Release version" revisa
+consistencia y libera; "Update types &gt; Project" lleva la versión a
+todo el proyecto.</li>
+<li>Cambiar Static de un FB es compatible; cambiar su interfaz o un UDT
+usado no lo es.</li>
+</ul>
+<h2 id="quiz">Quiz</h2>
+<ol type="1">
+<li>Menciona dos criterios para decidir si un bloque va en LAD o en
+SCL.</li>
+<li>¿Qué diferencia hay entre una copia maestra y un tipo?</li>
+<li>Agregas una Static a <code>FB_Valve</code> y liberas la versión. ¿Es
+un cambio compatible? ¿Qué pasaría si en vez de eso agregaras un campo a
+<code>typeValve</code>?</li>
+<li>¿Por qué <code>FB_Station</code> no se guarda como tipo?</li>
+<li>¿Qué ventajas tiene la librería global frente a copiar bloques entre
+proyectos?</li>
+</ol>
+<h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
+<details>
+<summary>Ver respuestas</summary>
+
+<ol type="1">
+<li>Quién lo va a mantener y diagnosticar (lógica binaria que sigue el
+técnico: LAD) y el tipo de problema (cálculos, arreglos y bucles: SCL).
+El rendimiento no es criterio, porque todos los lenguajes compilan a
+código máquina con el mismo rendimiento (S09, 2.4; S10, 4.1.3; B01, cap.
+4).</li>
+<li>La copia maestra es una plantilla: lo que insertas ya no se
+relaciona con la librería y no tiene versiones. El tipo queda ligado a
+una versión; se cambia con "Edit type", se libera y todos sus usos se
+actualizan desde un punto central (S42; S09, 3.7).</li>
+<li>Sí: en un FB, los cambios en Static son compatibles y los tipos que
+lo usan no cambian de estado. Un cambio en un UDT usado en bloques es
+incompatible: quien lo use pasa a "in test" y corresponde subir el
+primer número de versión (S42).</li>
+<li>Porque lee tags de <code>IO_Estacion</code> y DB globales. Esos
+objetos no se tipifican y en otro proyecto faltarían; además es
+específico de esta máquina y no se reutiliza (S42; L07).</li>
+<li>Un solo lugar para los objetos estándar, versiones trazables,
+dependencias copiadas solas y actualización con "Update types &gt;
+Project" (S42; S09, 3.7).</li>
+</ol>
+</details>
+
+<h2 id="para-profundizar">Para profundizar</h2>
+<ul>
+<li><strong>Bee</strong> (B01): cap. 4, págs. 94-115 (lenguajes
+disponibles, elegir por caso de uso, mezclar redes SCL en LAD, memoria
+de GRAPH, diferencias con otras marcas); cap. 1, págs. 19-31
+(instrucciones y librerías: tipos, copias maestras, librería global).
+Bee usa V17: las rutas de menú y la ubicación de paneles pueden diferir
+de V21; usa las de esta lección. En el PDF, suma 17.</li>
+<li><strong>Hegamurl</strong>: H07 "IF THEN ELSE ELSIF in SCL", 00:27
+(cuándo usar SCL, opinión del autor; V15/V16).</li>
+<li><strong>Siemens</strong>: Programming Guideline (S09), 2.3, 2.4,
+3.6.7 y 3.7; Programming Styleguide (S10), 4.6.</li>
+</ul>
+<h2 id="estado-de-verificación">Estado de verificación</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Afirmación o ruta</th>
+<th>Estado</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Redes SCL en LAD/FBD (S7-1200: SCL; S7-1500: SCL y STL); comando
+"Insert SCL network"; sin GOTO; ENO según la última red</td>
+<td>Verificado en V21</td>
+<td>S43</td>
+</tr>
+<tr class="even">
+<td>Cambio de lenguaje solo por bloque completo; SCL y GRAPH no
+convertibles; LAD ↔︎ FBD en S7-1200/1500</td>
+<td>Verificado en V21</td>
+<td>S43</td>
+</tr>
+<tr class="odd">
+<td>FB GRAPH siempre como instancia única; más tiempo de
+procesamiento</td>
+<td>Verificado en V21</td>
+<td>S43</td>
+</tr>
+<tr class="even">
+<td>Lenguajes de la CPU 1511-1 PN (6ES7511-1AL03-0AB0, FW V4.1)</td>
+<td>Verificado en la colección de manuales S7-1500 V21</td>
+<td>S49</td>
+</tr>
+<tr class="odd">
+<td>Breakpoints en S7-1500 para SCL dentro de LAD; advertencias de
+seguridad (HOLD, salidas sin valor seguro)</td>
+<td>Verificado en V21</td>
+<td>S46</td>
+</tr>
+<tr class="even">
+<td>Que S7-PLCSIM V21 soporte breakpoints</td>
+<td>No verificado</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Librería de proyecto y global; tipos vs copias maestras; elementos
+tipificables</td>
+<td>Verificado en V21</td>
+<td>S42</td>
+</tr>
+<tr class="even">
+<td>Diálogo "Add type"; "Edit type"; "Release version" y sus opciones;
+"Update types &gt; Project"; registro en "Common data"</td>
+<td>Verificado en V21</td>
+<td>S42</td>
+</tr>
+<tr class="odd">
+<td>Numeración de versiones (1-999 + build), estados in work / in test /
+released</td>
+<td>Verificado en V21</td>
+<td>S42</td>
+</tr>
+<tr class="even">
+<td>Tabla de cambios compatibles e incompatibles</td>
+<td>Verificado en V21</td>
+<td>S42</td>
+</tr>
+<tr class="odd">
+<td>"Options &gt; Global libraries &gt; Create new library"; extensión
+<code>.al21</code></td>
+<td>Verificado en V21</td>
+<td>S42</td>
+</tr>
+<tr class="even">
+<td>Bloques con acceso a tags/DB globales pueden ser tipo, pero esos
+objetos no se tipifican</td>
+<td>Verificado en V21</td>
+<td>S42</td>
+</tr>
+<tr class="odd">
+<td>Compilar HW y SW antes de descargar a PLCSIM si se usan
+librerías</td>
+<td>Verificado (manual PLCSIM V21)</td>
+<td>S50</td>
+</tr>
+<tr class="even">
+<td>"Keep actual values" en "Load preview" con S7-1500 FW V4.1</td>
+<td>Verificado en What's new V21; comportamiento con S7-PLCSIM no
+verificado</td>
+<td>S01</td>
+</tr>
+<tr class="odd">
+<td>SCL networks en S7-1200 G2</td>
+<td>No verificado explícitamente (la página dice "S7-1200")</td>
+<td>S43</td>
+</tr>
+<tr class="even">
+<td>STL obsoleto en IEC 61131-3 ed. 3</td>
+<td>[fuente única]</td>
+<td>B01</td>
+</tr>
+<tr class="odd">
+<td>Prefijo L y 8 caracteres para librerías; versión 1.0.0; FC/FB/UDT
+como tipos</td>
+<td>Guía de estilo 2015</td>
+<td>S10</td>
+</tr>
+<tr class="even">
+<td>Nombre de la tarjeta "Libraries" y paleta "Global libraries"</td>
+<td>Verificado en V21 (textos de procedimiento)</td>
+<td>S42</td>
+</tr>
+<tr class="odd">
+<td>Nombres nuevos introducidos: librería global <code>LCurso</code>,
+<code>FC_DemoLang</code> (temporal), Static <code>statOpenCount</code> e
+<code>instOpenEdge</code> en <code>FB_Valve</code> 1.1,
+<code>docs/lenguajes.md</code>, <code>docs/librerias.md</code></td>
+<td>Por agregar a <code>convenciones.md</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes">Fuentes</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S01</td>
+<td>Siemens AG</td>
+<td>What's new in V21 — SIMATIC STEP 7</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
+</tr>
+<tr class="even">
+<td>S09</td>
+<td>Siemens AG</td>
+<td>Programming Guideline for S7-1200/1500, V1.6 (2018)</td>
+<td><a
+href="https://support.industry.siemens.com/cs/ww/en/view/81318674">https://support.industry.siemens.com/cs/ww/en/view/81318674</a></td>
+</tr>
+<tr class="odd">
+<td>S10</td>
+<td>Siemens AG</td>
+<td>Programming Styleguide for S7-1200/S7-1500, V1.1 (2015)</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
+</tr>
+<tr class="even">
+<td>S40</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and
+S7-1500</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2</a></td>
+</tr>
+<tr class="odd">
+<td>S42</td>
+<td>Siemens AG</td>
+<td>TIA Portal V21: Using libraries (Library basics; Basics on master
+copies; Basics on types; State of type versions; Adding types to the
+project library; Block requirements; Referencing of objects within a
+block; Compatible and incompatible changes of referenced types; Creating
+a test version of a type; Release versions; Updating the project to the
+latest versions; Creating a global library; Adding types to a global
+library; Using types from a global library)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/library-basics">https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/library-basics</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-types-and-their-versions/basics-on-types">https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-types-and-their-versions/basics-on-types</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-types-and-their-versions/working-with-types-in-the-project-library/compatible-and-incompatible-changes-of-referenced-types">https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-types-and-their-versions/working-with-types-in-the-project-library/compatible-and-incompatible-changes-of-referenced-types</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-types-and-their-versions/working-with-types-in-the-project-library/release-versions">https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-types-and-their-versions/working-with-types-in-the-project-library/release-versions</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-global-libraries/creating-a-global-library">https://docs.tia.siemens.cloud/r/en-us/v21/using-libraries/using-global-libraries/creating-a-global-library</a></td>
+</tr>
+<tr class="even">
+<td>S43</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Creating LAD programs (Using networks; Inserting
+networks); Program editor (Rules for changing the programming language);
+Creating GRAPH programs (GRAPH programming language)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-lad-programs/working-with-networks/using-networks">https://docs.tia.siemens.cloud/r/en-us/v21/creating-lad-programs/working-with-networks/using-networks</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-lad-programs/working-with-networks/inserting-networks">https://docs.tia.siemens.cloud/r/en-us/v21/creating-lad-programs/working-with-networks/inserting-networks</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/program-editor/changing-the-programming-language/rules-for-changing-the-programming-language">https://docs.tia.siemens.cloud/r/en-us/v21/program-editor/changing-the-programming-language/rules-for-changing-the-programming-language</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/graph-programming-language-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/graph-programming-language-s7-300-s7-400-s7-1500</a></td>
+</tr>
+<tr class="odd">
+<td>S46</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Testing with breakpoints (Introduction; Rules; Safety
+information)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500</a>
+· <a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500</a></td>
+</tr>
+<tr class="even">
+<td>S49</td>
+<td>Siemens AG</td>
+<td>Manual Collection S7-1500/ET 200MP (V21): CPU 1511-1 PN
+(6ES7511-1AL03-0AB0) Technical specifications</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications">https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications</a></td>
+</tr>
+<tr class="odd">
+<td>S50</td>
+<td>Siemens AG</td>
+<td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
+(A5E46238743-AJ), 8.25</td>
+<td><a
+href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
+</tr>
+<tr class="even">
+<td>H07</td>
+<td>Hegamurl</td>
+<td>TIA Portal: IF THEN ELSE ELSIF in SCL</td>
+<td><a
+href="https://www.youtube.com/watch?v=kc4BmLucoXw">https://www.youtube.com/watch?v=kc4BmLucoXw</a></td>
+</tr>
+<tr class="odd">
+<td>B01</td>
+<td>Liam Bee (Packt)</td>
+<td>PLC and HMI Development with Siemens TIA Portal (V17, 2022)</td>
+<td>Libro del alumno (PDF local)</td>
+</tr>
+</tbody>
+</table></div>
