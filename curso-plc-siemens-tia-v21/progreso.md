@@ -1,6 +1,6 @@
 # Progreso del curso — PLC Siemens con TIA Portal V21
 
-**Estado: Fase 2 en curso (pasada única S7-1500 + V21) — escribiendo lecciones (Fase 1 aprobada el 2026-12-21)**
+**Estado (2026-12-21, 21:20 UTC): DETENIDO por el usuario. 26 de 26 lecciones escritas en borrador (V21 + S7-1500). Falta: revisión de coherencia, consolidar fuentes, capítulo extra y PDF.**
 
 Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y hallazgos sobre V21), `syllabus.md` (perfil, skill tree, arco narrativo, temario de 25 lecciones, proyecto final, decisiones abiertas D1-D12) y este archivo. La carpeta `modulos/` todavía no existe: se crea en Fase 2.
 
@@ -8,32 +8,32 @@ Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y halla
 
 | # | Módulo | Lección | Archivo previsto | Estado |
 |---|---|---|---|---|
-| L01 | M01 Fundamentos y entorno | TIA Portal V21: instalación, licencias y un proyecto bien cuidado | modulos/M01-L01-entorno-tia-v21-licencias.md | pendiente |
-| L02 | M01 Fundamentos y entorno | El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000) | modulos/M01-L02-scan-cycle-y-obs.md | pendiente |
-| L03 | M01 Fundamentos y entorno | Hardware, direccionamiento y tabla de tags a partir de una lista de E/S | modulos/M01-L03-hardware-y-tags.md | pendiente |
-| L04 | M02 Ladder bien hecho | Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos | modulos/M02-L04-logica-de-bits-lad.md | pendiente |
-| L05 | M02 Ladder bien hecho | Temporizadores y contadores IEC como multiinstancia | modulos/M02-L05-timers-y-contadores.md | pendiente |
-| L06 | M02 Ladder bien hecho | Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados | modulos/M02-L06-ladder-mantenible.md | pendiente |
-| L07 | M03 Programación estructurada | FC y FB: interfaces, Temp y Static | modulos/M03-L07-fc-fb-interfaces.md | pendiente |
-| L08 | M03 Programación estructurada | Bloques de datos: globales, de instancia, optimizados y retentivos | modulos/M03-L08-bloques-de-datos.md | pendiente |
-| L09 | M03 Programación estructurada | PLC data types (UDT) y objetos de control estándar | modulos/M03-L09-udt-objetos-estandar.md | pendiente |
-| L10 | M03 Programación estructurada | Máquinas de estado: estados con nombre, transiciones gestionadas y modos | modulos/M03-L10-maquinas-de-estado.md | pendiente |
-| L11 | M04 SCL | SCL esencial: sintaxis, IF, CASE y REGION | modulos/M04-L11-scl-esencial.md | pendiente |
-| L12 | M04 SCL | Arreglos, bucles y procesamiento analógico en SCL | modulos/M04-L12-arreglos-bucles-analogicas.md | pendiente |
-| L13 | M04 SCL | Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados | modulos/M04-L13-elegir-lenguaje-y-librerias.md | pendiente |
-| L14 | M05 Pruebas y diagnóstico | S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba | modulos/M05-L14-plcsim-v21-pruebas.md | pendiente |
-| L15 | M05 Pruebas y diagnóstico | Tablas de observación y forzado, Trace y comparación online/offline | modulos/M05-L15-watch-force-trace-compare.md | pendiente |
-| L16 | M05 Pruebas y diagnóstico | Diagnóstico de fallas: buffer, OB de error, eventos simulados y tipos de descarga | modulos/M05-L16-diagnostico-y-descargas.md | pendiente |
-| L17 | M06 HMI con WinCC Unified | Primera HMI WinCC Unified conectada a PLCSIM | modulos/M06-L17-hmi-unified-primera-pantalla.md | pendiente |
-| L18 | M06 HMI con WinCC Unified | Navegación, plantillas y faceplates ligados a UDT | modulos/M06-L18-navegacion-y-faceplates.md | pendiente |
-| L19 | M06 HMI con WinCC Unified | Alarmas: discretas, analógicas, clases y alarmas desde el PLC | modulos/M06-L19-alarmas-unified.md | pendiente |
-| L19A | M06 HMI con WinCC Unified | Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta | modulos/M06-L19A-puente-wincc-comfort.md | pendiente |
-| L20 | M07 PROFINET e integración | PROFINET básico: IP, nombre de dispositivo, GSDML y topología | modulos/M07-L20-profinet-basico.md | pendiente |
-| L21 | M07 PROFINET e integración | Comunicación PLC-PLC con I-device | modulos/M07-L21-plc-plc-i-device.md | pendiente |
-| L22 | M08 Proyecto final y portafolio | Especificación, arquitectura y plan de pruebas del proyecto final | modulos/M08-L22-proyecto-final-especificacion-y-pruebas.md | pendiente |
-| L23 | M08 Proyecto final y portafolio | Portafolio en GitHub: SIMATIC SD, README, diagramas y video demo | modulos/M08-L23-portafolio-github.md | pendiente |
-| L24 | M09 IA en automatización | MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering Agent: qué son y qué riesgos tienen | modulos/M09-L24-ia-mcp-openness-talk2tia.md | pendiente |
-| L25 | M09 IA en automatización | Laboratorio seguro: análisis de solo lectura con Talk2Tia sobre una copia en PLCSIM | modulos/M09-L25-laboratorio-ia-solo-lectura.md | pendiente |
+| L01 | M01 Fundamentos y entorno | TIA Portal V21: instalación, licencias y un proyecto bien cuidado | modulos/M01-L01-entorno-tia-v21-licencias.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L02 | M01 Fundamentos y entorno | El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000) | modulos/M01-L02-scan-cycle-y-obs.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L03 | M01 Fundamentos y entorno | Hardware, direccionamiento y tabla de tags a partir de una lista de E/S | modulos/M01-L03-hardware-y-tags.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L04 | M02 Ladder bien hecho | Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos | modulos/M02-L04-logica-de-bits-lad.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L05 | M02 Ladder bien hecho | Temporizadores y contadores IEC como multiinstancia | modulos/M02-L05-timers-y-contadores.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L06 | M02 Ladder bien hecho | Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados | modulos/M02-L06-ladder-mantenible.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L07 | M03 Programación estructurada | FC y FB: interfaces, Temp y Static | modulos/M03-L07-fc-fb-interfaces.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L08 | M03 Programación estructurada | Bloques de datos: globales, de instancia, optimizados y retentivos | modulos/M03-L08-bloques-de-datos.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L09 | M03 Programación estructurada | PLC data types (UDT) y objetos de control estándar | modulos/M03-L09-udt-objetos-estandar.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L10 | M03 Programación estructurada | Máquinas de estado: estados con nombre, transiciones gestionadas y modos | modulos/M03-L10-maquinas-de-estado.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L11 | M04 SCL | SCL esencial: sintaxis, IF, CASE y REGION | modulos/M04-L11-scl-esencial.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L12 | M04 SCL | Arreglos, bucles y procesamiento analógico en SCL | modulos/M04-L12-arreglos-bucles-analogicas.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L13 | M04 SCL | Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados | modulos/M04-L13-elegir-lenguaje-y-librerias.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L14 | M05 Pruebas y diagnóstico | S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba | modulos/M05-L14-plcsim-v21-pruebas.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L15 | M05 Pruebas y diagnóstico | Tablas de observación y forzado, Trace y comparación online/offline | modulos/M05-L15-watch-force-trace-compare.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L16 | M05 Pruebas y diagnóstico | Diagnóstico de fallas: buffer, OB de error, eventos simulados y tipos de descarga | modulos/M05-L16-diagnostico-y-descargas.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L17 | M06 HMI con WinCC Unified | Primera HMI WinCC Unified conectada a PLCSIM | modulos/M06-L17-hmi-unified-primera-pantalla.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L18 | M06 HMI con WinCC Unified | Navegación, plantillas y faceplates ligados a UDT | modulos/M06-L18-navegacion-y-faceplates.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L19 | M06 HMI con WinCC Unified | Alarmas: discretas, analógicas, clases y alarmas desde el PLC | modulos/M06-L19-alarmas-unified.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L19A | M06 HMI con WinCC Unified | Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta | modulos/M06-L19A-puente-wincc-comfort.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L20 | M07 PROFINET e integración | PROFINET básico: IP, nombre de dispositivo, GSDML y topología | modulos/M07-L20-profinet-basico.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
+| L21 | M07 PROFINET e integración | Comunicación PLC-PLC con I-device | modulos/M07-L21-plc-plc-i-device.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
+| L22 | M08 Proyecto final y portafolio | Especificación, arquitectura y plan de pruebas del proyecto final | modulos/M08-L22-proyecto-final-especificacion-y-pruebas.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
+| L23 | M08 Proyecto final y portafolio | Portafolio en GitHub: SIMATIC SD, README, diagramas y video demo | modulos/M08-L23-portafolio-github.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
+| L24 | M09 IA en automatización | MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering Agent: qué son y qué riesgos tienen | modulos/M09-L24-ia-mcp-openness-talk2tia.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
+| L25 | M09 IA en automatización | Laboratorio seguro: análisis de solo lectura con Talk2Tia sobre una copia en PLCSIM | modulos/M09-L25-laboratorio-ia-solo-lectura.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
 
 ## Pendientes para Fase 2 (antes de escribir lecciones)
 
@@ -69,3 +69,18 @@ Verificación independiente de las afirmaciones que sostienen el temario:
 - 2026-12-21 — PAUSA solicitada por el usuario: hay conflicto sobre la versión instalada (capturas del instalador del 18-dic indicarían TIA Portal V21 con STEP 7 + Safety, WinCC Unified y Startdrive). Se detuvieron la revisión a V20 y la escritura de L07-L13. Estado: L01-L06, L14-L19A, L20-L25 en base V21 (sin modificar); L07-L12 escritas en base V20 con recuadros "En V21"; L13 pendiente. D4 queda EN ESPERA hasta que el usuario confirme la versión exacta en Help > Installed software.
 - 2026-12-21 — El usuario confirma todas las ediciones (STEP 7 Professional, WinCC Comfort/Unified, PLCSIM). D1 vuelve a S7-1500 con recuadros G2; D2 vuelve a Unified Comfort; L19A práctica completa. D4 sigue en espera de la versión exacta.
 - 2026-12-21 — El usuario confirma TIA Portal V21. D4 = V21 definitivo. Se lanza la pasada única: todas las lecciones a S7-1500 (recuadros G2) + V21 + Unified Comfort; se escribe L13.
+
+## Estado exacto al detener (2026-12-21, 21:20 UTC)
+
+Detenido por instrucción del usuario. No se lanzan más agentes.
+
+- **Decisiones vigentes**: D1 S7-1500 (CPU 1511-1 PN) con recuadros "Si usas S7-1200 G2"; D2 WinCC Unified con Unified Comfort Panel (MTP700 Unified Basic como alternativa económica); L19A práctica con TP700 Comfort; D4 TIA Portal V21; D5 todas las ediciones (STEP 7 Professional, WinCC Comfort/Unified, S7-PLCSIM).
+- **Lecciones**: 26 de 26 escritas (L01-L25 más L19A), todas con encabezado "Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500".
+  - L20-L25: pasada S7-1500/V21 completa y reportada.
+  - L01-L19A: pasada S7-1500/V21 interrumpida al detener los agentes. Los archivos están guardados y legibles, pero ningún agente confirmó el cierre ni entregó su lista de fuentes nuevas. Revisar sobre todo L03-L06 (el agente iba en L03) y L14-L19A.
+- **Pendiente (no hecho)**:
+  1. Revisión de coherencia entre lecciones (nombres, CPU, orden de arranque HMI/PLCSIM en L14, L17 y L22).
+  2. Corregir D3 en syllabus.md: PLCSIM Advanced NO simula PROFINET IO ni I-device (manual V6.0 Upd1 03/2024, S19 §2.7.1); actualizar la fila S19 de fuentes.md.
+  3. Consolidar en fuentes.md las fuentes nuevas citadas en las lecciones (rangos S30-S99, O10-O49); hoy solo están en la sección "Fuentes" de cada lección.
+  4. Capítulo extra (innovation-scout) y exportación a PDF.
+- **Git**: commits locales en la rama `claude/relaxed-johnson-jnb4vp`; el push falla (403: Claude no tiene acceso a Jwall111/JulianAvila).
