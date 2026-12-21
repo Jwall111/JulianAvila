@@ -1,6 +1,6 @@
 # L06. Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados
 
-> Módulo M02 · Prerrequisitos: L04, L05 · Duración estimada: 3 h · Versión: TIA Portal V21
+> Módulo M02 · Prerrequisitos: L04, L05 · Duración estimada: 3 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -54,7 +54,7 @@ La guía de programación de Siemens enumera los niveles de comentario en LAD: c
 | Título de red | "Red 4" | "Supervisión de atasco en B2" |
 | Comentario de red | "TON de 10 s" (repite la instrucción) | "Si B2 sigue ocupado 10 s con la banda en marcha, la botella está atorada: se enclava `statJam` y se para la banda" |
 | Comentario de tag | "Entrada 0.1" | "S2 Botón de paro, NC: 1 = no presionado" |
-| Encabezado de bloque | (vacío) | "Estación de llenado; probado en CPU 1214C G2 FW V4.1 (PLCSIM); TIA Portal V21; llamar solo desde `Main`" |
+| Encabezado de bloque | (vacío) | "Estación de llenado; probado en CPU 1511-1 PN FW V4.1 (PLCSIM); TIA Portal V21; llamar solo desde `Main`" |
 
 Regla práctica: el comentario explica el **porqué** y la consecuencia en la máquina; la instrucción ya dice el **qué**. Hegamurl muestra dónde se escribe el título de red en H01 (10:25).
 
@@ -89,7 +89,7 @@ Limitaciones documentadas: funciona con un solo objeto seleccionado y la vista n
 
 Vas a provocar el problema y encontrarlo como lo haría mantenimiento.
 
-1. Abre el Device overview y anota la dirección del byte de salidas que contiene `conveyorRun` (es la de tu ejemplo; puede variar).
+1. Abre el Device overview y anota la dirección del byte de salidas del módulo DQ 16x24VDC/0.5A HF que contiene `conveyorRun` (canal 0). Las direcciones de los canales se derivan de la dirección de inicio del módulo (S73); la tuya es la de tu ejemplo y puede variar.
 2. Crea una tabla de tags `Demo_L06` con un tag `outByteDemo` de tipo Byte en esa dirección de byte.
 3. En `FB_Station` agrega al final una red sin título: contacto `resetPb` → `MOVE` `16#00` → `"outByteDemo"`.
 4. Carga a PLCSIM. Arranca la banda (L04/L05) y espera a que `conveyorRun` = 1.
@@ -187,6 +187,7 @@ Entregable: `FB_Station` revisado con la lista de verificación de esta lección
 | Filtros nuevos de búsqueda global en V21 | Verificado (existencia); [ruta no verificada en V21] | S01 |
 | Unicidad de nombres en Rockwell vs TIA | [fuente única] | K02 |
 | Anidamiento de 3-4 niveles; estructuras completas ocultan el uso en referencias cruzadas | [fuente única] | K04 |
+| Direcciones de canal del DQ 16 HF derivadas de la dirección de inicio del módulo | Verificado (manual del módulo, 11/2015) | S73 |
 | Tabla `Demo_L06` y tag `outByteDemo` | Agregados solo para la demostración; se borran | — |
 
 ## Fuentes
@@ -197,6 +198,7 @@ Entregable: `FB_Station` revisado con la lista de verificación de esta lección
 | S09 | Siemens AG | Programming Guideline for S7-1200/1500 V1.6 (cap. 2.10 Symbolic and comments) | https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf |
 | S10 | Siemens AG | Programming Styleguide for S7-1200/S7-1500 V1.1 (3.1, 3.3, 4.1, 4.2, 4.5) | https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf |
 | S36 | Siemens AG | STEP 7: Displaying cross-references (V21: Displaying the cross-reference list; Show/Filter overlapping accesses; Inspector window) y Changing the instance type (página V20) | https://docs.tia.siemens.cloud/r/en-us/v21/displaying-cross-references |
+| S73 | Siemens AG | Digital output module DQ 16x24VDC/0.5A HF (6ES7522-1BH01-0AB0), Manual 11/2015 (A5E35683409-AA) | https://cache.industry.siemens.com/dl/files/717/109480717/att_861355/v1/s71500_dq_16x24vdc_0_5a_hf_manual_en-US_en-US.pdf |
 | K02 | Hans Schrynemakers | Structuring PLC Applications: Rockwell Studio 5000 vs. Siemens TIA Portal | https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal |
 | K03 | Hans Schrynemakers | Why Your TIA Portal Projects are Always A Mess (And How to Fix It) | https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess |
 | K04 | Hans Schrynemakers | 7 Strategies for Designing Troubleshooting-Friendly PLC Applications | https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications |

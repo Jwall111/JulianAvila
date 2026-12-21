@@ -1,6 +1,6 @@
 # L24. MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering Agent: qué son y qué riesgos tienen
 
-> Módulo M09 · Prerrequisitos: L22 · Duración estimada: 2.5 h · Versión: TIA Portal V21
+> Módulo M09 · Prerrequisitos: L22 · Duración estimada: 2.5 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -47,7 +47,7 @@ Openness es la API de Siemens para automatizar flujos de ingeniería. Lo que imp
 - Viene integrada en TIA Portal; la instalación crea el grupo local de Windows "Siemens TIA Openness" y un administrador debe agregar a cada usuario (S69, S08).
 - Cuando una aplicación desconocida intenta conectarse, TIA Portal pide al usuario permitir o negar el acceso de esa aplicación: es el firewall de Openness (S63). Talk2Tia lo muestra como el diálogo de acceso que confirmas al conectarte (O01).
 - Una aplicación solo alcanza instancias de TIA Portal que corren con el mismo usuario de Windows (S63).
-- No hay licencia propia de Openness, pero las funciones usan las licencias de los productos que tocan (S63). La documentación de requisitos menciona como ejemplos STEP 7 Professional y WinCC Professional y no menciona STEP 7 Basic (S69): con tu licencia Basic, la compatibilidad se comprueba en L25 con `talk2tia --doctor` antes de cualquier otra cosa.
+- No hay licencia propia de Openness, pero las funciones usan las licencias de los productos que tocan (S63). La documentación de requisitos menciona como ejemplos STEP 7 Professional y WinCC Professional (S69): tu STEP 7 Professional V21 está cubierto. Lo que sí depende de tu instalación es que la opción Openness esté instalada y tu usuario esté en el grupo (L01); `talk2tia --doctor` lo comprueba en L25.
 - Openness V21 usa .NET Framework 4.8 (S07).
 
 ## Cuatro ofertas que vas a encontrar
@@ -57,16 +57,18 @@ Openness es la API de Siemens para automatizar flujos de ingeniería. Lo que imp
 Servidor MCP de código abierto que usa Openness (O01, O02):
 
 - Versión 1.3.0 (21-dic-2026), licencia MIT con un aviso adicional de responsabilidad para uso industrial; no está afiliado a Siemens.
-- Declara **TIA Portal V21** y lee los ensamblados de `V21\net48`; no menciona V21.1 en ninguna parte del repositorio. Coincide con tu instalación.
+- Requiere "TIA Portal V21 with the TIA Portal Openness option installed" (O02) y lee los ensamblados de `V21\net48`; no menciona V21.1 en ninguna parte del repositorio. Tu TIA Portal V21 es exactamente la versión que declara: aplica sin condición. La documentación no pide una edición concreta de STEP 7 (O02).
 - 125 herramientas agrupadas en toolsets (`portal`, `hardware`, `plc`, `online`, `diagnostics`, `diagnostics_write`, `library`, `hmi`, `object`).
 - El README advierte que los cambios son en vivo sobre el proyecto abierto y quedan sin guardar hasta que guardas.
 - Perfil `readonly`: expone solo herramientas de lectura más las necesarias para trabajar sin cambiar nada: conectarse, abrir y cerrar proyectos, **configurar la conexión en línea, ir online y offline** y tomar instantáneas de DB. Excluye escribir código, tags o hardware, guardar, compilar, cambios de librería, descargas y `obj_set`/`obj_invoke`/`obj_create` (O02).
 - Configuración: se seleccionan herramientas en orden `toolsets` → `profile` → `allow` → `deny`, y `deny` siempre gana; un nombre desconocido en `allow` o `deny` detiene el servidor con error (O02).
 - `plc_download` requiere aprobación explícita y `confirm=true`, no detiene la CPU salvo `allowStop=true` y no reinicializa DB salvo `reinitializeDataBlocks=true` (O02).
-- El diagnóstico por Web API declara soporte para S7-1500, CPU ET 200SP, **S7-1200 G2** y PLCSIM Advanced con servidor web; no menciona S7-PLCSIM estándar (O02).
+- El diagnóstico por Web API declara soporte para CPU S7-1500 y ET 200SP, S7-1200 G2 y PLCSIM Advanced con servidor web; el buffer de diagnóstico y las alarmas exigen firmware S7-1500 V3.0 o superior (O02). Tu CPU 1511-1 PN real estaría soportada. La documentación no menciona S7-PLCSIM estándar, y la ayuda de PLCSIM V21 indica que el servidor web solo funciona con instancias Advanced en modo TCP/IP (S50, 4.7.2). Conclusión práctica: en el laboratorio de L25, con PLCSIM estándar, la Web API no se usa.
 - Instalador firmado; con la opción "Just for me" se actualiza en silencio al terminar las sesiones (O01).
 
 Todo lo anterior viene del mismo publicador: es [fuente única] y se presenta como "según InsideApp".
+
+> **Si usas S7-1200 G2:** nada cambia en esta lección. La Web API de Talk2Tia también declara la S7-1200 G2 (O02), el Eigen Engineering Agent admite toda la familia S7-1200 (S62) y el laboratorio de L25 sigue sin usar la Web API.
 
 ### Skills de Openness publicadas por Siemens (hueco resuelto)
 
@@ -83,7 +85,7 @@ Uso para ti: material de referencia de alta calidad (por ejemplo, la skill `sima
 Antes "Engineering Copilot TIA"; la página del producto anterior redirige al nuevo (S18). Según la documentación del producto v1.1 (julio 2026, S62):
 
 - Aplicación local que corre como add-in de TIA Portal más un backend de IA en la nube de Siemens (región Europa o EE. UU.).
-- TIA Portal V19 Update 5 o superior, V20 Update 4 o superior, o V21; PLC de toda la familia S7-1200 y S7-1500; HMI solo WinCC Unified Comfort Panels.
+- TIA Portal V19 Update 5 o superior, V20 Update 4 o superior, o V21; PLC de toda la familia S7-1200 y S7-1500; HMI solo WinCC Unified Comfort Panels. Tu entorno cumple los tres: V21, CPU 1511-1 PN y Unified Comfort Panel. Los demás requisitos de abajo dependen de ti, no de tu software.
 - Requiere conexión permanente a internet; sin modo offline.
 - Los archivos del proyecto quedan en tu PC y se leen por Openness; a la nube viajan las consultas y el contexto relevante, que no se guardan después de procesarse.
 - Prohibido para programación de seguridad (fail-safe, PROFIsafe) y aplicaciones donde un error pueda causar lesiones; todo código generado debe revisarlo un ingeniero calificado.
@@ -178,7 +180,8 @@ Severidad × probabilidad, para tu caso:
 2. ¿Qué requisito de Windows exige Openness y qué pasa cuando una aplicación nueva intenta conectarse?
 3. ¿Qué incluye y qué excluye el perfil `readonly` de Talk2Tia?
 4. ¿Qué publicó Siemens en `siemens/tia-portal-ai-extensions` y qué no hace?
-5. ¿Qué requisitos y prohibiciones tiene el Eigen Engineering Agent según su documentación?
+5. ¿Qué requisitos y prohibiciones tiene el Eigen Engineering Agent según su documentación? ¿Cuáles cumple ya tu entorno?
+6. Tu CPU 1511-1 PN está en la lista de la Web API de Talk2Tia. ¿Por qué no la usarás en el laboratorio de L25?
 
 ## Respuestas del quiz
 
@@ -189,7 +192,8 @@ Severidad × probabilidad, para tu caso:
 2. Pertenecer al grupo local "Siemens TIA Openness" (S69, S08). Al conectarse una aplicación desconocida, TIA Portal pide permitir o negar su acceso (firewall de Openness, S63).
 3. Incluye herramientas de lectura (bloques, tags, tipos, hardware, librerías, referencias cruzadas, comparación en línea, diagnóstico) y las necesarias para conectarse, abrir proyectos, configurar la conexión, ir online/offline e instantáneas de DB. Excluye escribir, guardar, compilar, cambios de librería, descargas, `obj_set`/`obj_invoke`/`obj_create` y acciones de runtime (O02).
 4. Un plugin con 32 skills de Openness (MIT) para asistentes de programación, basado en V21 y verificado con GitHub Copilot CLI. No son ejecutables: no conectan con TIA Portal ni cambian proyectos (S63).
-5. TIA Portal V19 U5+, V20 U4+ o V21; internet permanente; Industry Organization Account; licencia por usuario nombrado. Prohibido en programación de seguridad y aplicaciones donde un error pueda causar daño; el código debe revisarlo un ingeniero calificado (S62).
+5. TIA Portal V19 U5+, V20 U4+ o V21; PLC S7-1200 o S7-1500; HMI solo Unified Comfort Panels; internet permanente; Industry Organization Account; licencia por usuario nombrado. Prohibido en programación de seguridad y aplicaciones donde un error pueda causar daño; el código debe revisarlo un ingeniero calificado (S62). Tu entorno ya cumple versión, PLC y HMI; cuenta, licencia e internet dependen de ti.
+6. Porque en el laboratorio el único destino es S7-PLCSIM estándar, que la documentación de Talk2Tia no menciona, y PLCSIM solo ofrece servidor web en instancias Advanced en modo TCP/IP (O02, S50). Además, usar la Web API exigiría declarar una IP en la sección `plcs`, y el laboratorio no declara ninguna.
 
 </details>
 
@@ -205,11 +209,13 @@ Severidad × probabilidad, para tu caso:
 | Arquitectura y principios de seguridad de MCP | Verificado (O03) |
 | Openness integrado, grupo "Siemens TIA Openness" | Verificado en V21.1 (S69) y V20 (S08) [pendiente página /v21/: devolvió error 401] |
 | Firewall de Openness, mismo usuario, sin licencia propia | [fuente única] S63 (repositorio oficial de Siemens) |
-| Openness con STEP 7 Basic | **No verificado**; se comprueba en L25 |
+| Openness con STEP 7 Professional | Cubierto: S69 da STEP 7 Professional como producto de ejemplo; Talk2Tia solo exige V21 con la opción Openness instalada (O02). La instalación de la opción se comprueba con `--doctor` en L25 |
+| Web API de Talk2Tia: S7-1500 (FW V3.0+ para buffer y alarmas), ET 200SP, S7-1200 G2, PLCSIM Advanced con servidor web; sin mención de S7-PLCSIM estándar | [fuente única] O02, releída el 21-dic-2026 |
+| Servidor web solo en instancias Advanced en modo TCP/IP | Verificado en la ayuda de S7-PLCSIM V21 (S50, 4.7.2) |
 | Repositorio `siemens/tia-portal-ai-extensions` | Verificado leyendo el repositorio (S63; último commit 27-nov-2026) |
 | Talk2Tia: versión, V21, perfil readonly, orden allow/deny, guardas de descarga, soporte Web API | [fuente única] O01/O02 (mismo publicador), leído en el repositorio el 21-dic-2026 |
-| Talk2Tia y V21.1 | No declara soporte; ninguna mención en el repositorio. Irrelevante para tu V21 |
-| Eigen: requisitos, arquitectura, prohibiciones | Verificado en la documentación v1.1 (S62); proceso de alta [fuente única] K06 |
+| Talk2Tia y tu TIA Portal V21 | Declara V21 (O01, O02); aplica directamente. V21.1 no se menciona, irrelevante para tu instalación |
+| Eigen: requisitos, arquitectura, prohibiciones | Verificado en la documentación v1.1 (S62); proceso de alta [fuente única] K06. Requisitos de software, PLC y HMI cumplidos por tu entorno (V21, S7-1500, Unified Comfort Panel) |
 
 ## Fuentes
 
@@ -224,6 +230,7 @@ Severidad × probabilidad, para tu caso:
 | S69 | Siemens AG | TIA Portal Openness V21.1: Requirements; Installing TIA Portal Openness | https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/requirements-for-tia-portal-openness |
 | S08 | Siemens AG | Adding users to the "Siemens TIA Openness" user group | https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group |
 | S07 | Siemens AG | What's new in TIA Portal Openness? | https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/what-s-new-in-tia-portal-openness |
+| S50 | Siemens AG | S7-PLCSIM online help, Operating Manual, V21, 11/2025 (A5E46238743-AJ), 4.7.2 | https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf |
 | S01 | Siemens AG | What's new in V21 | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21 |
 | S04 | Siemens AG | Comunicado V21.1 (Eigen Engineering Agent) | https://press.siemens.com/global/en/node/7501 |
 | K06 | Hans Schrynemakers | How to Download and Install the Siemens Eigen Engineering Agent AI (Free Trial) | https://www.plcskilltree.com/blog/siemens-eigen-engineering-agent-free-trial |

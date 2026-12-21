@@ -1,6 +1,6 @@
 # L12. Arreglos, bucles y procesamiento analógico en SCL
 
-> Módulo M04 · Prerrequisitos: L11 · Duración estimada: 4 horas · Entorno: TIA Portal V20 + S7-PLCSIM V20 (STEP 7 Basic) · CPU de referencia: S7-1200 G2 (CPU 1214C G2) · Cambios en V21 marcados
+> Módulo M04 · Prerrequisitos: L11 · Duración estimada: 4 horas · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -15,7 +15,7 @@ Al terminar esta lección podrás:
 
 - L11: sintaxis SCL, IF, CASE, REGION.
 - L09: `typeTank` ya definido en `DB_Hmi.tank`.
-- L03: el tag `tankLevelRaw` (Int) asignado a una entrada analógica. Importante para tu CPU: según el manual del S7-1200 G2, la CPU 1214C trae 14 entradas y 10 salidas digitales integradas y no lista entradas analógicas (S47, "General specifications"), así que `tankLevelRaw` viene de un módulo de señales (SM) o de una signal board (SB) analógica. En simulación da igual: lo estimulas desde PLCSIM.
+- L03: el tag `tankLevelRaw` (Int) asignado a un canal del módulo AI del S7-1500 definido en L03. En simulación da igual qué módulo sea: lo estimulas desde PLCSIM.
 
 ## Por qué importa
 
@@ -36,7 +36,7 @@ Cómo definir los límites (S48):
 | Constantes locales del bloque | **No** | Sí |
 | Límites variables `ARRAY[*]` | No | Sí (en FB solo en InOut) |
 
-Consecuencia práctica: un arreglo dentro de un DB global (como el historial de esta lección) necesita una **constante global**; uno dentro de un FB puede usar una constante local. La documentación (V20 y V21) indica que `ARRAY[*]` existe en S7-1200 desde firmware 4.2; no queda claro cómo aplica esa numeración a tu G2 con firmware 4.1, así que en este curso no lo usamos [no verificado para S7-1200 G2].
+Consecuencia práctica: un arreglo dentro de un DB global (como el historial de esta lección) necesita una **constante global**; uno dentro de un FB puede usar una constante local. Los límites variables `ARRAY[*]` existen en bloques optimizados de S7-1500 (desde firmware 2.0) y S7-1200 (desde 4.2); en un FB solo se declaran en InOut (S48). En este curso no los usamos porque los tamaños son fijos.
 
 Reglas de estilo (S10, 4.2.3):
 
@@ -56,7 +56,7 @@ Fuente: S09, 3.10.5; S46, "FOR".
 
 Reglas del FOR en TIA Portal:
 
-- El número de vueltas se fija al entrar al bucle; **el contador no se puede modificar dentro del bucle**: STEP 7 lo marca como error de sintaxis y no compila (S46, "FOR", igual en V20 y V21). La guía 2018 decía que no tenía efecto y generaba una advertencia del compilador (S09, 3.10.7); hoy es error.
+- El número de vueltas se fija al entrar al bucle; **el contador no se puede modificar dentro del bucle**: STEP 7 lo marca como error de sintaxis y no compila (S46, "FOR"). La guía 2018 decía que no tenía efecto y generaba una advertencia del compilador (S09, 3.10.7); hoy es error.
 - Declara el contador en Temp por rendimiento (S46).
 - `BY -1` recorre hacia atrás; si omites `BY`, el paso es 1 (S09, 3.10.8). No combines enteros con signo y sin signo en el mismo FOR, y con enteros sin signo no puedes ir hacia atrás (S46).
 - `EXIT` sale del bucle; `CONTINUE` salta a la siguiente vuelta (S10, 4.3.2).
@@ -72,7 +72,9 @@ Regla de integrador: en un PLC **no se espera dentro de un bucle**. Se espera co
 
 ## Señales analógicas: de entero a unidades de ingeniería
 
-Los módulos analógicos de propósito general del G2 entregan enteros: **0 a 27648** es el rango nominal para corriente (0-20 mA o 4-20 mA) y **−27648 a 27648** para voltaje (±10 V, ±5 V, ±2.5 V). Lo que queda fuera indica sobrerrango o subrango; por ejemplo, de 27649 a 32511 es zona de sobrerrango y 32767 indica desbordamiento (S47, "Processing of analog values" y tablas de representación). El manual recomienda primero normalizar a un real entre 0.0 y 1.0 y después escalarlo al rango de ingeniería, y para eso STEP 7 trae NORM_X y SCALE_X (S47).
+Los módulos de entrada analógica del S7-1500 entregan el valor como entero de 16 bits con signo, y el valor digitalizado es el mismo para todos los módulos en el mismo rango nominal (S49). En rangos **unipolares** (0-20 mA, 4-20 mA, 0-10 V) el rango nominal es **0 a 27648**; de 27649 a 32511 es sobrerrango, 32767 desbordamiento, de −1 a −4864 subrango y −32768 subdesbordamiento. En rangos **bipolares** (±10 V, ±20 mA) el nominal es **−27648 a 27648**. Siemens llama escalamiento a convertir esos incrementos a la magnitud física (S49). Para eso STEP 7 trae NORM_X y SCALE_X: primero normalizas a un real entre 0.0 y 1.0 y después lo llevas al rango de ingeniería (S46).
+
+> **Si usas S7-1200 G2:** la CPU 1214C G2 no tiene entradas analógicas integradas (S47, "General specifications"); `tankLevelRaw` viene del SM 1231 AI 8x14 bit (6ES7231-4HF50-0XB0) que define L03 (S31). Los rangos nominales son los mismos, 0..27648 en corriente y −27648..27648 en voltaje, y su manual también recomienda normalizar y luego escalar (S47, "Processing of analog values").
 
 | Instrucción | Fórmula | Entrada | Salida |
 |---|---|---|---|
@@ -85,7 +87,7 @@ Fuente: S46, "NORM_X" y "SCALE_X". Detalles que muerden:
 - En SCL estas instrucciones no generan EN/ENO automáticamente (S46). Si `MIN >= MAX`, ENO es 0 y el resultado no es confiable; valida los parámetros tú mismo.
 - NORM_X no limita: un valor crudo de 30000 da más de 1.0. Detecta el fuera de rango y limita.
 
-Ejemplo del manual adaptado a la estación: con 0-20 mA → 0..27648 y un tanque de 200 L, un crudo de 13824 equivale a 100 L (S47 usa un ejemplo de temperatura con la misma fórmula).
+Ejemplo adaptado a la estación: con 0-20 mA → 0..27648 y un tanque de 200 L, un crudo de 13824 equivale a 100 L. El manual de procesamiento analógico del S7-1500 usa un ejemplo parecido: un tanque de 500 L medido con un rango bipolar de ±10 V (S49).
 
 ## `FC_ScaleAnalog`
 
@@ -250,13 +252,13 @@ Entregable que hace crecer `EstacionLlenado`:
    - Crea el UDT `typeBottleRecord`: `bottleNo` (DInt), `fillTimeActual` (Time), `tankLevelLiters` (Real).
    - En una tabla de tags nueva `GlobalConstants`, pestaña "User constants" (S45, "Declaring global constants"), declara `HISTORY_UPPER` (Int) = 9.
    - Crea el DB global `DB_History` (optimizado, no retentivo) con `records : Array[0.."HISTORY_UPPER"] of "typeBottleRecord"`.
-   - En `FB_Station`, en la transición RELEASE → WAIT_BOTTLE (donde ya incrementas `bottleCount`), desplaza el historial y escribe el registro nuevo en la posición 0:
+   - En `FB_Station`, en la transición RELEASE → WAIT_BOTTLE (donde ya incrementas `"DB_Hmi".prodCounter`), desplaza el historial y escribe el registro nuevo en la posición 0:
 
    ```scl
    FOR #tempI := "HISTORY_UPPER" TO 1 BY -1 DO
      "DB_History".records[#tempI] := "DB_History".records[#tempI - 1];
    END_FOR;
-   "DB_History".records[0].bottleNo := "DB_Hmi".bottleCount;
+   "DB_History".records[0].bottleNo := "DB_Hmi".prodCounter;
    "DB_History".records[0].fillTimeActual := "DB_Recipe".activeRecipe.fillTime;
    "DB_History".records[0].tankLevelLiters := "DB_Hmi".tank.sts.levelLiters;
    ```
@@ -300,7 +302,7 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 
 - Arreglos con índice desde 0 hasta una constante; en DB globales la constante tiene que ser global.
 - FOR para recorrer datos de tamaño conocido; nunca esperar procesos dentro de un bucle.
-- 0..27648 (corriente) y −27648..27648 (voltaje) son los rangos nominales del G2; NORM_X normaliza y `SCALE_X_REAL` escala.
+- 0..27648 (rangos unipolares) y −27648..27648 (bipolares) son los rangos nominales de los módulos analógicos S7-1500 (y del G2); NORM_X normaliza y `SCALE_X_REAL` escala.
 - Un bloque de escalamiento reutilizable, con validación de parámetros y detección de fuera de rango, vale más que una fórmula "que quedaba".
 - Buffer circular y muestreo a tiempo fijo para filtrar sin castigar el ciclo.
 
@@ -321,7 +323,7 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 2. NORM_X convierte el valor crudo a un real entre 0.0 y 1.0 según MIN y MAX; SCALE_X lo lleva al rango de ingeniería. `SCALE_X` sin sufijo devuelve INT por defecto, así que los litros se redondean; hay que usar `SCALE_X_REAL` (S46).
 3. Todo el bucle se ejecuta dentro de un solo ciclo y la imagen de proceso de entradas no se actualiza hasta el siguiente ciclo, así que la condición nunca cambia. El tiempo de ciclo crece hasta disparar la vigilancia de tiempo de ciclo (S09, 2.14; L02).
 4. Con `FOR #tempI := "HISTORY_UPPER" TO 1 BY -1 DO` (S09, 3.10.8). Al desplazar hacia índices mayores, si avanzas hacia adelante copias `records[0]` sobre `records[1]` y luego ese mismo valor sobre `records[2]`, y así sucesivamente; hacia atrás cada registro se copia antes de ser sobrescrito.
-5. Un valor por debajo del rango nominal (subrango, negativo) según la tabla de representación del módulo (S47). `FC_ScaleAnalog` lo marca con `outOfRange` porque es menor que `rawMin`, y `FB_Tank` enclava `flt.sensorRange`, lo que en la estación lleva a FAULT. Los valores exactos de diagnóstico de 4-20 mA dependen del módulo; consulta su tabla de representación.
+5. Un valor por debajo del rango nominal: subrango (de −1 a −4864) o subdesbordamiento (−32768), según la tabla de representación de rangos unipolares (S49). `FC_ScaleAnalog` lo marca con `outOfRange` porque es menor que `rawMin`, y `FB_Tank` enclava `flt.sensorRange`, lo que en la estación lleva a FAULT. Los valores exactos de diagnóstico de 4-20 mA dependen del módulo; consulta su tabla de representación.
 
 </details>
 
@@ -329,24 +331,25 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 
 - **Bee** (B01): cap. 15, pág. 374 (constructor AT) y págs. 376-380 (serialización). Bee no tiene un capítulo dedicado a escalamiento analógico. En el PDF, suma 17.
 - **Hegamurl**: H22 "Analog Processing / NORM_X and SCALE_X" [minuto no verificado] (V15/V16, incluye visualización en HMI); H07, 04:27 (uso de arreglos).
-- **Siemens**: Programming Guideline (S09), 3.6.2 y 3.10.5-3.10.8; manual del S7-1200 G2 (S47), "Processing of analog values".
+- **Siemens**: Programming Guideline (S09), 3.6.2 y 3.10.5-3.10.8; función de procesamiento analógico de la colección de manuales S7-1500 (S49), "Representation of analog values" y "Scaling analog values".
 
 ## Estado de verificación
 
-Tu entorno es V20. **Verificado en V20 y V21**: releído en ambas documentaciones. **Verificado en V21 [pendiente confirmar en V20]**: leído en la documentación V21; el resumen de novedades de V20 y V21 (S01) no reporta cambios en ese tema, pero la página V20 no se releyó. Si en tu V20 ves algo distinto, anótalo en tu bitácora.
+Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21" significa que la ruta o el comportamiento se leyó en la documentación `/v21/` de Siemens; lo que viene de guías anteriores (S09 de 2018, S10 de 2015) se marca así. Los recuadros "Si usas S7-1200 G2" se verificaron en la documentación del G2 indicada.
 
 | Afirmación o ruta | Estado | Fuente |
 |---|---|---|
-| ARRAY: límites, hasta 6 dimensiones, constantes locales solo en interfaz de bloque, globales en DB | Verificado en V20 y V21 | S48 |
-| `ARRAY[*]` en S7-1200 desde FW 4.2 | Verificado en V20 y V21; aplicación al G2 no verificada | S48 |
-| FOR: contador no modificable (error de sintaxis), contador en Temp, límites por tipo, sin mezclar con/sin signo | Verificado en V20 y V21 | S46 |
+| ARRAY: límites, hasta 6 dimensiones, constantes locales solo en interfaz de bloque, globales en DB | Verificado en V21 | S48 |
+| `ARRAY[*]` en S7-1500 desde FW 2.0 y S7-1200 desde FW 4.2; en FB solo en InOut | Verificado en V21 | S48 |
+| FOR: contador no modificable (error de sintaxis), contador en Temp, límites por tipo, sin mezclar con/sin signo | Verificado en V21 | S46 |
 | FOR hacia atrás con BY; WHILE/REPEAT; DINT como índice | Guía 2018 | S09 |
-| NORM_X y SCALE_X: fórmulas, tipo por defecto (REAL / INT), sufijo de tipo, sin EN/ENO automático en SCL | Verificado en V20 y V21 | S46 |
-| Valor de función con el mismo nombre de la FC; llamada en expresión | Verificado en V21 [pendiente confirmar en V20] | S46 ("Calling functions"); S45 |
-| Rangos nominales 0..27648 y −27648..27648, zonas de sobrerrango, normalizar y luego escalar | Verificado en manual G2 (colección V20) | S47 |
-| CPU 1214C G2: 14 DI / 10 DO integradas, sin entradas analógicas listadas | Verificado en manual G2 (colección V20) | S47 |
-| Pestaña "User constants" de una tabla de tags para constantes globales | Verificado en V21 [pendiente confirmar en V20] | S45 |
-| Reacción exacta del G2 ante un índice fuera de rango o exceso de tiempo de ciclo | No verificado para G2; se remite a L16 | S09 (S7-1200/1500 en 2018) |
+| NORM_X y SCALE_X: fórmulas, tipo por defecto (REAL / INT), sufijo de tipo, sin EN/ENO automático en SCL | Verificado en V21 | S46 |
+| Valor de función con el mismo nombre de la FC; llamada en expresión | Verificado en V21 | S46 ("Calling functions"); S45 |
+| Representación analógica S7-1500: 16 bits con signo; unipolar 0..27648, sobrerrango 27649..32511, desbordamiento 32767, subrango −1..−4864, subdesbordamiento −32768; bipolar ±27648; ejemplo de escalamiento con tanque de 500 L | Verificado en la colección de manuales S7-1500/ET 200MP V21 | S49 |
+| Número de artículo del módulo AI del S7-1500 | No se fija aquí: lo define L03 | — |
+| G2: 1214C sin entradas analógicas; SM 1231 AI 8 6ES7231-4HF50-0XB0; mismos rangos; normalizar y luego escalar (recuadro) | Verificado en manual G2 (colección V20) | S47; S31 |
+| Pestaña "User constants" de una tabla de tags para constantes globales | Verificado en V21 | S45 |
+| Reacción exacta de la CPU ante un índice fuera de rango o exceso de tiempo de ciclo | No verificado en V21; se remite a L16 | S09 (S7-1200/1500 en 2018) |
 | `LIMIT` y `DINT_TO_REAL` en SCL | Instrucciones estándar; no se leyó su página | — |
 
 ## Fuentes
@@ -357,7 +360,9 @@ Tu entorno es V20. **Verificado en V20 y V21**: releído en ambas documentacione
 | S10 | Siemens AG | Programming Styleguide for S7-1200/S7-1500, V1.1 | https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf |
 | S45 | Siemens AG | STEP 7 V21: Declaring global constants; Block declaration and return value | https://docs.tia.siemens.cloud/r/en-us/v21/declaring-plc-tags/declaring-global-constants/declaring-global-constants |
 | S46 | Siemens AG | STEP 7 V21: SCL — FOR, NORM_X, SCALE_X; Calling functions | https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/for-run-in-counting-loop-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/norm_x-normalize-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/scale_x-scale-s7-1200-s7-1500-s7-1200-g2 |
-| S47 | Siemens AG | S7-1200 G2 manual collection V20: Processing of analog values; CPU 1214C general specifications | https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/processing-of-analog-values · https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/cpu-1214c/general-specifications-and-features |
+| S49 | Siemens AG | Manual Collection S7-1500/ET 200MP (V21): Analog value processing — Representation of analog values (Overview; Representation of input ranges); Scaling analog values | https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/comprehensive-information/i/o-function-manuals/analog-value-processing/representation-of-analog-values/overview · https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/comprehensive-information/i/o-function-manuals/analog-value-processing/representation-of-analog-values/representation-of-input-ranges · https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/comprehensive-information/i/o-function-manuals/analog-value-processing/what-you-should-know-about-analog-technology/scaling-analog-values |
+| S31 | Siemens AG | S7-1200 G2 Programmable Logic Controller, System Manual V1.0 01/2025 (recuadro G2: SM 1231 AI 8) | https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/general-technical-specifications |
+| S47 | Siemens AG | S7-1200 G2 manual collection V20: Processing of analog values; CPU 1214C general specifications (recuadro G2) | https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/processing-of-analog-values · https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/cpu-1214c/general-specifications-and-features |
 | S48 | Siemens AG | STEP 7 V21: Basic information on ARRAY | https://docs.tia.siemens.cloud/r/en-us/v21/data-types/array/basic-information-on-array |
 | H07 | Hegamurl | TIA Portal: IF THEN ELSE ELSIF in SCL | https://www.youtube.com/watch?v=kc4BmLucoXw |
 | H22 | Hegamurl | TIA Portal: Analog Processing / NORM_X and SCALE_X | https://www.youtube.com/watch?v=bSKgQRJbZ6g |

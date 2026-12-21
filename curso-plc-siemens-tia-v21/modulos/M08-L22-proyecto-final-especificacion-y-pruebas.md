@@ -1,6 +1,6 @@
 # L22. Especificación, arquitectura y plan de pruebas del proyecto final
 
-> Módulo M08 · Prerrequisitos: L10, L15, L16, L19 (idealmente L21) · Duración estimada: 5 h · Versión: TIA Portal V21
+> Módulo M08 · Prerrequisitos: L10, L15, L16, L19 (idealmente L21) · Duración estimada: 5 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Al terminar esta lección tendrás:
 
 - L10: máquina de estados de `FB_Station`.
 - L14-L16: secuencias de PLCSIM, tablas de observación, Trace, buffer de diagnóstico.
-- L17-L19: HMI y alarmas.
+- L17-L19: HMI Unified Comfort Panel y alarmas.
 - L20-L21: red y, si lo hiciste, I-device con el supervisor.
 
 ## Por qué importa
@@ -50,8 +50,9 @@ Cópiala en `docs/especificacion-funcional.md` y llénala.
 # Especificación funcional — Estación de llenado y tapado (EstacionLlenado)
 
 Versión: 1.0 · Fecha: AAAA-MM-DD · Autor: (tu nombre)
-Plataforma: TIA Portal V21 (Update __), STEP 7 Basic, CPU 1214C G2 (FW ____),
-S7-PLCSIM V21, HMI: (panel elegido en L17), periferia ET 200SP.
+Plataforma: TIA Portal V21 (Update __), STEP 7 Professional V21, CPU 1511-1 PN
+(FW ____), S7-PLCSIM V21, WinCC Unified V21 con Unified Comfort Panel (modelo de
+L17), periferia ET 200SP, supervisor de línea CPU 1511-1 PN (I-device).
 Estado: probado solo en simulación.
 
 ## 1. Alcance
@@ -101,8 +102,10 @@ llenado, las llena por tiempo según receta, las tapa con un cilindro y las libe
 | 5 | Enlace con supervisor caído (instLineLink.linkOk = 0) | Advertencia | Termina ciclo y queda en IDLE | Revisar supervisor |
 
 ## 7. Interfaces
-- HMI: DB_Hmi (comandos y estados), DB_Recipe.
-- Supervisor: áreas TA_LineToStation y TA_StationToLine (ver docs/intercambio-plc.md).
+- HMI (HMI_Estacion, Unified Comfort Panel): DB_Hmi (comandos y estados), DB_Recipe.
+- Supervisor (PLC_Supervisor, CPU 1511-1 PN): áreas TA_LineToStation y
+  TA_StationToLine (ver docs/intercambio-plc.md).
+- Periferia: IO_Estacion (ET 200SP), falla de estación vigilada por OB 86 y DB_Diag.
 
 ## 8. Limitaciones y supuestos
 - Todo se probó en S7-PLCSIM y en la simulación de la HMI; nada en hardware real.
@@ -127,15 +130,19 @@ graph TD
   RECIPE[DB_Recipe] --> FBS
   DIAG --> FBS
   subgraph Red PROFINET
-    SUP[PLC_Supervisor CPU 1214C G2] <-->|I-device: TA_LineToStation / TA_StationToLine| PLC[PLC_Estacion CPU 1214C G2]
+    SUP[PLC_Supervisor CPU 1511-1 PN] <-->|I-device: TA_LineToStation / TA_StationToLine| PLC[PLC_Estacion CPU 1511-1 PN]
     PLC --> IO[IO_Estacion ET 200SP]
-    HMI[HMI_Estacion] --> PLC
+    HMI[HMI_Estacion Unified Comfort Panel] --> PLC
   end
 ```
 
 Los nombres de instancia (`instConveyor`, `instFillValve`, `instCapper`, `instTank`) siguen el prefijo `inst` de la guía de estilo (S10); si en L09-L12 usaste otros, el diagrama usa los tuyos.
 
 Tres reglas para revisar el diagrama contra tu proyecto (K04, S10): cada salida física se escribe en un solo lugar; ningún FB de equipo lee tags globales, todo entra por su interfaz; el anidamiento no pasa de tres o cuatro niveles.
+
+Dos datos de la red que la especificación debe reflejar: la CPU 1511-1 PN tiene una interfaz PROFINET (X1) con dos puertos y admite hasta 128 IO devices (S90), así que la arquitectura tiene holgura de sobra; y ante una falla del enlace con el supervisor, ambas CPU reciben OB 86 y la estación no debe confiar en lo que quede en su área de entrada (S91, L21). Por eso la falla 5 de la especificación depende de `instLineLink.linkOk` y no de los datos recibidos.
+
+> **Si usas S7-1200 G2:** cambia las dos CPU del diagrama y de la línea "Plataforma" por CPU 1214C G2 (FW ____) y anota STEP 7 en la edición que uses. En la G2 el I-device conserva el último valor de sus entradas al perder la red (S61): agrégalo a la sección 8 de la especificación y verifica que T15 lo cubre. La 1214C G2 maneja hasta 31 IO devices, 30 si además es I-device como aquí (S61); para esta arquitectura alcanza.
 
 ## Criterios de aceptación y matriz de pruebas
 
@@ -160,7 +167,7 @@ Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 | T11 | Manual | IDLE, `autoSel` = 0 | Comandos desde HMI | Actuadores se mueven con interbloqueos | `capperExtend` bloqueado con banda en marcha | Captura HMI | |
 | T12 | Cambio de modo | Ciclo en FILL | `autoSel` = 0 | Comportamiento definido | Según especificación 3 | Trace | |
 | T13 | Arranque | Instancia de PLCSIM apagada a mitad de ciclo | Encender y RUN | Arranque seguro | Estado inicial IDLE, salidas = 0 | Buffer + captura | |
-| T14 | Red | Ciclo en marcha | Evento de falla de `IO_Estacion` | FAULT | `DB_Diag.ioStationOk` = 0 y alarma | Buffer de diagnóstico | |
+| T14 | Red | Ciclo en marcha | Evento de PLCSIM "Rack or station failure (OB 86)" sobre `IO_Estacion` (L20) | FAULT | `DB_Diag.ioStationOk` = 0 y alarma | Buffer de diagnóstico | |
 | T15 | Supervisor | Enlace vivo | Detener heartbeat | Advertencia, no inicia ciclo nuevo | `linkOk` = 0 a los 2 s | SIM table | |
 | T16 | Analógica | Tanque en nivel normal | `tankLevelRaw` a valor de nivel bajo | Advertencia | No inicia ciclo nuevo | Alarma HMI | |
 | T17 | Receta | IDLE | Cambiar receta en HMI | Nuevo tiempo de llenado | Medido en Trace | Trace | |
@@ -173,7 +180,7 @@ Hegamurl muestra cómo armar una secuencia de inicialización para que cada prue
 
 1. Recupera el proyecto en una carpeta limpia desde el último archivo comprimido y anota versión de TIA, de PLCSIM y de firmware.
 2. Compila hardware y software sin errores ni advertencias sin explicar.
-3. Arranca la simulación de la HMI y después PLCSIM, en el orden de L17, y carga el `PLC_Estacion`.
+3. Arranca las simulaciones en el orden correcto y carga el `PLC_Estacion`. Con una sola PLC, sigue el orden de L17 (simulación de WinCC Unified y después PLCSIM, S06). Si además simulas `PLC_Supervisor` para T15, la ayuda de PLCSIM V21 recomienda arrancar todas las simulaciones de PLC antes que la HMI y, si la conexión se comporta raro, cerrar y reabrir la HMI con las PLC activas (S50, 8.22). Anota en `docs/pruebas.md` qué orden usaste.
 4. Para cada caso: corre la secuencia de inicialización (H10), aplica el estímulo con la secuencia de PLCSIM o la SIM table (L14), registra con Trace o tabla de observación (L15) y, en los casos de falla, revisa el buffer de diagnóstico (L16).
 5. Llena la columna "Resultado" con Pasa / No pasa y el nombre del archivo de evidencia (`evidencia/T03-trace.png`).
 6. Por cada "No pasa": abre un registro en `docs/pruebas.md` (qué falló, causa, corrección, re-prueba). No corrijas sin registrar.
@@ -228,6 +235,7 @@ Entregables en el repositorio del portafolio (los publicas en L23):
 3. ¿Por qué incluir un caso de reset con la causa de falla todavía activa?
 4. ¿Qué debe decir la especificación sobre `eStopOk` y por qué?
 5. ¿Qué tres datos documentas en cada caso de prueba además del resultado?
+6. ¿Por qué la falla "enlace con supervisor caído" se detecta con `instLineLink.linkOk` y no revisando si `recipeId` cambió?
 
 ## Respuestas del quiz
 
@@ -239,6 +247,7 @@ Entregables en el repositorio del portafolio (los publicas en L23):
 3. Porque un reset que regresa a IDLE con la falla presente permite rearrancar una máquina en condición insegura; la prueba demuestra que el reset depende de la causa.
 4. Que es una entrada estándar simulada y que una máquina real requiere tecnología de seguridad y evaluación de riesgos (decisión D8). Así nadie confunde la lógica estándar con una función de seguridad.
 5. Precondición, estímulo y criterio de aceptación, más la evidencia (archivo de Trace o captura).
+6. Porque ante una falla de red ambas CPU 1511-1 PN reciben OB 86, pero la documentación leída no garantiza qué valor queda en el área de entrada de la estación, y esos valores solo vuelven a ser válidos tras el OB 83 (S91). El heartbeat detecta el enlace caído sin depender de los datos (L21).
 
 </details>
 
@@ -254,7 +263,9 @@ Entregables en el repositorio del portafolio (los publicas en L23):
 | Plantillas, criterios y matriz | Contenido propio del curso, basado en S10, K03, K04 y B01 |
 | Funciones de PLCSIM, Trace y tablas usadas en las pruebas | Verificadas en sus lecciones (L14-L16); esta lección no agrega rutas de menú |
 | Apagar y encender la instancia de PLCSIM (T13) | Función de PLCSIM descrita en L08/L14 |
-| Arquitectura con S7-1200 G2, ET 200SP e I-device | Verificada en L20-L21 (S61, S66) |
+| Arquitectura con CPU 1511-1 PN, ET 200SP, Unified Comfort Panel e I-device | Configuración verificada en L20-L21 (S66, S90); comportamiento ante falla del enlace (S91, edición 11/2022) |
+| Orden de arranque de simulaciones | Con una PLC: S06 (WinCC Unified V21). Con varias PLC y HMI: S50, 8.22 (PLCSIM V21). Las dos recomendaciones se combinan como se indica en el paso 3 |
+| Recuadro S7-1200 G2 (retención de entradas, 31/30 IO devices) | S61 (manual G2, época V20) |
 | Nombres de instancia `instConveyor`, `instFillValve`, `instCapper`, `instTank`, `instLineLink` | Propuestos aquí con el prefijo de S10; confirmar contra L09-L12 |
 
 ## Fuentes
@@ -264,6 +275,11 @@ Entregables en el repositorio del portafolio (los publicas en L23):
 | S10 | Siemens AG | Programming Styleguide for S7-1200/S7-1500, V1.1 | https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf |
 | S09 | Siemens AG | Programming Guideline for S7-1200/1500, V1.6 | https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf |
 | S20 | Siemens AG (SCE) | SCE course overview 2026 | https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf |
+| S66 | Siemens AG | STEP 7 V21: Configuring the I-device; Rules for creating transfer areas | https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/configuring-the-i-device |
+| S90 | Siemens AG | Hoja técnica SIPLUS S7-1500 CPU 1511-1 PN 6AG1511-1AL03-2AB0 (basada en 6ES7511-1AL03-0AB0), 13-feb-2026 | https://docs.rs-online.com/356c/A700000015310977.pdf |
+| S91 | Siemens AG | PROFINET with STEP 7, Function Manual, 11/2022 (A5E03444486-AM), 6.2.7 | https://cache.industry.siemens.com/dl/files/856/49948856/att_897210/v1/profinet_step7_v18_function_manual_en-US_en-US.pdf |
+| S06 | Siemens AG | Simulating a project (RT Unified), WinCC Unified V21 | https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified |
+| S50 | Siemens AG | S7-PLCSIM online help, Operating Manual, V21, 11/2025 (A5E46238743-AJ), 8.22 | https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf |
 | S61 | Siemens AG | SIMATIC S7-1200 G2 System Manual V1.0.1 | https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf |
 | K03 | Hans Schrynemakers | Why Your TIA Portal Projects are Always A Mess (And How to Fix It) | https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess |
 | K04 | Hans Schrynemakers | 7 Strategies for Designing Troubleshooting-Friendly PLC Applications | https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications |

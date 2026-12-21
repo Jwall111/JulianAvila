@@ -1,6 +1,6 @@
 # L04. Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos
 
-> Módulo M02 · Prerrequisitos: L02, L03 · Duración estimada: 3 h · Versión: TIA Portal V21
+> Módulo M02 · Prerrequisitos: L02, L03 · Duración estimada: 3 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -14,7 +14,7 @@ Al terminar esta lección podrás:
 ## Prerrequisitos
 
 - L02 (imagen de proceso, "gana la última escritura").
-- L03 (tabla `IO_Estacion` con estado eléctrico normal de cada tag).
+- L03 (tabla `IO_Estacion` con estado eléctrico normal de cada tag; entradas en el módulo DI 16x24VDC HF y salidas en el DQ 16x24VDC/0.5A HF de `PLC_Estacion`, CPU 1511-1 PN).
 
 ## Por qué importa
 
@@ -65,6 +65,8 @@ Un flanco positivo convierte "la señal está en 1" en "la señal acaba de pasar
 | Contacto `N` | Igual, para flanco negativo | |
 | `P_TRIG` / `N_TRIG` | Flanco del RLO, también con bit de memoria | |
 | `R_TRIG` / `F_TRIG` | En su propia instancia (datos de instancia) | Se vuelve multiinstancia dentro de un FB (L05, L07) |
+
+Un detalle de hardware que se suma al ciclo: el módulo DI 16x24VDC HF de la estación filtra cada entrada con un retardo configurable de 0.05 a 20 ms, 3.2 ms por defecto; una señal solo se reconoce si dura más que ese retardo (S72). Un pulso de sensor más corto que el retardo de entrada, o que un ciclo, no llega a la imagen y ningún flanco lo verá. En PLCSIM no hay filtro de entrada: esta limitación solo la descubrirías en la máquina real.
 
 Si dos contactos P comparten el mismo bit de memoria, cada uno sobrescribe el valor que el otro necesita y la detección se vuelve impredecible (S35). Por eso, en este curso cada flanco tiene un bit con nombre propio, por ejemplo `edgeBottleAtExit`, y cuando el código pase a un FB (L05) ese bit irá en Static.
 
@@ -186,6 +188,7 @@ Regla final: después de decidir, prueba en PLCSIM el estado normal, el estado a
 | Contacto `P`: memoria única, en DB/Static o marcas | Verificado en V21 (la tabla de parámetros admite más áreas; se sigue la nota restrictiva) | S35 |
 | `R_TRIG` guarda el estado en su instancia | Verificado en V21 | S35 |
 | Recomendación de DB globales en lugar de marcas | Verificado (guía de programación V1.6) | S09 |
+| Retardo de entrada del DI 16x24VDC HF (0.05-20 ms, 3.2 ms por defecto) | Verificado (manual de equipo 11/2026) | S72 |
 | Error de la IA con paros NC | [fuente única] | H12 |
 | Equivalencias con instrucciones de Studio 5000 | No se afirman; el alumno las verifica en la práctica | — |
 | `DB_Ladder` | Agregado por esta lección (DB de trabajo de L04; se elimina en L05) | — |
@@ -196,6 +199,7 @@ Regla final: después de decidir, prueba en PLCSIM el estado normal, el estado a
 |---|---|---|---|
 | S09 | Siemens AG | Programming Guideline for S7-1200/1500 V1.6 (cap. 4.2 No bit memory but global data blocks) | https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf |
 | S35 | Siemens AG | STEP 7 V21, LAD (S7-1200, S7-1500, S7-1200 G2): Bit logic operations (Normally open/closed contact, Assignment, Set/Reset, SR, RS, P, N, P_TRIG, R_TRIG) | https://docs.tia.siemens.cloud/r/en-us/v21/lad-s7-1200-s7-1500-s7-1200-g2/bit-logic-operations-s7-1200-s7-1500-s7-1200-g2 |
+| S72 | Siemens AG | DI 16x24VDC HF Digital Input Module (6ES7521-1BH00-0AB0), Equipment Manual 11/2026 (A5E03485952-AJ) | https://support.industry.siemens.com/cs/attachments/59193001/s71500_di_16x24vdc_hf_manual_en-US_en-US.pdf |
 | H01 | Hegamurl | TIA Portal: PLC Programming (Beginner Intro) | https://www.youtube.com/watch?v=40wUdqGZ2rw |
 | H12 | Hegamurl | TIA Portal: FREE AI-Code Generation | https://www.youtube.com/watch?v=MZkDtS6_bGs |
 | B01 | Liam Bee (Packt) | PLC and HMI Development with Siemens TIA Portal | libro del alumno |

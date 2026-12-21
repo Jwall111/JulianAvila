@@ -1,6 +1,6 @@
 # L18. Navegación, plantillas y faceplates ligados a UDT
 
-> Módulo M06 · Prerrequisitos: L09, L13, L17 · Duración estimada: 4 h · Versión: TIA Portal V21
+> Módulo M06 · Prerrequisitos: L09, L13, L17 · Duración estimada: 4 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -15,7 +15,7 @@ Al terminar esta lección podrás:
 
 - L09: `typeValve` con secciones `cmd`, `sts`, `par`, `flt` y `FB_Valve` con InOut de ese tipo.
 - L13: librería de proyecto y tipos versionados (aquí la usas desde el lado HMI).
-- L17: `HMI_Estacion` (MTP700 Unified Basic) simulando junto con PLCSIM.
+- L17: `HMI_Estacion` (MTP700 Unified Comfort) simulando junto con PLCSIM y `PLC_Estacion` (CPU 1511-1 PN).
 
 ## Por qué importa
 
@@ -33,7 +33,7 @@ Según Siemens (S58, "Basics of faceplates"):
 - Cambiar una versión del faceplate afecta de inmediato a todas las instancias de esa versión.
 - Soporta scripts, de modo que un faceplate puede abrir otro en una ventana emergente.
 
-Dispositivos: la página "Device dependency of faceplates" de V21 lista como compatibles "Panels / WinCC Runtime Advanced", "SIMATIC Unified Panels" y "SIMATIC WinCC Unified PC", y dice que la funcionalidad depende de la versión de dispositivo más baja del tipo (S58). No distingue entre Unified Basic y Unified Comfort; tomamos "SIMATIC Unified Panels" como incluyente del MTP700 Unified Basic [interpretación, no verificado explícitamente].
+Dispositivos: la página "Device dependency of faceplates" de V21 lista como compatibles "Panels / WinCC Runtime Advanced", "SIMATIC Unified Panels" y "SIMATIC WinCC Unified PC", y dice que la funcionalidad depende de la versión de dispositivo más baja del tipo (S58). Tu MTP700 Unified Comfort es un SIMATIC Unified Panel, así que el faceplate aplica directamente. La página no distingue entre Unified Basic y Unified Comfort; si usas el MTP700 Unified Basic alternativo, la inclusión es una interpretación [no verificado explícitamente para Unified Basic].
 
 > Bee (cap. 11) y Hegamurl (H26) muestran faceplates en WinCC clásico. En Unified el concepto tipo/instancia/versiones es el mismo, pero cambian el editor ("Faceplate types"), la forma de abrir pop-ups (scripts JavaScript) y la propiedad de suspender faceplates no visibles (S03).
 
@@ -41,7 +41,7 @@ Dispositivos: la página "Device dependency of faceplates" de V21 lista como com
 
 Procedimiento documentado por Siemens en V21 (S58, "Using a PLC user data type (RT Unified)"):
 
-**Requisitos:** controlador S7-1200 o S7-1500 configurado (tu 1214C G2 es de la familia S7-1200), HMI configurada, al menos un PLC data type y un tag de PLC basado en él, el tipo de faceplate abierto y una pantalla creada.
+**Requisitos:** controlador S7-1200 o S7-1500 configurado (tu 1511-1 PN cumple), HMI configurada, al menos un PLC data type y un tag de PLC basado en él, el tipo de faceplate abierto y una pantalla creada.
 
 1. Arrastra el PLC data type (`typeValve`) desde el árbol a la carpeta **"Types"** de la librería de proyecto. Así el UDT queda versionado (enlaza con L13).
 2. Crea el tag de PLC con tipo `typeValve`.
@@ -87,7 +87,9 @@ Siemens documenta en V21 dos formas (S58, "Configure faceplate as pop-up"):
 
 El evento del objeto se configura en "Properties > Events" con "Convert function to script". Restricciones: solo están disponibles en runtime las versiones de faceplate usadas en el dispositivo; nombres generados dinámicamente no se resuelven; no se pasan listas de gráficos (S58).
 
-Diseño recomendado para la estación: un faceplate pequeño `FP_ValveIcon` (símbolo con color por estado) en la pantalla `Main` que, al tocarlo, abre `FP_ValveDetail` como pop-up con modo Auto/Manual, botones Abrir/Cerrar y el bit de falla. Recuerda el límite de 50 scripts del Unified Basic Panel (S52): cada pop-up y cada botón de navegación por script cuenta en tu presupuesto. No verifiqué cómo cuenta el límite los scripts dentro de tipos de faceplate [no verificado]; vigila los mensajes de compilación.
+Diseño recomendado para la estación: un faceplate pequeño `FP_ValveIcon` (símbolo con color por estado) en la pantalla `Main` que, al tocarlo, abre `FP_ValveDetail` como pop-up con modo Auto/Manual, botones Abrir/Cerrar y el bit de falla. No verifiqué los límites de configuración del MTP700 Unified Comfort (scripts, objetos por pantalla) en una fuente V21 [no verificado]: vigila los mensajes de compilación y, por criterio, usa scripts solo donde una función de sistema no alcance.
+
+> Si usas el **MTP700 Unified Basic** alternativo: el manual V20 le da un límite de 50 scripts (S52) [verificado en V20, pendiente confirmar en V21]; cada pop-up y cada botón de navegación por script cuenta en ese presupuesto.
 
 ## Navegación
 
@@ -103,7 +105,7 @@ Estructura propuesta (decisión de diseño del curso, no de Siemens):
 | `Alarms` | Control de alarmas (L19) | `Main` | Botón "Inicio" |
 | `Diagnostics` | `DB_Diag` de L16, contador de fallas | `Main` | Botón "Inicio" |
 
-Para no repetir la barra de botones en cada pantalla, hazla un faceplate `FP_NavBar` y colócala igual en todas: un cambio, todas actualizadas. V21 también documenta "screen windows", historial de navegación y pantalla de inicio (títulos de S58: "Screen window", "Setting navigation history", "Defining the start screen"); no los detallo porque no leí esas páginas completas. Ojo: el Unified Basic Panel admite 5 objetos de "Controls" por pantalla (S52); si usas ventanas de pantalla, cuéntalas.
+Para no repetir la barra de botones en cada pantalla, hazla un faceplate `FP_NavBar` y colócala igual en todas: un cambio, todas actualizadas. V21 también documenta "screen windows", historial de navegación y pantalla de inicio (títulos de S58: "Screen window", "Setting navigation history", "Defining the start screen"); no los detallo porque no leí esas páginas completas. Si usas el MTP700 Unified Basic alternativo, recuerda que admite 5 objetos de "Controls" por pantalla (S52, V20); si usas ventanas de pantalla, cuéntalas.
 
 ## Ejemplo en PLCSIM
 
@@ -138,8 +140,8 @@ graph LR
 - **Tags fijos dentro del faceplate.** Todo lo que cambia por equipo va en la interfaz.
 - **Dos versiones del mismo UDT en un faceplate**, o UDT actualizado sin limpiar inconsistencias (S58).
 - **Navegación sin regreso** o pantallas a las que solo se llega por un camino.
-- **Demasiada información por pantalla**; en 7" menos es más.
-- **Gastar el presupuesto de scripts** del Unified Basic Panel (S52).
+- **Demasiada información por pantalla**; en los 7" del MTP700 menos es más.
+- **Resolver con scripts lo que hace una función de sistema.** Más scripts, más mantenimiento; en el Unified Basic alternativo, además, un tope de 50 (S52).
 - **Esperar que los faceplates de Comfort se importen tal cual a Unified.** Son tecnologías distintas (ver L19A).
 
 ## Checklist de revisión de pantalla
@@ -192,11 +194,12 @@ graph LR
 | Afirmación / ruta | Estado | Fuente |
 |---|---|---|
 | Conceptos de faceplate (tipo, container, versiones, interfaces, scripts) | Verificado en V21 | S58 |
-| Dispositivos compatibles: "SIMATIC Unified Panels" (sin distinguir Basic/Comfort) | Verificado en V21; inclusión del Unified Basic Panel es interpretación | S58 |
+| Dispositivos compatibles: "SIMATIC Unified Panels" (incluye tu Unified Comfort Panel) | Verificado en V21; inclusión del Unified Basic Panel alternativo es interpretación | S58 |
 | Procedimiento PLCUDT ("Types", "HMI tags", "Faceplate types" > "Tag interface", "Interfaces" > "Static value") | Verificado en V21 | S58 |
 | `UI.OpenFaceplateInPopup`, `Faceplate.OpenFaceplateInPopup`, `po.Close()`, `Faceplate.Close()` | Verificado en V21 | S58 |
 | "Click left mouse button" + "Code templates > HMIRuntime > Screen" > "Change base screen" | Verificado en V21 | S58 |
-| Límites del Unified Basic Panel (5 controls por pantalla, 50 scripts) | [verificado en V20, pendiente confirmar en V21] | S52 |
+| Límites del Unified Basic Panel alternativo (5 controls por pantalla, 50 scripts) | [verificado en V20, pendiente confirmar en V21] | S52 |
+| Límites de configuración del MTP700 Unified Comfort | No verificado | — |
 | Screen windows, historial de navegación, pantalla de inicio | Solo títulos vistos; contenido no verificado | S58 (navegación) |
 | Cómo cuentan los scripts de tipos de faceplate en el límite | No verificado | — |
 
@@ -205,7 +208,7 @@ graph LR
 | ID | Autor u organización | Título | Enlace |
 |---|---|---|---|
 | S58 | Siemens AG | WinCC Unified V21: Configuring screens (faceplates: Basics, Device dependency, Using a PLC user data type, Configure faceplate as pop-up; Example: Configure the system function "Screen change") | https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/configuring-faceplates-rt-unified ; https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/triggering-events-rt-unified/example-configure-the-system-function-screen-change-rt-unified |
-| S52 | Siemens AG | Unified Basic Panels, Betriebsanleitung TIA V20 (12/2024) | https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf |
+| S52 | Siemens AG | Unified Basic Panels, Betriebsanleitung TIA V20 (12/2024) (solo para la alternativa Unified Basic) | https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf |
 | S03 | Siemens AG | Liesmich TIA Portal Updates (V21) | https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates |
 | K05 | Hans Schrynemakers | PLC Skill Tree – Store (secuencia PLC → HMI) | https://www.plcskilltree.com/store |
 | H05 | Hegamurl | TIA Portal: HMI/TP Integration | https://www.youtube.com/watch?v=cUN7lic-1hE |

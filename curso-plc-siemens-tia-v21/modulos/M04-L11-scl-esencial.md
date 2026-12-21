@@ -1,6 +1,6 @@
 # L11. SCL esencial: sintaxis, IF, CASE y REGION
 
-> Módulo M04 · Prerrequisitos: L07 · Duración estimada: 3 horas · Entorno: TIA Portal V20 + S7-PLCSIM V20 (STEP 7 Basic) · CPU de referencia: S7-1200 G2 (CPU 1214C G2) · Cambios en V21 marcados
+> Módulo M04 · Prerrequisitos: L07 · Duración estimada: 3 horas · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -41,7 +41,7 @@ Para ti hay un atajo: SCL es la implementación de Siemens del Texto Estructurad
 
 TIA escribe automáticamente el `#` y las comillas cuando eliges una variable con autocompletado; si escribes el nombre sin ellos, el editor los agrega al reconocerla. Cuando arrastras una instrucción desde la tarjeta "Instructions", el editor inserta la plantilla de llamada con todos los parámetros y, al terminar la línea, la reduce a los que llenaste (S09, 3.10.1). [Comportamiento descrito en la guía 2018; no se verificó en una página V21].
 
-Interfaz en texto: en V20 y V21 la interfaz de un bloque SCL se puede ver en forma de tabla (por defecto) o en forma textual con secciones `VAR_INPUT ... END_VAR`, `VAR_OUTPUT`, `VAR_IN_OUT`, `VAR` (Static), `VAR_TEMP` y `VAR CONSTANT`. La vista por defecto para bloques nuevos se elige en "Options > Settings > PLC programming > SCL", en "Default settings for new blocks > Block interface" (S45, "Selecting tabular or textual representation of the block interface"; "Declaration sections"). La vista textual es cómoda si vienes de ST en Rockwell, porque se parece a una declaración de texto. En el curso usamos tablas para que las capturas coincidan con Bee y Hegamurl.
+Interfaz en texto: en V21 la interfaz de un bloque SCL se puede ver en forma de tabla (por defecto) o en forma textual con secciones `VAR_INPUT ... END_VAR`, `VAR_OUTPUT`, `VAR_IN_OUT`, `VAR` (Static), `VAR_TEMP` y `VAR CONSTANT`. La vista por defecto para bloques nuevos se elige en "Options > Settings > PLC programming > SCL", en "Default settings for new blocks > Block interface" (S45, "Selecting tabular or textual representation of the block interface"; "Declaration sections"). La vista textual es cómoda si vienes de ST en Rockwell, porque se parece a una declaración de texto. En el curso usamos tablas para que las capturas coincidan con Bee y Hegamurl.
 
 ## IF, ELSIF, ELSE
 
@@ -135,8 +135,8 @@ Convención del curso para nombres de región: frase corta en español, sin acen
 // Proyecto: EstacionLlenado
 //-----------------------------------------------------------------------------
 // Library:       (ninguna; bloque de proyecto)
-// Tested with:   CPU 1214C G2 (S7-PLCSIM V20)
-// Engineering:   TIA Portal V20
+// Tested with:   CPU 1511-1 PN FW V4.1 (S7-PLCSIM V21)
+// Engineering:   TIA Portal V21
 // Restrictions:  Llamar una sola vez por ciclo desde Main (OB1)
 // Requirements:  DB_Hmi, DB_Recipe, tabla IO_Estacion
 // Functionality: Secuencia de llenado y tapado; modos Auto/Manual; fallas
@@ -187,7 +187,9 @@ END_REGION
 6. **Qué esperar:** con `faultActive` = 1 solo la primera rama está activa aunque `autoSel` = 1 (prioridad). Si alguna celda muestra tres signos de interrogación en fondo amarillo, activa "Create extended status information" en las propiedades del bloque y vuelve a descargar (S46).
 7. Comprueba el orden de prioridad: con `autoSel` = 0 y `faultActive` = 0, `mode` = 2 aunque `manReq` = 0.
 
-Nota del G2: el S7-1200 G2 no soporta puntos de parada (breakpoints) (S40); en SCL depuras con el estado del programa (program status), tablas de observación y Trace (L15).
+En tu S7-1500 también existen los puntos de parada (breakpoints) para SCL: ejecutas instrucción por instrucción desde un breakpoint con "Run" o "Run to cursor" (S46, "Testing with breakpoints"). Úsalos con cuidado: al llegar a un breakpoint la CPU pasa a HOLD, las salidas conservan su último estado sin ir a valores seguros, el tiempo de ciclo puede crecer y Siemens prohíbe usarlos con la planta en operación (S46). Que S7-PLCSIM V21 los soporte no se verificó. En el curso depuras SCL con el estado del programa (program status), tablas de observación y Trace (L15).
+
+> **Si usas S7-1200 G2:** no hay breakpoints (S40); el estado del programa, las tablas de observación y Trace son tus herramientas.
 
 Borra `FB_ModeDemo` al terminar.
 
@@ -239,7 +241,7 @@ Criterio de aceptación: `FB_Station` pasa la checklist completa; con `cmd.manMo
 - SCL es el ST de IEC 61131-3 con notación de TIA: `#local`, `"Global"`, `:=` para asignar, `=` para comparar.
 - CASE para una variable contra varios valores, siempre con `ELSE`; IF/ELSIF para prioridades; asignación directa para booleanos.
 - REGION por fase del bloque y encabezado con versión: así se ve un bloque de integrador.
-- En el G2 no hay breakpoints: depuras SCL con el estado del programa línea por línea.
+- Depura SCL con el estado del programa línea por línea; los breakpoints de S7-1500 congelan la CPU en HOLD y nunca se usan con la máquina en operación.
 - La guía de Siemens prefiere SCL para bloques y LAD para interconectar y para lógica binaria de diagnóstico; no hay una sola respuesta (L13).
 
 ## Quiz
@@ -265,25 +267,27 @@ Criterio de aceptación: `FB_Station` pasa la checklist completa; con `cmd.manMo
 
 ## Para profundizar
 
-- **Bee** (B01): cap. 5, págs. 145-154 (Structured Control Language); cap. 15, págs. 375-376 (IF) y 390 (comentarios en SCL). Bee usa V17; la sintaxis es la misma en V20 y V21. En el PDF, suma 17.
+- **Bee** (B01): cap. 5, págs. 145-154 (Structured Control Language); cap. 15, págs. 375-376 (IF) y 390 (comentarios en SCL). Bee usa V17; la sintaxis es la misma en V21. En el PDF, suma 17.
 - **Hegamurl**: H07 "IF THEN ELSE ELSIF in SCL" (V15/V16), 00:27 (cuándo usar SCL, opinión del autor), 03:22 (plantilla de IF), 14:21-15:19 (ELSE y ELSIF).
 - **Siemens**: Programming Styleguide (S10), cap. 3 y 4.3; Programming Guideline (S09), 3.10.
 
 ## Estado de verificación
 
-Tu entorno es V20. **Verificado en V20 y V21**: releído en ambas documentaciones. **Verificado en V21 [pendiente confirmar en V20]**: leído en la documentación V21; el resumen de novedades de V20 y V21 (S01) no reporta cambios en ese tema, pero la página V20 no se releyó. Si en tu V20 ves algo distinto, anótalo en tu bitácora.
+Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21" significa que la ruta o el comportamiento se leyó en la documentación `/v21/` de Siemens; lo que viene de guías anteriores (S09 de 2018, S10 de 2015) se marca así. Los recuadros "Si usas S7-1200 G2" se verificaron en la documentación del G2 indicada.
 
 | Afirmación o ruta | Estado | Fuente |
 |---|---|---|
-| Sintaxis y forma de IF/ELSIF/ELSE; CASE con valores, rangos, listas y constantes locales/globales; ELSE opcional | Verificado en V21 [pendiente confirmar en V20] | S46 |
-| REGION: sintaxis, regiones con nombre | Verificado en V21 [pendiente confirmar en V20] | S46 |
-| Program status SCL: tabla por línea, True/False en IF, gris si no se ejecuta, "???" en amarillo y "Create extended status information" | Verificado en V20 y V21 | S46 |
-| Interfaz textual y "Options > Settings > PLC programming > SCL" → "Default settings for new blocks > Block interface" | Verificado en V20 y V21 | S45 |
-| Secciones textuales VAR_INPUT, VAR_OUTPUT, VAR_IN_OUT, VAR_TEMP, VAR, VAR CONSTANT | Verificado en V21 [pendiente confirmar en V20] | S45 |
-| G2 sin breakpoints | Verificado en V20 (breakpoints documentados solo para S7-300/400/1500) y V21 | S40 |
-| Plantilla de llamada que se expande y reduce (CTRL+SHIFT+SPACE) | Descrito en S09 (2018); no verificado en V20 ni V21 | S09 |
+| Sintaxis y forma de IF/ELSIF/ELSE; CASE con valores, rangos, listas y constantes locales/globales; ELSE opcional | Verificado en V21 | S46 |
+| REGION: sintaxis, regiones con nombre | Verificado en V21 | S46 |
+| Program status SCL: tabla por línea, True/False en IF, gris si no se ejecuta, "???" en amarillo y "Create extended status information" | Verificado en V21 | S46 |
+| Interfaz textual y "Options > Settings > PLC programming > SCL" → "Default settings for new blocks > Block interface" | Verificado en V21 | S45 |
+| Secciones textuales VAR_INPUT, VAR_OUTPUT, VAR_IN_OUT, VAR_TEMP, VAR, VAR CONSTANT | Verificado en V21 | S45 |
+| Breakpoints en S7-1500 (desde FW V2.5) para SCL y STL, también dentro de bloques LAD/FBD; "Run", "Run to cursor"; advertencias (HOLD, salidas sin valor seguro, no en operación) | Verificado en V21 | S46 |
+| Que S7-PLCSIM V21 soporte breakpoints | No verificado | — |
+| G2 sin breakpoints (recuadro) | Verificado en V21 | S40 |
+| Plantilla de llamada que se expande y reduce (CTRL+SHIFT+SPACE) | Descrito en S09 (2018); no verificado en V21 | S09 |
 | Reglas de estilo (indentación, operadores, CASE con ELSE, comentarios, encabezado) | Guía de estilo 2015 | S10 |
-| Ajuste de tabulador a dos espacios en TIA | Pedido por S10; ruta del ajuste no verificada [ruta no verificada en V20] | S10 |
+| Ajuste de tabulador a dos espacios en TIA | Pedido por S10; ruta del ajuste no verificada [ruta no verificada en V21] | S10 |
 | SCL preferente para bloques (S10) frente a SCL solo para funciones específicas (H07) | Dos fuentes con posturas distintas | S10; H07 |
 
 ## Fuentes
@@ -292,8 +296,8 @@ Tu entorno es V20. **Verificado en V20 y V21**: releído en ambas documentacione
 |---|---|---|---|
 | S09 | Siemens AG | Programming Guideline for S7-1200/1500, V1.6 | https://support.industry.siemens.com/cs/ww/en/view/81318674 |
 | S10 | Siemens AG | Programming Styleguide for S7-1200/S7-1500, V1.1 | https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf |
-| S40 | Siemens AG | STEP 7 V20: Comparison with S7-1200 CPUs (G2) · STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and S7-1500 | https://docs.tia.siemens.cloud/r/en-us/v20/functional-description-of-s7-1200-g2-cpus/comparison-with-s7-1200-cpus · https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2 |
+| S40 | Siemens AG | STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and S7-1500 | https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2 |
 | S45 | Siemens AG | STEP 7 V21: Selecting tabular or textual representation of the block interface; Declaration sections | https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/selecting-tabular-or-textual-representation-of-the-block-interface · https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/declare-block-interface-in-the-textual-view/declaration-sections |
-| S46 | Siemens AG | STEP 7 V21: SCL — IF, CASE, REGION; Program status display for SCL programs | https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/if-run-conditionally-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/case-create-multiway-branch-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/region-structure-program-code-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/examples-of-program-status-display/program-status-display-for-scl-programs |
+| S46 | Siemens AG | STEP 7 V21: SCL — IF, CASE, REGION; Program status display for SCL programs; Testing with breakpoints (Introduction; Rules; Safety information) | https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/if-run-conditionally-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/case-create-multiway-branch-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/region-structure-program-code-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/examples-of-program-status-display/program-status-display-for-scl-programs |
 | H07 | Hegamurl | TIA Portal: IF THEN ELSE ELSIF in SCL | https://www.youtube.com/watch?v=kc4BmLucoXw |
 | B01 | Liam Bee (Packt) | PLC and HMI Development with Siemens TIA Portal (V17, 2022) | Libro del alumno (PDF local) |

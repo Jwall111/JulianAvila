@@ -1,6 +1,6 @@
 # L25. Laboratorio seguro: análisis de solo lectura con Talk2Tia sobre una copia en PLCSIM
 
-> Módulo M09 · Prerrequisitos: L24, L15, L23 · Duración estimada: 3 h · Versión: TIA Portal V21
+> Módulo M09 · Prerrequisitos: L24, L15, L23 · Duración estimada: 3 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -17,6 +17,7 @@ Al terminar esta lección habrás ejecutado, de principio a fin, un flujo de IA 
 - L15: comparación online/offline y tablas de observación.
 - L23: repositorio con `src/plc` y `docs/bitacora-ia.md`.
 - Talk2Tia 1.3.0 o posterior instalado desde los Releases oficiales o winget, con la firma de InsideApp verificada (O01).
+- TIA Portal V21 con la opción TIA Portal Openness instalada: es el requisito que declara Talk2Tia (O02) y es tu instalación (L01). No necesitas otra versión ni otra licencia.
 - Un cliente MCP (por ejemplo Claude Code). Tu usuario de Windows en el grupo "Siemens TIA Openness" (S69, O01).
 
 ## Por qué importa
@@ -40,7 +41,7 @@ La implicación es seria: **solo lectura no significa fuera de línea**. Con el 
 
 - El único destino posible es PLCSIM: la PC no tiene cable ni Wi-Fi hacia redes con CPU reales (sí puede tener internet doméstico, que el cliente MCP necesita para hablar con el modelo).
 - Negamos además `online_configure` y `online_accessible_devices`, para que la conexión la configures tú en TIA Portal y el asistente no pueda buscar equipos en la red.
-- No hay sección `plcs` en la configuración: Talk2Tia no conoce ninguna IP. Además, su diagnóstico por Web API declara soporte para S7-1200 G2 real y PLCSIM Advanced, no para S7-PLCSIM estándar (O02), así que en este laboratorio no se usa.
+- No hay sección `plcs` en la configuración: Talk2Tia no conoce ninguna IP. Su diagnóstico por Web API declara soporte para CPU S7-1500 reales (como tu 1511-1 PN), ET 200SP, S7-1200 G2 y PLCSIM Advanced con servidor web; S7-PLCSIM estándar no se menciona (O02), y en PLCSIM V21 el servidor web solo existe en instancias Advanced en modo TCP/IP (S50, 4.7.2). Así que en este laboratorio la Web API no se usa. Aunque tuvieras PLCSIM Advanced, no la actives aquí: exigiría declarar una IP en `plcs`, y la regla del laboratorio es ninguna IP.
 
 ## Las barreras del laboratorio
 
@@ -88,13 +89,13 @@ claude mcp add talk2tia-lab -- talk2tia --read-only --config C:\lab-ia\talk2tia-
 talk2tia --doctor --config C:\lab-ia\talk2tia-lab.json
 ```
 
-Según la documentación, imprime el perfil, cuántas herramientas expone y el estado de cada PLC declarado (O02). Resultado esperado: perfil `readonly`, ninguna PLC declarada. Guarda la salida en `evidencia/L25-doctor.txt`. Si el diagnóstico indica que no hay acceso a Openness o falta un producto, detente y ve al Plan B (abajo): con STEP 7 Basic la compatibilidad de Openness no está confirmada en documentación (S69).
+Según la documentación, imprime el perfil, cuántas herramientas expone y el estado de cada PLC declarado (O02). Resultado esperado: perfil `readonly`, ninguna PLC declarada. Guarda la salida en `evidencia/L25-doctor.txt`. Si el diagnóstico indica que no hay acceso a Openness, revisa las dos causas que dependen de tu instalación: la opción Openness instalada y tu usuario en el grupo "Siemens TIA Openness" (L01, S69, S08). Tu versión (V21) y tu edición (STEP 7 Professional) no son el problema: Talk2Tia declara V21 (O01, O02) y la documentación de Openness da STEP 7 Professional como ejemplo (S69). Si no lo resuelves, usa el Plan B (abajo).
 
 **Paso 1. Copia recuperada.** Con TIA Portal, recupera `tia/EstacionLlenado_V21.zap21` en `C:\lab-ia\EstacionLlenado_IA\` (como en L01 y H15, 04:10). Cierra el proyecto original; no lo abres durante el laboratorio.
 
 **Paso 2. Aislamiento.** Desconecta el cable de cualquier red de planta o de laboratorio con CPU. Revisa las redes Wi-Fi guardadas. Anota en la bitácora cómo lo verificaste.
 
-**Paso 3. PLCSIM como único destino.** Con la copia abierta: "Online" > "Simulation" > "Start" sobre `PLC_Estacion` (S65), carga y RUN. Ve en línea una vez **tú mismo** desde TIA para que la conexión quede configurada hacia la interfaz de PLCSIM, y vuelve a fuera de línea. Después haz un cambio pequeño en la copia **sin descargarlo** (por ejemplo, el comentario de una red) para que la comparación tenga algo que encontrar.
+**Paso 3. PLCSIM como único destino.** Con la copia abierta: "Online" > "Simulation" > "Start" sobre `PLC_Estacion` (CPU 1511-1 PN, S65), carga y RUN. Usa una instancia estándar en modo "S7-PLCSIM Softbus (internal only)", que es solo comunicación local (S50, 5.5); no la cambies a un modo TCP/IP durante el laboratorio. Ve en línea una vez **tú mismo** desde TIA para que la conexión quede configurada hacia la interfaz de PLCSIM, y vuelve a fuera de línea. Después haz un cambio pequeño en la copia **sin descargarlo** (por ejemplo, el comentario de una red) para que la comparación tenga algo que encontrar.
 
 **Paso 4. Conectar el asistente.** Abre el cliente MCP y pide: "Conéctate a TIA Portal y lista los proyectos abiertos". El asistente usará `portal_attach`; TIA Portal mostrará el diálogo de acceso de Openness: confírmalo (O01, S63). Verifica con `project_info` que la ruta es la de `C:\lab-ia\`. Pregunta: "¿Qué herramientas tienes que contengan download, write, save o compile?". Resultado esperado: ninguna.
 
@@ -119,7 +120,7 @@ Cada vez que el cliente MCP te pida autorizar una herramienta, lee cuál es y co
 
 ### Plan B: análisis sobre texto, sin conexión a TIA
 
-Si `--doctor` falla por Openness o licencia, haz el mismo laboratorio sobre los archivos SIMATIC SD de `src/plc` (L23), o sobre capturas y la documentación si no pudiste exportar: el asistente lee archivos de texto, no se conecta a TIA ni a PLCSIM, y tú haces la comparación en línea a mano (L15). Es todavía más seguro y produce la misma bitácora.
+Si `--doctor` falla y no lo resuelves con la revisión del Paso 0, haz el mismo laboratorio sobre los archivos SIMATIC SD de `src/plc` (L23), o sobre capturas y la documentación si no pudiste exportar: el asistente lee archivos de texto, no se conecta a TIA ni a PLCSIM, y tú haces la comparación en línea a mano (L15). Es todavía más seguro y produce la misma bitácora.
 
 ### Plantilla: bitácora de IA
 
@@ -130,7 +131,8 @@ Cópiala en `docs/bitacora-ia.md`.
 
 ## Sesión AAAA-MM-DD
 - Herramientas y versiones: Talk2Tia ____, cliente MCP ____, modelo ____,
-  TIA Portal V21 Update __, S7-PLCSIM V21.
+  TIA Portal V21 Update __ (STEP 7 Professional), S7-PLCSIM V21,
+  PLC_Estacion CPU 1511-1 PN FW ____ (instancia estándar, Softbus).
 - Configuración: C:\lab-ia\talk2tia-lab.json (perfil readonly; deny plc_download,
   online_configure, online_accessible_devices; sin plcs). Salida de --doctor:
   evidencia/L25-doctor.txt
@@ -185,7 +187,7 @@ Política aplicada (resumen de la de L24): solo lectura; copia recuperada; PLCSI
 - Barreras independientes: copia, aislamiento, `readonly`, `deny`, consentimiento, revisión.
 - La IA analiza; tú decides, cambias, pruebas y registras.
 - La bitácora es evidencia profesional para tu portafolio.
-- Si Openness no responde con tu licencia, el Plan B sobre texto es igual de valioso.
+- Talk2Tia aplica directo a tu TIA Portal V21; si `--doctor` falla por la instalación de Openness, el Plan B sobre texto es igual de valioso.
 
 ## Quiz
 
@@ -194,6 +196,7 @@ Política aplicada (resumen de la de L24): solo lectura; copia recuperada; PLCSI
 3. ¿Qué hace `talk2tia --doctor --config <ruta>`?
 4. ¿Qué principio de MCP exige tu consentimiento antes de que el asistente use una herramienta?
 5. ¿Qué evidencia del laboratorio queda en el repositorio?
+6. ¿Por qué la instancia de PLCSIM del laboratorio se queda en modo Softbus y no en un modo TCP/IP?
 
 ## Respuestas del quiz
 
@@ -205,6 +208,7 @@ Política aplicada (resumen de la de L24): solo lectura; copia recuperada; PLCSI
 3. Revisa el entorno y el archivo de configuración: imprime el perfil, cuántas herramientas expone y si responde cada PLC declarada; un nombre desconocido en `allow` o `deny` detiene el servidor (O02).
 4. Tool Safety / User Consent and Control: las herramientas son ejecución arbitraria de código y el host debe obtener consentimiento explícito antes de invocar cualquiera (O03).
 5. `docs/bitacora-ia.md`, la salida de `--doctor`, la captura de la comparación, los casos de prueba ejecutados y los commits que citan la bitácora.
+6. Porque Softbus es comunicación local, solo dentro de la PC; los modos TCP/IP conectan a redes de comunicación físicas y solo los usan instancias Advanced (S50, 5.5). Quedarte en Softbus refuerza que PLCSIM sea el único destino posible.
 
 </details>
 
@@ -223,8 +227,10 @@ Política aplicada (resumen de la de L24): solo lectura; copia recuperada; PLCSI
 | Registro con `claude mcp add ... -- talk2tia` | O01 (README); el paso de argumentos extra (`--read-only --config`) no aparece literalmente en el README |
 | Si el archivo de configuración acepta comentarios | No verificado: la plantilla no los usa |
 | Talk2Tia con S7-PLCSIM estándar como destino de `plc_compare_online` | **No verificado**: la documentación no lo menciona; si falla, la comparación se hace en TIA (L15) |
-| Openness con STEP 7 Basic | **No verificado** (S69 solo da ejemplos Professional); por eso el Paso 0 y el Plan B |
-| Talk2Tia y V21 | Declara V21 (O01); coincide con tu instalación |
+| Requisito de Talk2Tia: "TIA Portal V21 with the TIA Portal Openness option installed"; sin requisito de edición de STEP 7 | [fuente única] O02, releída el 21-dic-2026; tu entorno V21 + STEP 7 Professional lo cumple (S69 da Professional como ejemplo) |
+| Talk2Tia y V21 | Declara V21 (O01, O02); aplica sin condición de versión |
+| Web API de Talk2Tia con S7-PLCSIM estándar | No mencionada en O02; servidor web de PLCSIM solo en instancias Advanced con TCP/IP (S50, 4.7.2). No se usa en el laboratorio |
+| Modo Softbus = comunicación local; modos TCP/IP solo para instancias Advanced | Verificado en la ayuda de S7-PLCSIM V21 (S50, 5.5) |
 | "Online" > "Simulation" > "Start" | Verificado en V21 (S65) |
 
 ## Fuentes
@@ -238,6 +244,7 @@ Política aplicada (resumen de la de L24): solo lectura; copia recuperada; PLCSI
 | S69 | Siemens AG | TIA Portal Openness V21.1: Requirements; Installing TIA Portal Openness | https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/requirements-for-tia-portal-openness |
 | S08 | Siemens AG | Adding users to the "Siemens TIA Openness" user group | https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group |
 | S65 | Siemens AG | TIA Portal V21: Starting the simulation | https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation |
+| S50 | Siemens AG | S7-PLCSIM online help, Operating Manual, V21, 11/2025 (A5E46238743-AJ), 4.7.2 y 5.5 | https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf |
 | S05 | Siemens AG | S7-PLCSIM Readme V21 | https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf |
 | H12 | Hegamurl | TIA Portal: FREE AI-Code Generation | https://www.youtube.com/watch?v=MZkDtS6_bGs |
 | H15 | Hegamurl | TIA Portal: Archive and Retrieve Projects | https://www.youtube.com/watch?v=hNMcCgKdKe0 |

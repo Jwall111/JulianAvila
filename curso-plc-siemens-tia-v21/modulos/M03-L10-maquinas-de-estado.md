@@ -1,15 +1,16 @@
 # L10. Máquinas de estado: estados con nombre, transiciones gestionadas y modos
 
-> Módulo M03 · Prerrequisitos: L09; L11 en paralelo (sintaxis de CASE) · Duración estimada: 4 a 5 horas · Entorno: TIA Portal V20 + S7-PLCSIM V20 (STEP 7 Basic) · CPU de referencia: S7-1200 G2 (CPU 1214C G2) · Cambios en V21 marcados
+> Módulo M03 · Prerrequisitos: L09; L11 en paralelo (sintaxis de CASE) · Duración estimada: 4 a 5 horas · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
 Al terminar esta lección podrás:
 
 1. Implementar la secuencia de la estación (esperar botella → posicionar → llenar → tapar → liberar) como máquina de estados en SCL con CASE.
-2. Dar nombre a los estados con constantes locales y explicar por qué en tu S7-1200 G2 no se usan los tipos de valores con nombre (named value data types), que en V20 y V21 son solo S7-1500.
+2. Dar nombre a los estados con constantes locales y explicar cuándo conviene, en S7-1500, el tipo de datos con valores con nombre (named value data type) de V21 y qué exige.
 3. Gestionar transiciones en un solo lugar, con prioridad clara para falla, modo manual y paro, y escribir las salidas desde una tabla de salidas por estado.
 4. Predecir qué hace la máquina al volver de STOP a RUN a mitad del ciclo.
+5. Reconocer, en una demostración breve, cómo se ve la misma secuencia en GRAPH en tu S7-1500.
 
 ## Prerrequisitos
 
@@ -23,18 +24,19 @@ La forma "Ladder de mantenimiento" de hacer una secuencia es un puñado de bits 
 
 Bee resume tres ideas que esta lección aplica: estados con valores numéricos espaciados, transiciones gestionadas en un solo punto y salidas escritas según el estado, no dentro de las transiciones (B01, cap. 15, págs. 382-386).
 
-## Decisión para tu CPU: constantes, no named value types
+## Estados con nombre: constantes locales o named value data types
 
-STEP 7 permite declarar **tipos de datos con valores con nombre** (named value data types, NVT): un tipo basado en un entero cuyos valores tienen nombre, ideal para estados. Siemens incluso publica un ejemplo de máquina de estados con NVT (S41). Pero:
+STEP 7 permite declarar **tipos de datos con valores con nombre** (named value data types, NVT): un tipo basado en un entero (o en una cadena de bits) cuyos valores tienen nombre. Se usan en LAD, FBD, SCL y GRAPH, se refieren como `Tipo#NOMBRE` y Siemens publica un ejemplo de máquina de estados con ellos (S41). V21 agregó comodidades: vista de detalles del tipo, control de tags en tablas de observación con el valor con nombre, comentarios visibles en el punto de uso y actualización de referencias al renombrar (S01).
 
-- Los NVT solo existen dentro de **software units**, y tanto el manual de V20 ("Declaring named value data types (S7-1500)") como el de V21 los marcan como **S7-1500** (S41).
-- La página comparativa del G2 de V21 lo dice directo: a diferencia del S7-1500, el S7-1200 G2 no soporta software units ni named values (S40).
+El costo está en una línea de la documentación: los NVT **solo existen dentro de software units** y solo se pueden crear en la carpeta "PLC data types" de una software unit (S41). Las software units son exclusivas de S7-1500 y tienen reglas de encapsulamiento estrictas (S41):
 
-Por eso, en tu 1214C G2, los estados son **constantes locales** en la sección Constant de `FB_Station`. Es justo lo que recomiendan la guía de programación (constantes de usuario para instrucciones CASE, S09 2.12) y la guía de estilo (nunca números mágicos; constantes en MAYÚSCULAS, S10 4.2.2). El CASE de SCL acepta constantes locales y globales como etiquetas (S46, "CASE").
+- Un bloque dentro de una software unit no puede llamar ni ser llamado por bloques fuera de software units.
+- Una unidad puede leer DB globales de fuera mediante una relación, pero no si el DB contiene PLC data types. `DB_Hmi` contiene `typeConveyor`, `typeValve` y los demás UDT de L09.
+- Los tags y PLC data types de una unidad no son accesibles desde bloques fuera de las unidades.
 
-> **Si usas S7-1500 (STEP 7 Professional).** Puedes declarar los estados en un documento `.nvt` dentro de una software unit, con la sintaxis `nvtStationState : Int (IDLE := 0, WAIT_BOTTLE := 10, ...) := IDLE;` y referirlos como `nvtStationState#FILL`. En V20 ya se observan en línea con su nombre y se pueden usar como tipos de librería (S01, novedades V20). No aplica a tu G2.
+Usar NVT en `FB_Station` obligaría a mover todo el programa (`Main`, `FB_Station`, objetos, `DB_Hmi` y tablas de tags) a una software unit. Es una arquitectura válida en proyectos grandes, pero cambiaría todo lo que el curso construye después. **Decisión del curso:** los estados son **constantes locales** en la sección Constant de `FB_Station`. Es lo que recomiendan la guía de programación (constantes de usuario para CASE, S09 2.12) y la guía de estilo (nunca números mágicos; constantes en MAYÚSCULAS, S10 4.2.2), y el CASE de SCL acepta constantes locales y globales como etiquetas (S46, "CASE"). Al final de la lección hay una demostración opcional de NVT en una unidad aparte.
 
-> **En V21:** los NVT suman vista de detalles, control directo en tablas de observación con el valor con nombre, comentarios como tooltip y actualización automática de referencias al renombrarlos (S01). Siguen siendo solo S7-1500.
+> **Si usas S7-1200 G2:** las constantes locales son la única opción: el G2 no soporta software units ni named values (S40).
 
 ## Diseño: diagrama, transiciones y salidas
 
@@ -84,7 +86,7 @@ El stopper extendido es el estado seguro (retiene botellas); por eso está en 1 
 
 ## Interfaz de `FB_Station`
 
-Crea `FB_Station` de nuevo, ahora en SCL (renombra la versión LAD de L09 como `FB_StationOld` para consultarla y bórrala al terminar).
+Crea `FB_Station` de nuevo, ahora en SCL: TIA no convierte un bloque LAD a SCL (S43). Renombra la versión LAD de L09 como `FB_StationOld` para consultarla y bórrala al terminar.
 
 | Sección | Nombre | Tipo | Valor/comentario |
 |---|---|---|---|
@@ -309,7 +311,40 @@ Pruebas de falla:
 
 Con "Monitoring on/off" en el editor SCL verás junto a cada línea el valor de las variables y el resultado True/False de cada IF; las líneas que no se ejecutan aparecen en gris (S46, "Program status display for SCL programs"). Así sabes qué rama del CASE está activa.
 
-> **Solo S7-1500 / STEP 7 Professional: GRAPH.** GRAPH es el lenguaje secuencial de Siemens (pasos, transiciones y acciones con calificadores, con el diagrama de pasos visible en línea). La comparación del G2 en V20 lista como lenguajes solo LAD, FBD, SCL y CEM, y en V21 GRAPH está documentado solo para S7-300/400/1500 y la página del G2 confirma que no soporta GRAPH ni STL (S40; S41, índice "Programming a PLC"). Tampoco admite descarga sin reinicialización (S44). No hay práctica de GRAPH en este curso; si quieres conocerlo para cuando te toque una S7-1500, Bee lo cubre en el cap. 5, págs. 154-168 (V17, S7-1500) y Hegamurl en H08 (V15/V16): pasos y transiciones en 03:51, calificador N en 12:56, modo automático en 27:50. La máquina de estados con CASE de esta lección corre en cualquier CPU y es la que verás en la mayoría de los S7-1200.
+### Demostración breve: la misma secuencia en GRAPH (S7-1500)
+
+GRAPH es el lenguaje secuencial de Siemens. En tu S7-1500 con STEP 7 Professional está disponible, pero en el curso es **solo demostración** (D9): la máquina de estados con CASE es la que llevas al proyecto final. Lo esencial según la documentación V21 (S43):
+
+- Un FB GRAPH contiene una o más cadenas de pasos (sequencers). Cada paso tiene acciones; entre pasos hay transiciones cuyas condiciones se programan en LAD o FBD.
+- Las acciones estándar llevan calificador: **N** (activo mientras el paso está activo), **S** (pone a 1), **R** (pone a 0), **D** (con retardo) y **L** (por tiempo limitado). Cada acción puede llevar interbloqueo.
+- Cada paso guarda en Static su tiempo de activación (`T`) y, en S7-1500, se puede supervisar con un tiempo máximo y uno de advertencia (`T_MAX`, `T_WARN`), incluso con un modo de aprendizaje.
+- Las entradas del FB reaccionan a flanco: `INIT_SQ` activa los pasos iniciales, `OFF_SQ` desactiva todo, `ACK_EF` acusa fallas.
+- El FB GRAPH **siempre se llama como instancia única** y tarda más en procesarse por su diagnóstico implícito y sus modos de operación. Tampoco admite la descarga de ampliaciones sin reinicialización (S44).
+
+Haz la demostración en una copia del proyecto ("Save as") para no tener dos bloques escribiendo las mismas salidas:
+
+1. En la copia, borra la llamada a `instStation` en `Main`. Crea con "Add new block" un FB en lenguaje GRAPH, `FB_StationGraph`, y llámalo desde `Main` con su propio DB de instancia.
+2. Programa cinco pasos que escriben directo las salidas de `IO_Estacion` con acciones N: IDLE (paso inicial; `"stopperExtend"`), WAIT_BOTTLE (`"conveyorRun"`, `"stopperExtend"`), POSITION (`"stopperExtend"`), FILL (`"stopperExtend"`, `"fillValveOpen"`) y RELEASE (`"conveyorRun"`), con salto de RELEASE a WAIT_BOTTLE. Transiciones: `startPb` con `autoSel`; `bottleAtFill`; tiempo de paso contra `settleTime` y `fillTime` de la receta; `bottleAtExit`. Deja CAP, modos y fallas fuera para que sea breve.
+3. Descarga a PLCSIM, abre el bloque en línea y recorre la secuencia desde una tabla, como en la prueba normal de arriba. El paso activo se resalta en el diagrama y las transiciones muestran qué condición falta.
+
+Compara: ¿qué es más rápido de diagnosticar para un técnico, el diagrama de pasos o el CASE? ¿Dónde quedarían los modos Manual y FAULT y la tabla de salidas? Bee desarrolla GRAPH en el cap. 5, págs. 154-168 (V17, S7-1500), y Hegamurl en H08: pasos y transiciones en 03:51, calificador N en 12:56, modo automático en 27:50. Borra la copia al terminar.
+
+### Demostración opcional: estados como named value data type
+
+Si quieres ver los NVT en tu S7-1500 sin tocar la arquitectura del curso, hazlo también en una copia:
+
+1. En la carpeta "Software units" de `PLC_Estacion`, doble clic en "Add new software unit" y nómbrala `SU_NvtDemo` (S41).
+2. En su carpeta "PLC data types", "Add new data type", categoría "Named value data type", nombre `nvtStationState`, tipo base Int (S41). En el documento `.nvt` declara:
+
+```scl
+TYPE
+  nvtStationState : INT (IDLE := 0, WAIT_BOTTLE := 10, POSITION := 20, FILL := 30,
+                         CAP := 40, RELEASE := 50, MANUAL := 800, FAULT := 900) := IDLE;
+END_TYPE
+```
+
+3. Dentro de la unidad crea un FB SCL de prueba con una Static `statState : nvtStationState` y un CASE con etiquetas `nvtStationState#IDLE`, `nvtStationState#WAIT_BOTTLE`, etc., y llámalo desde un OB de ciclo de programa creado dentro de la misma unidad (los bloques de una unidad no se llaman desde fuera, S41).
+4. En una tabla de observación, controla `statState` escribiendo el valor con nombre en lugar del número (novedad de V21, S01).
 
 ## Práctica
 
@@ -327,7 +362,7 @@ Criterio de aceptación: la secuencia completa funciona; cada falla lleva a FAUL
 
 | Error | Consecuencia | Corrección |
 |---|---|---|
-| Estados como números mágicos (`IF #statState = 30`) | Nadie sabe qué es el 30; renumerar rompe todo | Constantes locales (NVT solo en S7-1500) |
+| Estados como números mágicos (`IF #statState = 30`) | Nadie sabe qué es el 30; renumerar rompe todo | Constantes locales (o NVT dentro de una software unit) |
 | Cambiar `statState` en varios lugares | Transiciones imposibles de rastrear | Proponer `statNextState`; aplicar en un solo punto |
 | Escribir salidas dentro de las transiciones | Salidas que se quedan activas al cambiar de estado | Tabla de salidas por estado, una escritura por salida |
 | Sin estado de falla ni de arranque definido | Tras una falla la máquina queda en un estado intermedio | IDLE y FAULT explícitos; prioridad de falla global |
@@ -355,64 +390,69 @@ Criterio de aceptación: la secuencia completa funciona; cada falla lleva a FAUL
 ## Puntos clave
 
 - Un solo número dice dónde está la máquina; hazlo visible en `DB_Hmi.sts.state`.
-- Estados con nombre: en S7-1200 G2 con constantes locales; los NVT son solo S7-1500 con software units (V20 y V21).
+- Estados con nombre mediante constantes locales; los NVT de V21 son una alternativa en S7-1500 solo dentro de software units, lo que cambia toda la arquitectura.
 - Transiciones propuestas en el CASE, aplicadas en un solo lugar; salidas calculadas desde el estado en una tabla.
 - Falla > manual > paro: las prioridades globales se evalúan después del CASE y lo sobrescriben.
 - El estado no es retentivo: tras STOP/RUN la máquina arranca en IDLE.
 
 ## Quiz
 
-1. ¿Por qué en tu CPU 1214C G2 los estados se declaran como constantes locales y no como named value data types?
+1. Tu S7-1500 soporta named value data types. ¿Por qué el curso declara los estados como constantes locales?
 2. ¿Qué es una transición gestionada y qué ventaja tiene para el diagnóstico?
 3. ¿Dónde se escriben las salidas en esta máquina de estados y por qué ahí?
 4. La CPU pasa de STOP a RUN mientras la estación está en FILL. ¿En qué estado arranca y por qué?
-5. ¿Cuándo sería razonable usar GRAPH en lugar de CASE, y por qué no aplica a tu proyecto?
+5. ¿Cuándo sería razonable usar GRAPH en lugar de CASE, y qué choca con la arquitectura del curso?
 
 ## Respuestas del quiz
 
 <details>
 <summary>Ver respuestas</summary>
 
-1. Porque en V20 y V21 los NVT solo existen dentro de software units, que son exclusivas de S7-1500; Siemens indica expresamente que el S7-1200 G2 no soporta software units ni named values (S40; S41). Las constantes locales dan el mismo beneficio de legibilidad y el CASE las acepta como etiquetas (S46).
+1. Porque los NVT solo existen dentro de software units, y un bloque dentro de una unidad no puede llamar ni ser llamado por bloques de fuera ni leer DB globales que contengan PLC data types, como `DB_Hmi` (S41). Usarlos obligaría a mover todo el programa a una unidad. Las constantes locales dan la misma legibilidad y el CASE las acepta como etiquetas (S46; S09, 2.12).
 2. Que las condiciones solo proponen el siguiente estado (`statNextState`) y el cambio real de `statState` ocurre en un único lugar, que además marca `statStateChanged`. Para diagnosticar, hay un solo punto donde cambia el estado, y las prioridades globales quedan explícitas.
 3. En la región "Salidas por estado", cada una una sola vez y como función del estado actual. Así una salida no puede quedarse encendida por haberse escrito en una transición, y para saber cuándo se activa basta leer una línea (B01 cap. 15; S10 4.1.5).
 4. En IDLE (0): `statState` es Static no retentivo y en STOP → RUN los no retentivos toman su valor de arranque (S44). La válvula queda cerrada según la tabla de IDLE.
-5. En secuencias largas en S7-1500, donde el equipo de mantenimiento ya trabaja con GRAPH y se aprovecha su visualización de pasos en línea. No aplica porque GRAPH es solo S7-300/400/1500 y la comparación del G2 (V20 y V21) no lo incluye (S40).
+5. En secuencias largas en S7-1500, donde mantenimiento ya trabaja con GRAPH y se aprovechan la visualización de pasos en línea, los interbloqueos y la supervisión de tiempo de paso. Choca con el curso porque un FB GRAPH siempre se llama como instancia única (no puede ser multiinstancia dentro de `FB_Station`), tarda más en procesarse y no admite la descarga de ampliaciones sin reinicialización (S43; S44).
 
 </details>
 
 ## Para profundizar
 
-- **Bee** (B01): cap. 15, págs. 382-386 (secuencias: valores numéricos, transiciones gestionadas, salidas); cap. 5, págs. 154-168 (GRAPH). Bee trabaja en V17 y con S7-1500. En el PDF, suma 17.
-- **Hegamurl**: H08 "Sequential Programming (S7-GRAPH)", 03:51 (pasos y transiciones), 12:56 (calificador N), 27:50 (modo automático). V15/V16 y S7-1500: no reproducible en tu G2.
-- **Siemens**: ejemplo de máquina de estados con NVT (S41) para cuando trabajes con S7-1500.
+- **Bee** (B01): cap. 15, págs. 382-386 (secuencias: valores numéricos, transiciones gestionadas, salidas); cap. 5, págs. 154-168 (GRAPH). Bee trabaja en V17 y con S7-1500, como tú. En el PDF, suma 17.
+- **Hegamurl**: H08 "Sequential Programming (S7-GRAPH)", 03:51 (pasos y transiciones), 12:56 (calificador N), 27:50 (modo automático). V15/V16 y S7-1500: la mejor guía visual para la demostración de GRAPH.
+- **Siemens**: ejemplo de máquina de estados con NVT (S41), para cuando trabajes en un proyecto con software units.
 
 ## Estado de verificación
 
-Tu entorno es V20. **Verificado en V20 y V21**: releído en ambas documentaciones. **Verificado en V21 [pendiente confirmar en V20]**: leído en la documentación V21; el resumen de novedades de V20 y V21 (S01) no reporta cambios en ese tema, pero la página V20 no se releyó. Si en tu V20 ves algo distinto, anótalo en tu bitácora.
+Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21" significa que la ruta o el comportamiento se leyó en la documentación `/v21/` de Siemens; lo que viene de guías anteriores (S09 de 2018, S10 de 2015) se marca así. Los recuadros "Si usas S7-1200 G2" se verificaron en la documentación del G2 indicada.
 
 | Afirmación o ruta | Estado | Fuente |
 |---|---|---|
-| NVT solo dentro de software units; documentación marcada S7-1500; sintaxis `Tipo : Base (NOMBRE := valor, ...) := default` y uso `Tipo#NOMBRE` | Verificado en V20 (título del manual V20) y V21 | S41 |
-| S7-1200 G2 no soporta software units / named values, GRAPH ni STL | Verificado en V20 (lenguajes del G2: LAD, FBD, SCL, CEM) y V21 | S40; índice "Programming a PLC" V21 (GRAPH: S7-300, S7-400, S7-1500) |
-| NVT controlables con su nombre en tablas de observación (S7-1500) | Novedad de V21 (What's new V21) | S01 |
-| CASE acepta constantes locales y globales como etiquetas; sintaxis IF/CASE | Verificado en V21 [pendiente confirmar en V20] | S46 |
+| NVT solo dentro de software units y creados en su carpeta "PLC data types"; S7-1500; sintaxis `Tipo : Base (NOMBRE := valor, ...) := default` y uso `Tipo#NOMBRE`; lenguajes LAD, FBD, SCL, GRAPH | Verificado en V21 | S41 |
+| Reglas de software units: sin llamadas entre bloques de unidades y bloques de fuera; sin acceso a DB globales con PLC data types; tags y tipos de una unidad no accesibles desde fuera; "Add new software unit" | Verificado en V21 | S41 |
+| S7-1200 G2 no soporta software units / named values, GRAPH ni STL (recuadro) | Verificado en V21 | S40 |
+| GRAPH en S7-1500: pasos, transiciones en LAD/FBD, calificadores N/S/R/D/L, entradas por flanco (INIT_SQ, OFF_SQ, ACK_EF), `T`/`T_MAX`/`T_WARN`, siempre instancia única, mayor tiempo de procesamiento | Verificado en V21 | S43 |
+| TIA no convierte LAD a SCL (solo LAD ↔ FBD) | Verificado en V21 | S43 |
+| Sintaxis exacta para comparar el tiempo de paso en una transición GRAPH | No verificada; la lección describe el concepto | — |
+| NVT en V21: vista de detalles, control con valor con nombre en tablas de observación, comentarios en el punto de uso, renombrado con actualización de referencias | Verificado en What's new V21 | S01 |
+| CASE acepta constantes locales y globales como etiquetas; sintaxis IF/CASE | Verificado en V21 | S46 |
 | CASE con ELSE obligatorio; CASE en lugar de varios ELSIF | Guía de estilo 2015 | S10 |
-| TON_TIME en Static como multiinstancia; llamada `#instancia(IN := ..., PT := ...)` | Verificado en V21 [pendiente confirmar en V20] | S46 ("TON") |
-| No retentivos toman su start value en STOP → RUN | Verificado en V21 [pendiente confirmar en V20] | S44 |
-| Descarga sin reinicialización no disponible para bloques GRAPH | Verificado en V21 [pendiente confirmar en V20] | S44 |
-| Program status de SCL: valores por línea, True/False en IF, líneas no ejecutadas en gris | Verificado en V20 y V21 | S46 |
+| TON_TIME en Static como multiinstancia; llamada `#instancia(IN := ..., PT := ...)` | Verificado en V21 | S46 ("TON") |
+| No retentivos toman su start value en STOP → RUN | Verificado en V21 | S44 |
+| Descarga sin reinicialización no disponible para bloques GRAPH | Verificado en V21 | S44 |
+| Program status de SCL: valores por línea, True/False en IF, líneas no ejecutadas en gris | Verificado en V21 | S46 |
 | Que el editor permita "renombrar" un FB LAD y crear otro en SCL con el mismo nombre | Procedimiento general; no se leyó página específica | — |
 
 ## Fuentes
 
 | ID | Autor u organización | Título | Enlace |
 |---|---|---|---|
-| S01 | Siemens AG | What's new in V21 — SIMATIC STEP 7 (y What's new in TIA Portal V20 — SIMATIC STEP 7) | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/changes-in-previous-versions-of-tia-portal/what-s-new-in-tia-portal-v20/simatic-step-7 · https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7 |
+| S01 | Siemens AG | What's new in V21 — SIMATIC STEP 7 | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7 |
 | S09 | Siemens AG | Programming Guideline for S7-1200/1500, V1.6 | https://support.industry.siemens.com/cs/ww/en/view/81318674 |
 | S10 | Siemens AG | Programming Styleguide for S7-1200/S7-1500, V1.1 | https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf |
-| S40 | Siemens AG | STEP 7 V20: Comparison with S7-1200 CPUs (G2) · STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and S7-1500 | https://docs.tia.siemens.cloud/r/en-us/v20/functional-description-of-s7-1200-g2-cpus/comparison-with-s7-1200-cpus · https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2 |
-| S41 | Siemens AG | STEP 7 V21: Named value data types (S7-1500) — Basics; Creating; Application example: state machines; índice "Programming a PLC" | https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/basics-of-named-value-data-types-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/declaring-named-value-data-types-s7-1500/creating-named-value-data-types-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/application-example-creating-state-machines-with-named-value-data-types-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/programming-a-plc |
+| S40 | Siemens AG | STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and S7-1500 | https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2 |
+| S41 | Siemens AG | STEP 7 V21: Named value data types (S7-1500) — Basics; Creating; Document-based programming; Application example: state machines; Using software units (S7-1500) — Introduction; Creating software units; Rules for program elements; Basics of relations | https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/introduction-to-software-units-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/creating-and-managing-software-units-s7-1500/rules-for-program-elements-in-software-units-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/using-software-units-s7-1500/creating-relations-s7-1500/basics-of-relations-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/basics-of-named-value-data-types-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/declaring-named-value-data-types-s7-1500/creating-named-value-data-types-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/data-types/named-value-data-types-s7-1500/application-example-creating-state-machines-with-named-value-data-types-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/programming-a-plc |
+| S43 | Siemens AG | STEP 7 V21: Creating GRAPH programs (S7-300, S7-400, S7-1500): GRAPH programming language; Basics on sequencers; Basics on transitions; Standard actions; Input parameters; Static parameters of a step; Basics of step time monitoring; Program editor: Rules for changing the programming language | https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/graph-programming-language-s7-300-s7-400-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/actions-s7-300-s7-400-s7-1500/standard-actions-s7-300-s7-400-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/basic-information-on-graph-s7-300-s7-400-s7-1500/block-interface-of-a-graph-function-block-s7-300-s7-400-s7-1500/input-parameters-s7-300-s7-400-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/creating-graph-programs-s7-300-s7-400-s7-1500/programming-conditions-s7-300-s7-400-s7-1500/programming-supervisions-s7-300-s7-400-s7-1500/using-step-time-monitoring-s7-1500/basics-of-step-time-monitoring-s7-1500 · https://docs.tia.siemens.cloud/r/en-us/v21/program-editor/changing-the-programming-language/rules-for-changing-the-programming-language |
 | S44 | Siemens AG | STEP 7 V21: Loading snapshots as actual values; Basic information on loading block extensions without reinitialization | https://docs.tia.siemens.cloud/r/en-us/v21/programming-data-blocks/online-and-diagnostic-functions-for-data-blocks/loading-snapshots-as-actual-values · https://docs.tia.siemens.cloud/r/en-us/v21/compiling-and-downloading-plc-programs/downloading-blocks-for-s7-1200/1500-s7-1200-s7-1500-s7-1200-g2/loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2/basic-information-on-loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2 |
 | S46 | Siemens AG | STEP 7 V21: SCL (S7-1200, S7-1500, S7-1200 G2) — CASE, TON; Program status display for SCL programs | https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/program-control-operations-s7-1200-s7-1500-s7-1200-g2/case-create-multiway-branch-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/timer-operations-s7-1200-s7-1500-s7-1200-g2/ton-generate-on-delay-s7-1200-s7-1500-s7-1200-g2 · https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-program-status/examples-of-program-status-display/program-status-display-for-scl-programs |
 | H08 | Hegamurl | TIA Portal: Sequential Programming (S7-GRAPH) | https://www.youtube.com/watch?v=CefjNWi0g9s |

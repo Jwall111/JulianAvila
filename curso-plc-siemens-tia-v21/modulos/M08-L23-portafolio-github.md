@@ -1,6 +1,6 @@
 # L23. Portafolio en GitHub: SIMATIC SD, README, diagramas y video demo
 
-> Módulo M08 · Prerrequisitos: L22 · Duración estimada: 4 h · Versión: TIA Portal V21
+> Módulo M08 · Prerrequisitos: L22 · Duración estimada: 4 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -14,6 +14,7 @@ Al terminar esta lección tendrás:
 
 - L22: especificación, arquitectura y matriz de pruebas en `docs/`.
 - Una cuenta de GitHub y Git instalado en tu PC (Siemens no entrega el programa de control de versiones; S68).
+- La opción TIA Portal Openness instalada y tu usuario de Windows en el grupo "Siemens TIA Openness" (lo revisaste en L01; S69, S08).
 
 ## Por qué importa
 
@@ -21,7 +22,9 @@ El proyecto de TIA Portal es binario: quien no tiene TIA, o no tiene tu versión
 
 ## Qué exporta SIMATIC SD en tu V21
 
-Según la documentación de STEP 7 V21 (S67), SIMATIC SD convierte bloques LAD, FBD y SCL, bloques de datos y PLC data types en archivos de texto editables fuera de TIA Portal, administrables en sistemas de control de versiones como Git. La función está disponible para CPU de las familias S7-1200 y S7-1500, y la sección de la documentación incluye explícitamente al S7-1200 G2 en su título (S67).
+Según la documentación de STEP 7 V21 (S67), SIMATIC SD convierte bloques LAD, FBD y SCL, bloques de datos y PLC data types en archivos de texto editables fuera de TIA Portal, administrables en sistemas de control de versiones como Git. La función está disponible para CPU de las familias S7-1200 y S7-1500 (S67): tu CPU 1511-1 PN está cubierta.
+
+> **Si usas S7-1200 G2:** la sección de la documentación V21 incluye explícitamente al S7-1200 G2 en su título (S67); esa página no publica un requisito de firmware.
 
 | Se exporta en V21 | No se exporta |
 |---|---|
@@ -62,7 +65,7 @@ Para tu portafolio, SIMATIC SD es para **leer y versionar**. El proyecto de verd
 
 En V21 la exportación a SIMATIC SD desde la interfaz se hace con el **Version Control Interface (VCI)** (S67, S68):
 
-1. VCI viene incluido con TIA Portal Openness; no requiere instalación aparte (S68). Si en el árbol del proyecto no ves la carpeta "Version control interface", revisa que la opción Openness esté instalada (L01).
+1. VCI viene incluido con TIA Portal Openness; no requiere instalación aparte (S68). La documentación de Openness da STEP 7 Professional como ejemplo de producto con el que se usa (S69), que es tu edición, y Openness no tiene licencia propia: usa las licencias de los productos que toca (S63). Este es el camino principal de tu portafolio.
 2. Crea un workspace: en el árbol del proyecto abre "Version control interface" y haz doble clic en "Add new workspace"; renómbralo con el menú contextual "Rename" (S68). Nómbralo `repo-portafolio`.
 3. Configura el workspace para que su ruta sea la carpeta `src/plc` de tu repositorio (diálogo "Configure workspace", S68). El idioma del workspace no se puede cambiar después (S68).
 4. Fija el formato: en la configuración del VCI, "Export formats", selecciona "SIMATIC SD (s7dcl, s7res)". La página V21 de SIMATIC SD escribe la ruta como "Extras > Settings > Version Control Interface > Export formats" (S67); "Extras" es el nombre del menú en alemán: en tu interfaz en inglés busca el menú equivalente [ruta no verificada en V21 con interfaz en inglés]. El VCI debe estar cerrado al cambiar el formato (S67).
@@ -82,7 +85,7 @@ Formatos por tipo de objeto en el VCI de V21 (S68):
 
 Dos datos que evitan confusiones: TIA Portal **no** habla con Git; el VCI solo sincroniza archivos con una carpeta, y tú haces `git add` y `git commit` por fuera (S68). Y los archivos "checked in" en algunos sistemas de versiones quedan protegidos contra escritura, así que deben estar disponibles antes de exportar (S68); con Git normalmente no aplica.
 
-**Si tu instalación no ofrece VCI** (por ejemplo, si Openness no estuviera disponible con tu licencia STEP 7 Basic; la documentación de Openness solo menciona STEP 7 Professional y WinCC Professional como ejemplos de producto, S69), tu portafolio sigue siendo válido con el archivo comprimido, documentación en Markdown, capturas de las redes principales y el video. Anótalo en el README como limitación.
+Nota: si en el árbol del proyecto no aparece la carpeta "Version control interface", lo más probable es que la opción Openness no se haya instalado; agrégala modificando la instalación (L01) y vuelve a abrir el proyecto [causa probable, no documentada como tal en S68].
 
 ## Estructura del repositorio
 
@@ -119,11 +122,11 @@ La extensión del archivo comprimido lleva el número de versión: en V21 es `.z
 # Estación de llenado y tapado de botellas — TIA Portal V21
 
 Proyecto de portafolio: control de una estación de llenado y tapado con
-S7-1200 G2, periferia ET 200SP por PROFINET, HMI y enlace I-device con un
-supervisor de línea.
+S7-1500 (CPU 1511-1 PN), periferia ET 200SP por PROFINET, HMI WinCC Unified
+en un Unified Comfort Panel y enlace I-device con un supervisor de línea.
 
 > **Todo el proyecto se probó únicamente en simulación** (S7-PLCSIM V21 y
-> simulación de la HMI). No se ha descargado a hardware real. El paro de
+> simulación de WinCC Unified). No se ha descargado a hardware real. El paro de
 > emergencia es una entrada estándar simulada; una máquina real requiere
 > tecnología de seguridad y evaluación de riesgos.
 
@@ -133,7 +136,7 @@ supervisor de línea.
 ## Qué demuestra este proyecto
 - Programación estructurada: FB/DB/UDT, objetos estándar, máquina de estados.
 - Ladder y SCL según la guía de estilo de Siemens.
-- HMI con navegación, faceplates y alarmas.
+- HMI WinCC Unified con navegación, faceplates y alarmas.
 - PROFINET: nombres, IP, topología, I-device con contrato de datos y heartbeat.
 - Plan de pruebas con 17 casos y evidencia.
 
@@ -141,15 +144,18 @@ supervisor de línea.
 | Componente | Versión |
 |---|---|
 | TIA Portal | V21 Update __ |
-| STEP 7 | Basic V21 |
-| CPU | CPU 1214C G2, FW ____ |
+| STEP 7 | Professional V21 |
+| CPU | CPU 1511-1 PN (referencia ____), FW ____ |
+| Supervisor | CPU 1511-1 PN, FW ____ |
 | S7-PLCSIM | V21 |
-| HMI | (panel y versión de runtime) |
+| HMI | WinCC Unified V21, Unified Comfort Panel (modelo ____) |
 
 ## Cómo reproducir la simulación
 1. Recupera `tia/EstacionLlenado_V21.zap21` con TIA Portal V21.
 2. Compila hardware y software.
-3. Inicia la simulación de la HMI y después S7-PLCSIM; carga PLC_Estacion.
+3. Inicia la simulación de WinCC Unified y después S7-PLCSIM; carga PLC_Estacion.
+   Si también simulas PLC_Supervisor, arranca las dos PLC antes que la HMI
+   (ver docs/pruebas.md).
 4. Ejecuta la secuencia de prueba T01 (ver docs/pruebas.md).
 
 ## Leer el código sin TIA Portal
@@ -210,7 +216,7 @@ Un commit por cambio lógico; el mensaje dice qué y por qué. Después de cada 
 
 **Grabar el video demo con PLCSIM y la HMI simulada.**
 
-1. Prepara: recupera el proyecto desde `tia/`, compila, inicia la simulación de la HMI y después PLCSIM (L17). Cierra ventanas que no van en el video.
+1. Prepara: recupera el proyecto desde `tia/`, compila, inicia la simulación de WinCC Unified y después PLCSIM (L17; si simulas también `PLC_Supervisor`, usa el orden de L22). Cierra ventanas que no van en el video.
 2. Abre una SIM table con los sensores y una secuencia de PLCSIM que alimente botellas (L14).
 3. Graba la pantalla siguiendo el guion de abajo. Ensaya una vez sin grabar.
 4. Revisa que se vea el estado de `FB_Station` (HMI o tabla de observación) y que las alarmas se lean.
@@ -221,7 +227,7 @@ Un commit por cambio lógico; el mensaje dice qué y por qué. Después de cada 
 
 | Tiempo | Qué se ve | Qué dices |
 |---|---|---|
-| 0:00-0:20 | README en GitHub | "Estación de llenado y tapado en TIA Portal V21 con S7-1200 G2. Todo probado en simulación." |
+| 0:00-0:20 | README en GitHub | "Estación de llenado y tapado en TIA Portal V21 con S7-1500 y WinCC Unified. Todo probado en simulación." |
 | 0:20-0:50 | Diagrama de arquitectura | Bloques, objetos estándar y red PROFINET con I-device |
 | 0:50-1:50 | HMI + PLCSIM: ciclo normal de 2-3 botellas | Estados de la secuencia y conteo |
 | 1:50-2:40 | Falla de atasco (T06) | Alarma con texto claro, salidas a estado seguro, reset que solo funciona sin la causa |
@@ -273,6 +279,7 @@ Un commit por cambio lógico; el mensaje dice qué y por qué. Después de cada 
 3. ¿TIA Portal hace los commits de Git? Explica el papel del VCI.
 4. ¿Qué pasa con el OB 86 si lo exportas e importas con SIMATIC SD?
 5. Menciona tres cosas que nunca deben ir al repositorio.
+6. ¿De qué componente depende la carpeta "Version control interface" y por qué tu instalación la tiene cubierta?
 
 ## Respuestas del quiz
 
@@ -284,6 +291,7 @@ Un commit por cambio lógico; el mensaje dice qué y por qué. Después de cada 
 3. No. El VCI sincroniza objetos del proyecto con archivos en una carpeta (workspace); TIA no interactúa con el programa de control de versiones. Tú haces `git add`, `commit` y `push` (S68).
 4. Pierde su tipo: se importa como OB de ciclo con número automático. Hay que crear el OB del tipo correcto y pegar el código (S67).
 5. Licencias, instaladores de Siemens, proyectos o datos de clientes, contraseñas, GSDML o librerías de terceros sin permiso (cualquiera tres).
+6. De TIA Portal Openness: el VCI viene incluido con Openness (S68). La documentación de Openness da STEP 7 Professional como producto de ejemplo (S69) y Openness no tiene licencia propia (S63); solo debes tener la opción instalada y tu usuario en el grupo "Siemens TIA Openness" (S08).
 
 </details>
 
@@ -297,11 +305,12 @@ Un commit por cambio lógico; el mensaje dice qué y por qué. Después de cada 
 | Elemento | Estado |
 |---|---|
 | Qué exporta SIMATIC SD, `.s7dcl`/`.s7res`, restricciones (OB, IEC Check, protegidos, AT) | Verificado en V21 (S67) |
-| Disponible para S7-1200 y S7-1500; S7-1200 G2 en el título de la sección | Verificado en V21 (S67); sin requisito de firmware publicado en esa página |
+| Disponible para S7-1200 y S7-1500 (tu CPU 1511-1 PN); S7-1200 G2 en el título de la sección | Verificado en V21 (S67); sin requisito de firmware publicado en esa página |
 | Hardware en SIMATIC SD | Solo V21.1 (S04) |
 | VCI incluido con Openness; "Add new workspace"; formatos por objeto; TIA no interactúa con Git | Verificado en V21 (S68) |
 | Ruta de menú del formato de exportación | La página V21 dice "Extras > Settings > Version Control Interface > Export formats" (S67) [ruta no verificada en V21 con interfaz en inglés] |
-| Disponibilidad de Openness y VCI con STEP 7 Basic | **No verificado**: la documentación de Openness da como ejemplo STEP 7/WinCC Professional (S69); Siemens indica que Openness no tiene licencia propia (S63) |
+| Openness y VCI con STEP 7 Professional | Cubierto: S69 da STEP 7 Professional como ejemplo de producto; Openness sin licencia propia (S63). La presencia de la carpeta VCI en tu instalación se confirma en la práctica |
+| Causa "falta la opción Openness" cuando no aparece la carpeta VCI | Inferencia a partir de S68 (VCI incluido con Openness) [no documentada como diagnóstico] |
 | Extensión `.zap21` | [fuente única] O01 (Talk2Tia); confirma en tu instalación |
 | Ejemplo de red LAD en `.s7dcl` | [fuente única] S63 (repositorio oficial de Siemens) |
 
@@ -313,6 +322,7 @@ Un commit por cambio lógico; el mensaje dice qué y por qué. Después de cada 
 | S68 | Siemens AG | TIA Portal V21: Using TIA Portal Version Control Interface (basics, overview of export formats, creating workspaces) | https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/tia-portal-version-control-interface-basics · https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/settings-for-the-version-control-interface/setting-the-export-format/overview-of-export-formats · https://docs.tia.siemens.cloud/r/en-us/v21/using-tia-portal-version-control-interface/creating-and-configuring-a-workspace/creating-workspaces |
 | S69 | Siemens AG | TIA Portal Openness V21.1: Requirements for TIA Portal Openness; Installing TIA Portal Openness | https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/requirements-for-tia-portal-openness |
 | S63 | Siemens AG | tia-portal-ai-extensions (GitHub), skill `simatic-sd` y `licensing-and-firewall` | https://github.com/siemens/tia-portal-ai-extensions |
+| S08 | Siemens AG | Adding users to the "Siemens TIA Openness" user group | https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group |
 | S01 | Siemens AG | What's new in V21 | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21 |
 | S04 | Siemens AG | Continuous access to new software: Siemens ends project upgrades in TIA Portal within the V21 line (V21.1) | https://press.siemens.com/global/en/node/7501 |
 | S03 | Siemens AG | Liesmich TIA Portal Updates (V21) | https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates |

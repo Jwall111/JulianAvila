@@ -1,6 +1,6 @@
 # L05. Temporizadores y contadores IEC como multiinstancia
 
-> Módulo M02 · Prerrequisitos: L04 · Duración estimada: 3 h · Versión: TIA Portal V21
+> Módulo M02 · Prerrequisitos: L04 · Duración estimada: 3 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -32,7 +32,7 @@ Resumen del comportamiento documentado para S7-1200, S7-1500 y S7-1200 G2 (S35):
 
 Detalles de Siemens que importan en la práctica (S35):
 
-- PT debe ser positivo. En S7-1200, PT y ET son de tipo `TIME`; los tipos `LTIME` se documentan para S7-1500 [la disponibilidad de `LTIME` en S7-1200 G2 no se verificó].
+- PT debe ser positivo. En la S7-1500, PT y ET pueden ser `TIME` o `LTIME` (S35). En el curso se usa `TIME`: alcanza para tiempos de máquina de milisegundos a días y mantiene el código portable a S7-1200.
 - Q y ET se actualizan cuando la instrucción se llama (si están conectados) o cuando se accede a ellos. Un temporizador que se deja de llamar no "sigue corriendo" a la vista.
 - Cada llamada necesita su propia instancia de datos.
 - Reinicializar los valores de un temporizador mientras corre (por ejemplo cargando con reinicialización, cargando un snapshot o forzando sus valores) altera la medición de tiempo; Siemens advierte que puede causar daños y pide asegurar que la planta esté en estado seguro y el temporizador terminado. Esto vuelve a aparecer en L16.
@@ -56,7 +56,9 @@ Dos consecuencias para tu programa de L04. Primero, `CTU` ya detecta el flanco e
 
 ## Dónde vive la memoria: instancia única, multiinstancia o en un DB
 
-Un temporizador IEC guarda IN anterior, PT, ET y Q en una estructura. En S7-1200 esa estructura es de tipo `IEC_TIMER` o del tipo específico (`TON_TIME`, `TP_TIME`, `TOF_TIME`, `TONR_TIME`), y puede estar en un DB o como variable Static de un bloque (S35). Para contadores, tipos como `IEC_COUNTER` o `CTU_INT` (S35).
+Un temporizador IEC guarda IN anterior, PT, ET y Q en una estructura. En la S7-1500 esa estructura es de tipo `IEC_TIMER`, `IEC_LTIMER` o del tipo específico (`TON_TIME`, `TON_LTIME` y sus equivalentes para `TP`, `TOF` y `TONR`), y puede estar en un DB o como variable Static de un bloque (S35). Para contadores, tipos como `IEC_COUNTER` o `CTU_INT` (S35). En la estación se usan `TON_TIME`, `TP_TIME` y `CTU_INT`.
+
+> **Si usas S7-1200 G2:** la documentación de V21 lista para S7-1200 solo `TIME` en PT y ET y las instancias `IEC_TIMER` o `TON_TIME` (y equivalentes); la página incluye a la G2 en su título pero no da tipos específicos para ella, así que el uso de `LTIME` en la G2 no está verificado (S35). Con los tipos `..._TIME` del curso no hay diferencia.
 
 Al insertar un temporizador en una red, TIA abre el diálogo **"Call options"** para que elijas el tipo de instancia: **"Single instance"**, **"Multi instance"** o **"Parameter instance"**; con la opción "Change instance" del menú contextual de la llamada se cambia después, y las instancias anteriores no se borran solas (S36) [verificado en V20, pendiente confirmar en V21]. La opción de multiinstancia solo aparece si estás dentro de un FB.
 
@@ -198,10 +200,10 @@ Entregable: `FB_Station` con supervisión de atasco, retardo de arranque y conta
 
 | Afirmación o ruta | Estado | Fuente |
 |---|---|---|
-| Comportamiento de `TON`, `TOF`, `TP`, `TONR`; tipos de instancia en S7-1200; actualización de Q/ET; una instancia por llamada; advertencia de reinicialización | Verificado en V21 | S35 |
+| Comportamiento de `TON`, `TOF`, `TP`, `TONR`; tipos `TIME`/`LTIME` e instancias `IEC_TIMER`, `IEC_LTIMER`, `TON_TIME`, `TON_LTIME` en S7-1500; actualización de Q/ET; una instancia por llamada; advertencia de reinicialización | Verificado en V21 | S35 |
 | Comportamiento de `CTU`, tipos, uso en un solo punto | Verificado en V21 | S35 |
 | Recomendación de declarar timers IEC en el bloque que llama y no inicializar IN antes de la llamada | Verificado en V21 (página de recomendaciones S7-1200/S7-1500) | S35 |
-| `LTIME` en S7-1200 G2 | No verificado (la documentación lo lista para S7-1500) | S35 |
+| `LTIME` en S7-1200 G2 (recuadro) | No verificado (la documentación lo lista solo para S7-1500) | S35 |
 | Diálogo "Call options" con Single/Multi/Parameter instance y "Change instance" | [verificado en V20, pendiente confirmar en V21] | S36 |
 | Regla de multiinstancias y prefijo `inst` | Verificado (guía de estilo V1.1) | S10 |
 | Multiinstancias para timers, contadores y flancos | Verificado (guía de programación V1.6) | S09 |

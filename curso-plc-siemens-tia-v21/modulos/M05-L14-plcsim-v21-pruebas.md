@@ -1,12 +1,12 @@
 # L14. S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba
 
-> Módulo M05 · Prerrequisitos: L03, L04 (recomendado L10) · Duración estimada: 3 h · Versión: TIA Portal V21
+> Módulo M05 · Prerrequisitos: L03, L04 (recomendado L10) · Duración estimada: 3 h · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
 Al terminar esta lección podrás:
 
-- Arrancar una instancia simulada de la `PLC_Estacion` (CPU 1214C G2) en S7-PLCSIM V21, guardarla en un *workspace* y saber qué hace y qué no hace un PLC simulado.
+- Arrancar una instancia simulada de la `PLC_Estacion` (CPU 1511-1 PN) en S7-PLCSIM V21, guardarla en un *workspace* y saber qué hace y qué no hace un PLC simulado.
 - Estimular entradas y leer salidas con SIM tables (tablas de simulación).
 - Convertir casos de prueba en secuencias (Sequences) repetibles y revisar el Activity Log.
 - Entregar un plan de pruebas de la estación con al menos 6 casos ejecutables.
@@ -31,12 +31,12 @@ S7-PLCSIM V21 trae dos herramientas para eso: las SIM tables, para estimular la 
 | Workspace | Contiene varias instancias y vistas de simulación (SIM views) con SIM tables, eventos y secuencias. Se guarda, se abre y se borra desde la carpeta en el Explorador | S50, 4.1-4.2 |
 | Proyectos viejos | Los proyectos de S7-PLCSIM V17 o anteriores **no** se convierten a workspace | S50, 4.2 |
 | Instancias estándar | Se pueden encender como máximo **dos** instancias estándar a la vez | S50, 5.2 |
-| Licencia de la instancia | S7-1200 G2 puede configurarse como instancia *Standard* o *Advanced*; la S7-1200 clásica solo como *Standard* | S50, 5.3 |
+| Tipo de licencia de la instancia | S7-1500, S7-1200 G2, ET 200SP, ET 200pro, S7-1500R/H y Software Controller pueden configurarse como instancia *Standard* o *Advanced*; la S7-1200 clásica solo como *Standard*. En el curso usas siempre *Standard* (D3) | S50, 5.3 |
 | Comunicación | Modo "S7-PLCSIM Softbus (internal only)" para simulación local; los modos TCP/IP son solo para instancias Advanced | S50, 5.5 |
 | Novedades V21 | Activity Log, pestaña Global Properties, secuencias en formato de tabla, vista Essentials ampliada | S05, S50 |
 | Licencia | No necesitas licencias adicionales de PLCSIM si arrancas la simulación con "Online > Simulation" desde STEP 7 | S51, cap. 3 |
 
-Importante para tus libros de apoyo: Bee (cap. 7) trabaja con la interfaz de PLCSIM de V17, organizada en proyectos de simulación. En V21 la interfaz se organiza en workspaces, SIM views y una pestaña Library a la derecha. Los conceptos (tabla de simulación, secuencia, eventos) se mantienen; los botones no. Hegamurl sí graba con PLCSIM V20 (H09, H10), cuya organización es la misma que describe el manual V21, así que sus videos te sirven para ubicarte visualmente.
+Importante para tus libros de apoyo: Bee (cap. 7) trabaja con la interfaz de PLCSIM de V17, organizada en proyectos de simulación. En V21 la interfaz se organiza en workspaces, SIM views y una pestaña Library a la derecha. Los conceptos (tabla de simulación, secuencia, eventos) se mantienen; los botones no. Hegamurl sí graba con PLCSIM V20 y **con una S7-1500** (H09, H10), la misma familia que tu CPU base y con la organización que describe el manual V21, así que sus videos te sirven para ubicarte visualmente.
 
 ### Lo que un PLC simulado NO es
 
@@ -61,19 +61,20 @@ Siemens documenta dos caminos equivalentes en V21:
 
 En los diálogos de STEP 7 quizá tengas que: elegir la interfaz PG/PC "PLCSIM", aceptar el soporte de simulación, confiar en el dispositivo, presionar "Start search" y luego "Load" y "Finish" (S50, 4.1 y 5.1). Si S7-PLCSIM no estaba abierto, se crea un workspace con el nombre del proyecto TIA; si ya estaba abierto, la instancia se agrega al workspace actual. Ojo: arrancar la simulación dos veces para la misma PLC crea **dos** instancias (S50, nota en 4.2).
 
-### Paso obligatorio: confirma que tu STEP 7 Basic V21 simula la 1214C G2
+### Antes de la primera sesión: control de acceso y registro del entorno
 
-Hay información contradictoria y sin resolver. El manual de instalación V21 dice que no necesitas licencias adicionales de PLCSIM cuando arrancas la simulación con "Online > Simulation" (S51), y el manual de PLCSIM V21 permite configurar la S7-1200 G2 como instancia *Standard* (S50, 5.3). Pero en un hilo del foro de Siemens (solo se leyó un extracto) un usuario reporta que simular una S7-1200 G2 le pidió licencia de STEP 7 Professional o de PLCSIM Advanced, mientras otra respuesta dice que con Basic funciona [fuente única, foro, no resuelto]. No lo supongas; compruébalo tú:
+Con tu licencia de STEP 7 Professional no hay un paso de licencia extra para PLCSIM: el manual de instalación V21 indica que no necesitas licencias adicionales de PLCSIM cuando arrancas la simulación con "Online > Simulation" (S51). Lo que sí debes preparar es que PLCSIM pueda **leer y escribir** tags de la CPU. El manual de PLCSIM V21 lo hace depender del firmware (S50, 8.2):
 
-1. Abre el **Automation License Manager** y anota qué licencias tienes instaladas (edición de STEP 7, WinCC, PLCSIM si aparece).
-2. Con `PLC_Estacion` (1214C G2) compilada, ejecuta **Online > Simulation > Start** y lee con calma cada diálogo hasta que la instancia esté en RUN.
-3. **Si arranca sin pedir licencia:** anótalo en `ENTORNO.md` (versión de TIA, Update instalado, edición de STEP 7, firmware de la CPU) y continúa.
-4. **Si aparece un aviso de licencia o la simulación no arranca:** detente. Toma captura del mensaje exacto, anota la licencia que menciona y la que tienes, y consúltalo con tu distribuidor o con el soporte de Siemens (Industry Online Support). No instales licencias ni software de fuentes no oficiales, ni apliques "soluciones" de foros. Mientras se resuelve, puedes avanzar en lo que no requiere simulación (programa, HMI offline, documentación) y avisar al responsable del curso.
+| Firmware de la CPU | Qué configurar en STEP 7 (S50, 8.2) |
+|---|---|
+| S7-1500 V3.0 o anterior | En "Access control", elegir "Full access (no protection)" o "Read access" |
+| **S7-1500 V3.1 o posterior** (tu 1511-1 PN con FW V4.1) | Opción A: desactivar el control de acceso. Opción B: con control de acceso activo, en "Security settings" > "Users and Roles" dar al usuario anónimo (habilitado) acceso completo o solo lectura |
 
+Para el curso basta la opción A **solo en el proyecto de simulación**; en un proyecto que va a planta, el control de acceso lo define la política de seguridad del cliente. Después anota en `ENTORNO.md`: versión de TIA (V21 y su Update), edición de STEP 7 (Professional), versión de PLCSIM, CPU (1511-1 PN) y firmware.
 
-Hegamurl muestra el mismo arranque en V20 y advierte que, mientras simulas, la descarga va solo por la interfaz de PLCSIM (H09, 06:45-08:38 y 10:30).
+Hegamurl muestra el mismo arranque en V20 con una S7-1500 y advierte que, mientras simulas, la descarga va solo por la interfaz de PLCSIM (H09, 06:45-08:38 y 10:30).
 
-> Si usas S7-1500: el procedimiento es el mismo; S7-1500 además admite instancias Advanced con servidor web y modos TCP/IP (S50, 5.3-5.5).
+> **Si usas S7-1200 G2:** el procedimiento de arranque es el mismo y la G2 también admite instancia *Standard* (S50, 5.3). La tabla de control de acceso de S50 8.2 no trae una fila para la G2 (lista S7-1500 y S7-1200 clásica hasta V4.7) [no verificado para G2]: si tu SIM table no escribe, revisa ahí primero. El Readme de PLCSIM V21 documenta además una restricción para "Upload as new station" con instancias G2 (1212/1214, V4.1), que exige poner la instancia en modo de comunicación "TCP/IP" (S05); cómo se combina eso con que los modos TCP/IP sean de instancias Advanced (S50, 5.5) no lo verifiqué.
 
 ## SIM tables: estimular la máquina a mano
 
@@ -155,7 +156,7 @@ Entregable que hace crecer `EstacionLlenado`:
 - **Probar solo el camino feliz.** Los casos de falla son los que el cliente revisa en la prueba de aceptación.
 - **Guardar el workspace con la instancia en RUN.** Siemens documenta que la instancia puede no encender al reabrir el workspace si se guardó en RUN con escrituras frecuentes a la tarjeta SD virtual; apaga o pasa a STOP antes de guardar (S50, 8.3).
 - **Tags que no aparecen en PLCSIM.** Si quitaste "Accessible from HMI" a un tag, después de descargar no estará disponible en PLCSIM (S50, 8.20).
-- **No poder escribir tags desde PLCSIM.** Según la versión de firmware, hay que configurar el control de acceso de la CPU (acceso completo o permisos al usuario anónimo) para que PLCSIM lea y escriba (S50, 8.2). El manual lista S7-1500 y S7-1200 clásica; para S7-1200 G2 no da una fila específica [no verificado para G2]: si tu SIM table no escribe, revisa ahí primero.
+- **No poder escribir tags desde PLCSIM.** Con S7-1500 FW V3.1 o posterior hay que desactivar el control de acceso o dar permisos al usuario anónimo para que PLCSIM lea y escriba (S50, 8.2). Ver la tabla de arriba.
 - **Dejar la PC en suspensión.** La simulación puede detenerse y perderse la comunicación con STEP 7 (S50, 8.29).
 - **Confundir PLCSIM con PLCSIM Advanced.** Comunicación con equipos externos reales, servidor web y escalado de tiempo virtual son de instancias Advanced (S50, 5.5 y 5.7; H09, 03:51-04:49).
 - **NTP o DHCP en la CPU.** No se puede descargar a una instancia con sincronización NTP activa, ni simular instancias estándar con IP por DHCP (S50, 8.5 y 8.37).
@@ -177,7 +178,7 @@ Entregable que hace crecer `EstacionLlenado`:
 
 Y una lista rápida antes de cada sesión:
 
-- [ ] Simulación de la 1214C G2 confirmada con tu licencia (paso obligatorio, anotado en `ENTORNO.md`)
+- [ ] Control de acceso de la CPU configurado para PLCSIM (S50, 8.2) y entorno anotado en `ENTORNO.md`
 - [ ] Proyecto compilado (hardware y software) y descargado a la instancia correcta
 - [ ] Interfaz PG/PC en PLCSIM, sin CPU real conectada
 - [ ] Tabla de forzado vacía (L15)
@@ -186,7 +187,7 @@ Y una lista rápida antes de cada sesión:
 
 ## Puntos clave
 
-- S7-PLCSIM V21 simula la S7-1200 G2 y se usa sin licencia adicional si lo arrancas desde STEP 7 (S50, S51).
+- S7-PLCSIM V21 simula la S7-1500 (y la S7-1200 G2) como instancia *Standard* y se usa sin licencia adicional si lo arrancas desde STEP 7 (S50, S51). Con FW V3.1 o posterior, ajusta el control de acceso para que PLCSIM lea y escriba.
 - La SIM table simula el proceso; la tabla de observación observa el programa. Los forzados de STEP 7 tienen prioridad sobre PLCSIM.
 - Una secuencia es un caso de prueba repetible: inicialización + estímulos + criterio de aceptación.
 - PLCSIM valida lógica, no tiempos ni hardware.
@@ -196,7 +197,7 @@ Y una lista rápida antes de cada sesión:
 1. ¿Qué cubre S7-PLCSIM (estándar) que no cubre, y qué necesitarías de S7-PLCSIM Advanced?
 2. ¿En qué se diferencia una SIM table de una tabla de observación?
 3. Tienes dos secuencias ligadas a la misma instancia. ¿Puedes correrlas en paralelo?
-4. En tu SIM table pones `bottleAtFill` = 1 y el valor regresa a 0. Menciona dos causas posibles.
+4. En tu SIM table pones `bottleAtFill` = 1 y el valor regresa a 0. Menciona dos causas posibles. ¿Y si la SIM table no deja escribir nada en tu 1511-1 PN con FW V4.1?
 5. ¿Qué registra el Activity Log y dónde se guarda?
 
 ## Respuestas del quiz
@@ -207,7 +208,7 @@ Y una lista rápida antes de cada sesión:
 1. PLCSIM estándar simula la CPU, SIM tables, secuencias y eventos, con comunicación local por Softbus. Para comunicarte con redes físicas reales (modos TCP/IP), usar el servidor web o escalar el tiempo virtual necesitas instancias Advanced (S50, 4.7, 5.5, 5.7).
 2. La SIM table vive en PLCSIM y actúa sobre la instancia como si fuera el proceso; la tabla de observación vive en el proyecto TIA y funciona igual contra una CPU real. Siemens dice que la SIM table es "similar" a una tabla de observación (S50, 6.2.1).
 3. No. Solo una secuencia por instancia a la vez; el botón de inicio se desactiva para las demás (S50, 6.3; H10, 14:15).
-4. (a) Hay un forzado activo desde STEP 7, que tiene prioridad sobre PLCSIM; (b) una secuencia en ejecución escribe ese tag. También puede ser que la tabla perdió el vínculo con la instancia (nombre en rojo).
+4. (a) Hay un forzado activo desde STEP 7, que tiene prioridad sobre PLCSIM; (b) una secuencia en ejecución escribe ese tag. También puede ser que la tabla perdió el vínculo con la instancia (nombre en rojo). Si no deja escribir nada, revisa el control de acceso: con S7-1500 V3.1 o posterior, desactívalo o da acceso completo al usuario anónimo (S50, 8.2).
 5. Los eventos y cambios de estado significativos de la sesión de PLCSIM, en orden cronológico; se guarda localmente en `%AppData%\Siemens\Automation\PLCSIM VXX\Logs`, por idioma y fecha (S50, 4.3).
 
 </details>
@@ -215,7 +216,7 @@ Y una lista rápida antes de cada sesión:
 ## Para profundizar
 
 - **Bee**, cap. 7, págs. 213-236 (PLCSIM, tablas, capa de mapeo de entradas, interfaz de simulación). Ojo: describe la interfaz de V17; en V21 cambia la organización (workspaces, SIM views, pestaña Library).
-- **Hegamurl**, H09 "PLC Simulation (PLCSIM S7-1500 V20)": 00:59-01:55 (variantes de PLCSIM), 06:45-08:38 (comunicación externa deshabilitada al simular), 15:21-16:17 (SIM tables), 17:15 (guardar workspace). Usa S7-1500; con tu 1214C G2 el flujo es el mismo.
+- **Hegamurl**, H09 "PLC Simulation (PLCSIM S7-1500 V20)": 00:59-01:55 (variantes de PLCSIM), 06:45-08:38 (comunicación externa deshabilitada al simular), 15:21-16:17 (SIM tables), 17:15 (guardar workspace). Usa S7-1500, igual que tu CPU base.
 - **Hegamurl**, H10 "PLC Simulation Sequences": 03:46-04:44 (crear secuencia), 10:28-12:25 (secuencia de inicialización), 14:15 (una sola secuencia activa).
 - **Hegamurl**, H02 (V15, interfaz antigua): 10:15 (cargar tags del proyecto) y 14:59 (secuencias con condición de disparo), solo como referencia histórica.
 
@@ -230,9 +231,12 @@ Y una lista rápida antes de cada sesión:
 | Acciones de secuencia, 500 ms por defecto, mínimo 5 ms, una por instancia | Verificado en V21 | S50 6.3 |
 | Activity Log y su ruta | Verificado en V21 [fuente única, oficial] | S50 4.3, S05 |
 | Sin licencia adicional de PLCSIM con Online > Simulation | Verificado en V21 [fuente única, oficial] | S51 cap. 3 |
-| Que STEP 7 Basic V21 permita simular la S7-1200 G2 sin otra licencia | No resuelto: contradicción entre S51/S50 y un extracto de foro de Siemens; verificación a cargo del alumno | S51, S50, foro (extracto) |
+| Tipos de licencia de instancia (Standard/Advanced) por familia, incluida S7-1500 | Verificado en V21 | S50 5.3 |
+| Control de acceso para lectura/escritura de PLCSIM en S7-1500 V3.1 o posterior | Verificado en V21 | S50 8.2 |
+| Firmware V4.1 de la CPU 1511-1 PN | Ver L16 (hoja de datos, extracto) | S88, S01 |
 | Formato exacto del parámetro de "Wait for condition" | No verificado: revisa la ayuda en PLCSIM | — |
-| Control de acceso para lectura/escritura en S7-1200 G2 | No verificado para G2 (el manual cubre S7-1500 y S7-1200) | S50 8.2 |
+| Control de acceso para lectura/escritura en S7-1200 G2 | No verificado para G2 (el manual cubre S7-1500 y S7-1200 clásica) | S50 8.2 |
+| Restricción "Upload as new station" con instancia G2 | Verificado en V21 (Readme) | S05 |
 
 ## Fuentes
 
@@ -242,6 +246,7 @@ Y una lista rápida antes de cada sesión:
 | S51 | Siemens AG | Installation, Programming and Operating Manual, TIA Portal V21, 11/2025 (licencias y simulación) | https://cache.industry.siemens.com/dl/files/774/109989774/att_1350725/v1/Install_STEP7_WinCC_V21_enUS.pdf |
 | S53 | Siemens AG | STEP 7 V21 Help: Starting the simulation / Testing the user program | https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation |
 | S05 | Siemens AG | S7-PLCSIM Readme V21 | https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf |
+| S88 | Siemens AG (hoja de datos generada por Siemens, copia de distribuidor) | Datasheet 6ES7511-1AL03-0AB0, CPU 1511-1 PN (FW V4.1); solo extracto del buscador | https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf |
 | H09 | Hegamurl | TIA Portal: PLC Simulation (PLCSIM S7-1500 V20) | https://www.youtube.com/watch?v=tG7XShPeHG8 |
 | H10 | Hegamurl | TIA Portal: PLC Simulation Sequences (PLCSIM S7-1500 V20) | https://www.youtube.com/watch?v=Xw1Wt-HuHis |
 | H02 | Hegamurl | TIA Portal: PLC Simulation (PLCSIM S7-1500), V15 | https://www.youtube.com/watch?v=c6RNn3z00Fs |

@@ -9,7 +9,7 @@ Este archivo fija los nombres y decisiones que todas las lecciones comparten. Si
 | D1 | **CPU de referencia: S7-1500 (CPU 1511-1 PN)** — el usuario tiene todas las ediciones (STEP 7 Professional). Recuadros "> **Si usas S7-1200 G2:** …" donde haya diferencias (p. ej. GRAPH solo S7-1500, "Keep actual values" solo S7-1500 FW V4.1, sin E/S analógicas integradas en 1214C G2, sin OPC UA por ahora, "Enable outputs in STOP" no soportado en G2). |
 | D2 | HMI: **WinCC Unified con Unified Comfort Panel** como línea principal (el usuario tiene WinCC Comfort/Unified). L19A (puente a WinCC Comfort) se practica completa con un Comfort Panel. El MTP700 Unified Basic y los Basic Panels quedan como notas. |
 | D3 | Simulador: S7-PLCSIM estándar. PLCSIM Advanced solo donde el estándar no alcance (se dice explícitamente). |
-| D4 | **EN ESPERA**: versión exacta pendiente de confirmar por el usuario en Help > Installed software (V20 o V21, con número de Update). Hasta entonces no se adaptan lecciones. |
+| D4 | **TIA Portal V21** (confirmado por el usuario en Help > Installed software, 2026-12-21; instalador del 18-dic con STEP 7 Professional + Safety, WinCC Unified y Startdrive). Rutas y comportamientos se verifican en documentación `/v21/`. Lo exclusivo de V21.1 se marca "disponible en V21.1, no en tu V21". Talk2Tia (V21) funciona sin instalar nada más: L25 sin condición de versión. |
 | D5 | El usuario tiene **todas las ediciones**: STEP 7 Professional, WinCC Comfort/Unified y S7-PLCSIM. El curso no se limita a Basic. |
 | D6 | 26 lecciones (L01-L25 más L19A) en 9 módulos, más el capítulo extra de oportunidades. |
 | D7 | Interfaz de TIA Portal en inglés; el texto del curso en español de México con el término en inglés entre paréntesis. |
@@ -87,7 +87,7 @@ Los valores numéricos se declaran una sola vez (constantes o tipo de valores co
 ```
 # LXX. Título
 
-> Módulo MXX · Prerrequisitos: … · Duración estimada: … · Entorno: TIA Portal V20 + S7-PLCSIM V20 (STEP 7 Basic) · Cambios en V21 marcados
+> Módulo MXX · Prerrequisitos: … · Duración estimada: … · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 ## Prerrequisitos

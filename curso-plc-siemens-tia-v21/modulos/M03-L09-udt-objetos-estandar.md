@@ -1,6 +1,6 @@
 # L09. PLC data types (UDT) y objetos de control estándar
 
-> Módulo M03 · Prerrequisitos: L08 · Duración estimada: 4 horas · Entorno: TIA Portal V20 + S7-PLCSIM V20 (STEP 7 Basic) · CPU de referencia: S7-1200 G2 (CPU 1214C G2) · Cambios en V21 marcados
+> Módulo M03 · Prerrequisitos: L08 · Duración estimada: 4 horas · Entorno: TIA Portal V21 (STEP 7 Professional, WinCC Unified) + S7-PLCSIM V21 · CPU base S7-1500
 
 ## Objetivo
 
@@ -44,7 +44,9 @@ Fuente de la tabla: S48 ("Basic information on STRUCT" y "Basics of PLC data typ
 
 **Criterio del curso para las secciones internas.** La propia documentación de STEP 7 dice que una Struct declarada dentro de un UDT tiene más opciones de uso que una Struct directa en un tag (S48), y Schrynemakers recomienda Struct internas para no multiplicar tipos (K02). Por eso `cmd`, `sts`, `par` y `flt` van como Struct **dentro** de cada UDT. Si un día necesitas pasar solo `sts` a otro bloque o a un faceplate, promueves esa sección a su propio UDT (`typeValveSts`). Lo que no se permite es una Struct anónima suelta en un DB o en una interfaz.
 
-Límites del G2 que conviene conocer: los UDT se pueden anidar hasta 8 niveles, y un ARRAY de UDT consume 3 de esos niveles (S48). Con la forma `typeX.seccion.campo` usas 2.
+Límite que conviene conocer: los UDT se pueden anidar hasta 8 niveles, y un ARRAY de UDT consume 3 de esos niveles (S48). Con la forma `typeX.seccion.campo` usas 2.
+
+> **Si usas S7-1200 G2:** UDT, objetos estándar e InOut funcionan igual; Siemens indica que, salvo algunas excepciones, la programación y las instrucciones del G2 son idénticas a las del S7-1500 (S40). La precaución aparece al reutilizar un objeto como tipo de librería entre familias de CPU (L13).
 
 ## Anatomía de un objeto estándar
 
@@ -221,9 +223,7 @@ Criterio de aceptación: cada objeto se opera solo desde su estructura; cada fal
 | Sin datos para la HMI | En L18 hay que rehacer el UDT | `sts` y `flt` pensados desde hoy para el faceplate |
 | Pasar toda la estructura y perder la traza en referencias cruzadas | No encuentras quién usa un campo | Ver nota abajo |
 
-Nota de diagnóstico: Schrynemakers advierte que al pasar una estructura completa a un bloque, el uso interno de sus campos puede no aparecer en las referencias cruzadas; él recomienda acceso directo en bloques que se llaman una sola vez y paso por interfaz en los reutilizables (K04) [fuente única]. En el curso seguimos la guía de Siemens (todo por interfaz en objetos estándar) y compensamos con nombres consistentes.
-
-> **En V21:** la búsqueda global agrega filtros para código e interfaces que facilitan seguir una señal a través de bloques (S01). En V20 usa las referencias cruzadas.
+Nota de diagnóstico: Schrynemakers advierte que al pasar una estructura completa a un bloque, el uso interno de sus campos puede no aparecer en las referencias cruzadas; él recomienda acceso directo en bloques que se llaman una sola vez y paso por interfaz en los reutilizables (K04) [fuente única]. En el curso seguimos la guía de Siemens (todo por interfaz en objetos estándar), y compensamos con nombres consistentes y con los filtros de la búsqueda global de V21 para código e interfaces, que facilitan seguir una señal a través de bloques (S01).
 
 ## Plantilla: ficha de diseño de un objeto estándar
 
@@ -281,15 +281,16 @@ Llénala antes de programar cualquier objeto nuevo y guárdala en `docs/objetos/
 
 ## Estado de verificación
 
-Tu entorno es V20. **Verificado en V20 y V21**: releído en ambas documentaciones. **Verificado en V21 [pendiente confirmar en V20]**: leído en la documentación V21; el resumen de novedades de V20 y V21 (S01) no reporta cambios en ese tema, pero la página V20 no se releyó. Si en tu V20 ves algo distinto, anótalo en tu bitácora.
+Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21" significa que la ruta o el comportamiento se leyó en la documentación `/v21/` de Siemens; lo que viene de guías anteriores (S09 de 2018, S10 de 2015) se marca así. Los recuadros "Si usas S7-1200 G2" se verificaron en la documentación del G2 indicada.
 
 | Afirmación o ruta | Estado | Fuente |
 |---|---|---|
-| Definición de UDT, actualización automática de usos, anidamiento de 8 niveles (ARRAY de UDT = 3 niveles) | Verificado en V21 [pendiente confirmar en V20] | S48 |
-| Desventajas de Struct anónimas (incompatibilidad, rendimiento, memoria); Struct dentro de UDT con más opciones | Verificado en V21 [pendiente confirmar en V20] | S48 |
-| "Add new data type" en la carpeta "PLC data types" | Verificado en V21 [pendiente confirmar en V20] | S48 ("Using PLC data types (UDT)") |
-| Estructuras en InOut por referencia | Verificado en V21 [pendiente confirmar en V20] | S45 |
-| Retentividad de un tag estructurado aplica a toda la estructura | Verificado en V21 [pendiente confirmar en V20] | S44 |
+| Definición de UDT, actualización automática de usos, anidamiento de 8 niveles (ARRAY de UDT = 3 niveles) | Verificado en V21 | S48 |
+| Desventajas de Struct anónimas (incompatibilidad, rendimiento, memoria); Struct dentro de UDT con más opciones | Verificado en V21 | S48 |
+| "Add new data type" en la carpeta "PLC data types" | Verificado en V21 | S48 ("Using PLC data types (UDT)") |
+| Estructuras en InOut por referencia | Verificado en V21 | S45 |
+| Retentividad de un tag estructurado aplica a toda la estructura | Verificado en V21 | S44 |
+| G2: programación e instrucciones idénticas a S7-1500 salvo excepciones (recuadro) | Verificado en V21 | S40 |
 | Filtros de búsqueda global para código e interfaces en V21 | Novedad de V21 (What's new V21) | S01 |
 | Prefijo `type`, UDT en lugar de Struct, estructuras por InOut | Guía de estilo 2015 | S10 |
 | División Cfg/Par/Sts/Cmd/Flt; Struct internas en lugar de UDT por sección; Rockwell requiere UDT por subestructura | [fuente única] (K02) | K02 |
@@ -300,9 +301,10 @@ Tu entorno es V20. **Verificado en V20 y V21**: releído en ambas documentacione
 
 | ID | Autor u organización | Título | Enlace |
 |---|---|---|---|
-| S01 | Siemens AG | What's new in V21 — SIMATIC STEP 7 (y What's new in TIA Portal V20 — SIMATIC STEP 7) | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/changes-in-previous-versions-of-tia-portal/what-s-new-in-tia-portal-v20/simatic-step-7 · https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7 |
+| S01 | Siemens AG | What's new in V21 — SIMATIC STEP 7 | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7 |
 | S09 | Siemens AG | Programming Guideline for S7-1200/1500, V1.6 | https://support.industry.siemens.com/cs/ww/en/view/81318674 |
 | S10 | Siemens AG | Programming Styleguide for S7-1200/S7-1500, V1.1 | https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf |
+| S40 | Siemens AG | STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and S7-1500 (recuadro G2) | https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2 |
 | S44 | Siemens AG | STEP 7 V21: Setting retentivity in a global data block | https://docs.tia.siemens.cloud/r/en-us/v21/programming-data-blocks/setting-retentivity/setting-retentivity-in-a-global-data-block |
 | S45 | Siemens AG | STEP 7 V21: Transfer parameter as copy or as pointer | https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/block-calls/parameter-transfer-at-block-call/transfer-parameter-as-copy-or-as-pointer |
 | S48 | Siemens AG | STEP 7 V21: Basics of PLC data types (UDT); Basic information on STRUCT; Using PLC data types (UDT) | https://docs.tia.siemens.cloud/r/en-us/v21/data-types/plc-data-types-udt/basics-of-plc-data-types-udt · https://docs.tia.siemens.cloud/r/en-us/v21/data-types/struct-data-structure-anonymous-structures/basic-information-on-struct · https://docs.tia.siemens.cloud/r/en-us/v21/programming-recommendations-s7-1200-s7-1500/using-plc-data-types-udt-s7-1200-s7-1500 |

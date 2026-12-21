@@ -1,6 +1,6 @@
 # Progreso del curso — PLC Siemens con TIA Portal V21
 
-**Estado: Fase 2 en curso — escribiendo lecciones (Fase 1 aprobada el 2026-12-21)**
+**Estado: Fase 2 en curso (pasada única S7-1500 + V21) — escribiendo lecciones (Fase 1 aprobada el 2026-12-21)**
 
 Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y hallazgos sobre V21), `syllabus.md` (perfil, skill tree, arco narrativo, temario de 25 lecciones, proyecto final, decisiones abiertas D1-D12) y este archivo. La carpeta `modulos/` todavía no existe: se crea en Fase 2.
 
@@ -68,3 +68,4 @@ Verificación independiente de las afirmaciones que sostienen el temario:
 - 2026-12-21 — Corrección del usuario: su entorno es TIA Portal V20 + PLCSIM V20 + STEP 7 Basic. Base del curso pasa a V20 con recuadros "En V21:"; L25 condicionada a instalar V21. Las lecciones ya escritas (L01-L06, L14-L25, L19A) pasan por una revisión de adaptación a V20.
 - 2026-12-21 — PAUSA solicitada por el usuario: hay conflicto sobre la versión instalada (capturas del instalador del 18-dic indicarían TIA Portal V21 con STEP 7 + Safety, WinCC Unified y Startdrive). Se detuvieron la revisión a V20 y la escritura de L07-L13. Estado: L01-L06, L14-L19A, L20-L25 en base V21 (sin modificar); L07-L12 escritas en base V20 con recuadros "En V21"; L13 pendiente. D4 queda EN ESPERA hasta que el usuario confirme la versión exacta en Help > Installed software.
 - 2026-12-21 — El usuario confirma todas las ediciones (STEP 7 Professional, WinCC Comfort/Unified, PLCSIM). D1 vuelve a S7-1500 con recuadros G2; D2 vuelve a Unified Comfort; L19A práctica completa. D4 sigue en espera de la versión exacta.
+- 2026-12-21 — El usuario confirma TIA Portal V21. D4 = V21 definitivo. Se lanza la pasada única: todas las lecciones a S7-1500 (recuadros G2) + V21 + Unified Comfort; se escribe L13.
