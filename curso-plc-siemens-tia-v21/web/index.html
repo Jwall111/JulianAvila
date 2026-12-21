@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curso PLC con TIA Portal V21</title>
-<meta name="claude:search" content="Curso práctico en español de programación de PLC con TIA Portal V21, CPU S7-1500 y PLCSIM: 26 lecciones en 9 módulos, de Ladder a SCL, HMI WinCC Unified, PROFINET, proyecto final e IA en modo solo lectura. Se lee lección por lección, con enlaces a videos de YouTube en el minuto exacto, un índice lateral, marcas de lecciones terminadas y botones de anterior y siguiente. Parece un libro de texto técnico en línea o una plataforma de cursos.">
+<meta name="claude:search" content="Curso práctico en español de programación de PLC con TIA Portal V21, CPU S7-1500 y PLCSIM: 26 lecciones en 9 módulos, de Ladder a SCL, HMI WinCC Unified, PROFINET, proyecto final e IA en modo solo lectura. Cada lección se estudia en 7 pasos fijos (antes de empezar, ver, aprender, hacer en PLCSIM, practicar, comprobar y fuentes) con un plan de 6 semanas; se lee lección por lección, con enlaces a videos de YouTube en el minuto exacto, un índice lateral, marcas de lecciones terminadas y botones de anterior y siguiente. Parece un libro de texto técnico en línea o una plataforma de cursos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -94,6 +94,32 @@ article li{margin:4px 0}
 .chips a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:99px;background:#ffffff1a;color:inherit;text-decoration:none;font-size:14px}
 .chips a:hover{background:var(--or)}
 .chips b{font:500 13.5px "Geist Mono",monospace;color:#ffb48f}.chips a:hover b{color:#fff}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:16px 0 0;max-width:78ch}
+@media(min-width:901px){.steps{flex-wrap:wrap;max-width:none}}
+.steps button{flex:none;display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.steps button i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--al);font:600 13px "Geist Mono",monospace}
+.steps button.ok i{background:var(--ink);color:var(--bg)}
+.steps button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button.on i{background:var(--or);color:#fff}
+.steps button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.sh{margin:22px 0 0;max-width:78ch}
+.sh .k{font:500 13.5px "Geist Mono",monospace;color:var(--or2)}
+.sh h2{font-size:clamp(24px,3vw,32px);margin:4px 0 6px;line-height:1.15}
+.sh p{margin:0;color:var(--mute)}
+.sn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;max-width:78ch;flex-wrap:wrap}
+.sn .btn{display:inline-flex;align-items:center;text-decoration:none}
+.method{margin:36px 0 0}
+.method h2,.plan h2{font-size:22px;margin:0 0 6px}
+.method>p{margin:0 0 14px;color:var(--mute)}
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.mrow div{padding:14px;border-radius:10px;background:var(--al)}
+.mrow b{display:block;font:600 13px "Geist Mono",monospace;color:var(--or2)}
+.mrow strong{display:block;margin:2px 0}
+.mrow span{font-size:14px;color:var(--mute);line-height:1.4;display:block}
+.plan{margin:40px 0 0}
+.wk{margin:22px 0 0}
+.wk h3{margin:0;font-size:17px}.wk h3 span{color:var(--or2);font-family:"Geist Mono",monospace;font-weight:500;margin-right:8px}
+.wk p{margin:2px 0 6px;color:var(--mute);font-size:15px}
 .load{padding:60px 0;color:var(--mute)}
 @media(max-width:900px){
  #menu{display:block}
@@ -120,6 +146,21 @@ article li{margin:4px 0}
 const MODS={M01:["Fundamentos y entorno","Instalación, ciclo de scan, hardware y tags"],M02:["Ladder bien hecho","Bits, timers, contadores y Ladder mantenible"],M03:["Programación estructurada","FC, FB, DB, UDT y máquinas de estado"],M04:["SCL","Sintaxis, arreglos, analógicas y librerías"],M05:["Pruebas y diagnóstico con PLCSIM","SIM tables, watch, trace y fallas"],M06:["HMI con WinCC","Unified, faceplates, alarmas y puente a Comfort"],M07:["PROFINET e integración","IP, GSDML, topología e I-device"],M08:["Proyecto final y portafolio","Estación de llenado y tapado, GitHub"],M09:["IA en automatización","MCP, Openness y Talk2Tia en solo lectura"]};
 const REFS=[["syllabus","Temario y skill tree","Perfil, árbol de competencias, arco y decisiones"],["convenciones","Convenciones","Nombres de tags, bloques, estados y plantilla"],["fuentes","Fuentes","Inventario de fuentes de la fase 1"],["progreso","Progreso del curso","Estado de cada lección y bitácora"]];
 const REVISED=new Set(["l20","l21","l22","l23","l24","l25"]);
+const STEPS=[["antes","Antes de empezar","Objetivo, prerrequisitos y por qué importa."],["ver","Ver","Los videos en el minuto marcado, antes de leer."],["aprender","Aprender","La teoría, con TIA Portal abierto."],["hacer","Hacer en PLCSIM","El ejemplo paso por paso; compara con el resultado esperado."],["practicar","Practicar","El entregable de la lección, para tu portafolio."],["comprobar","Comprobar","Errores comunes, puntos clave y quiz sin mirar."],["fuentes","Profundizar y fuentes","Material extra y de dónde sale cada dato."]];
+const WEEKS=[[["M01"],"Fundamentos y entorno","entorno verificado, ciclo de scan entendido y E/S de la estación en la tabla de tags."],[["M02"],"Ladder bien hecho","arranque, paro, timers y contadores de la banda en Ladder limpio y comentado."],[["M03"],"Programación estructurada","FB_Station con UDT, DB y máquina de estados funcionando en PLCSIM."],[["M04","M05"],"SCL, pruebas y diagnóstico","analógicas en SCL y la estación probada con SIM tables, trace y fallas simuladas."],[["M06","M07"],"HMI y PROFINET","HMI Unified con alarmas y la red PROFINET con un segundo PLC por I-device."],[["M08","M09"],"Proyecto final, portafolio e IA","proyecto documentado en GitHub y laboratorio de IA en solo lectura."]];
+const SEC={"Objetivo":"antes","Prerrequisitos":"antes","Por qué importa":"antes","Ejemplo en PLCSIM":"hacer","Práctica":"practicar","Errores comunes":"comprobar","Puntos clave":"comprobar","Quiz":"comprobar","Respuestas del quiz":"comprobar","Para profundizar":"fuentes","Estado de verificación":"fuentes","Fuentes":"fuentes"};
+let stepAt={};try{stepAt=JSON.parse(localStorage.getItem("plc-v21-step")||"{}")}catch(e){}
+const saveStep=()=>{try{localStorage.setItem("plc-v21-step",JSON.stringify(stepAt))}catch(e){}};
+function split(body){
+ const t=document.createElement("div");t.innerHTML=body;
+ const out={};STEPS.forEach(st=>out[st[0]]=[]);
+ let cur="antes",afterEx=false;
+ for(const el of [...t.children]){
+  if(el.tagName==="H2"){const k=el.textContent.replace(/\s+/g," ").trim();if(k==="Ejemplo en PLCSIM")afterEx=true;cur=SEC[k]||(afterEx?"practicar":"aprender")}
+  out[cur].push(el.outerHTML);
+ }
+ return out;
+}
 const nav=document.getElementById("nav"),main=document.getElementById("main"),menu=document.getElementById("menu");
 let L=[],done={};
 try{done=JSON.parse(localStorage.getItem("plc-v21-done")||"{}")}catch(e){}
@@ -160,9 +201,10 @@ function home(){
  <div class="kpis"><div><strong>${total}</strong>lecciones</div><div><strong>9</strong>módulos</div><div><strong>${n}</strong>terminadas</div><div><strong>${L.reduce((a,l)=>a+(l.videos?.length||0),0)}</strong>videos</div></div>
  <a class="btn go" href="#${next.id}" style="display:inline-flex;align-items:center;text-decoration:none">${n?"Seguir con":"Empezar con"} ${next.code}</a></div>
  <div>${stationSVG()}</div></section>`;
- h+=`<section class="route"><h2>Ruta del curso</h2>`+Object.keys(MODS).map(m=>{
-  const ls=L.filter(l=>l.mod===m),d=ls.filter(l=>done[l.id]).length;
-  return `<div class="mod"><span class="n">${m}</span><a href="#${ls[0].id}"><span class="t">${esc(MODS[m][0])}<small>${ls.map(l=>l.code).join(" · ")} — ${esc(MODS[m][1])}</small></span></a><div class="pw"><div class="p"><div style="width:${d/ls.length*100}%"></div></div><div class="c">${d} de ${ls.length}</div></div></div>`}).join("")+`</section>`;
+ h+=`<section class="method"><h2>Cada lección se estudia igual, en 7 pasos</h2><p>Dentro de la lección ves un paso a la vez y avanzas con "Siguiente paso".</p><div class="mrow">`+STEPS.map((st,k)=>`<div><b>Paso ${k+1}</b><strong>${st[1]}</strong><span>${st[2]}</span></div>`).join("")+`</div></section>`;
+ const modRow=m=>{const ls=L.filter(l=>l.mod===m),d=ls.filter(l=>done[l.id]).length;
+  return `<div class="mod"><span class="n">${m}</span><a href="#${ls[0].id}"><span class="t">${esc(MODS[m][0])}<small>${ls.map(l=>l.code).join(" · ")} — ${esc(MODS[m][1])}</small></span></a><div class="pw"><div class="p"><div style="width:${d/ls.length*100}%"></div></div><div class="c">${d} de ${ls.length}</div></div></div>`};
+ h+=`<section class="plan"><h2>Plan de 6 semanas</h2>`+WEEKS.map((w,k)=>`<div class="wk"><h3><span>Semana ${k+1}</span>${esc(w[1])}</h3><p>Al terminar: ${esc(w[2])}</p>${w[0].map(modRow).join("")}</div>`).join("")+`</section>`;
  h+=`<section class="refs"><h2>Referencia</h2>`+REFS.map(r=>`<a href="#${r[0]}"><strong>${r[1]}</strong><span>${r[2]}</span></a>`).join("")+`</section>`;
  h+=`<p class="note">L20 a L25 tienen revisión completa para V21 y S7-1500; las demás son borradores completos sin la revisión final. Donde una lección dice "ruta no verificada en V21", confirma el nombre del menú en tu pantalla. Tus lecciones terminadas se guardan solo en este navegador.</p>`;
  main.innerHTML=h;
@@ -193,19 +235,34 @@ async function page(id){
  const i=L.findIndex(l=>l.id===id),ref=REFS.find(r=>r[0]===id);
  main.innerHTML=`<p class="load">Cargando…</p>`;
  let body;try{body=await frag(id)}catch(e){main.innerHTML=`<p class="load">No se pudo cargar esta página.</p>`;return}
- let h;
- if(i>=0){
-  const l=L[i],p=L[i-1],n=L[i+1];
-  h=`<div class="lh"><div class="m">${l.mod} · ${esc(MODS[l.mod][0])} · ${l.code}</div><h1>${esc(l.title)}</h1>
-  <label><input type="checkbox" id="done-${l.id}" ${done[l.id]?"checked":""}> Lección terminada</label><span class="st">${REVISED.has(l.id)?"Revisada V21 + S7-1500":"Borrador V21 + S7-1500"} · ~${mins(l.words)} min de lectura${l.videos?.length?" · "+l.videos.length+" video"+(l.videos.length>1?"s":""):""}</span></div>
-  ${vidsHTML(l)}<article>${body}</article><div class="pn">${p?`<a href="#${p.id}"><span>← Anterior</span>${p.code}. ${esc(p.title)}</a>`:""}${n?`<a class="nx" href="#${n.id}"><span>Siguiente →</span>${n.code}. ${esc(n.title)}</a>`:""}</div>`;
- }else{
-  h=`<div class="lh"><div class="m">Referencia</div><h1>${ref[1]}</h1></div><article>${body}</article>`;
+ if(i<0){
+  main.innerHTML=`<div class="lh"><div class="m">Referencia</div><h1>${ref[1]}</h1></div><article>${body}</article>`;
+  decorate();mermaidRun();return;
  }
- main.innerHTML=h;
+ const l=L[i],p=L[i-1],n=L[i+1],parts=split(body);
+ parts.ver=[vidsHTML(l).replace('class="vids"','class="vids" style="margin-top:8px"')];
+ main.innerHTML=`<div class="lh"><div class="m">${l.mod} · ${esc(MODS[l.mod][0])} · ${l.code}</div><h1>${esc(l.title)}</h1>
+ <label><input type="checkbox" id="done-${l.id}" ${done[l.id]?"checked":""}> Lección terminada</label><span class="st">${REVISED.has(l.id)?"Revisada V21 + S7-1500":"Borrador V21 + S7-1500"} · ~${mins(l.words)} min de lectura · ${l.videos?.length||0} video${l.videos?.length===1?"":"s"}</span>
+ <div class="steps" role="tablist" id="steps"></div></div><div id="step"></div>`;
  const cb=document.getElementById("done-"+id);
- if(cb)cb.addEventListener("change",()=>{done[id]=cb.checked;if(!cb.checked)delete done[id];save();drawNav(id)});
- decorate();mermaidRun();
+ cb.addEventListener("change",()=>{done[id]=cb.checked;if(!cb.checked)delete done[id];save();drawNav(id)});
+ const box=document.getElementById("step"),bar=document.getElementById("steps");
+ const show=k=>{
+  k=Math.max(0,Math.min(STEPS.length-1,k));
+  const st=stepAt[id]||{c:0,m:0};st.c=k;st.m=Math.max(st.m,k);stepAt[id]=st;saveStep();
+  bar.innerHTML=STEPS.map((x,j)=>`<button role="tab" data-k="${j}" class="${j===k?"on":""} ${j<st.m||(done[id])?"ok":""}" aria-selected="${j===k}"><i>${j<st.m&&j!==k||done[id]&&j!==k?"✓":j+1}</i>${x[1]}</button>`).join("");
+  bar.querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"});
+  const last=k===STEPS.length-1;
+  box.innerHTML=`<div class="sh"><div class="k">Paso ${k+1} de ${STEPS.length}</div><h2>${STEPS[k][1]}</h2><p>${STEPS[k][2]}</p></div><article>${parts[STEPS[k][0]].join("")||"<p>Esta lección no tiene contenido para este paso.</p>"}</article>
+  <div class="sn">${k>0?`<button class="btn" id="sp">← ${STEPS[k-1][1]}</button>`:"<span></span>"}${!last?`<button class="btn go" id="sx">Siguiente paso: ${STEPS[k+1][1]} →</button>`:(n?`<a class="btn go" id="fin" href="#${n.id}">Terminar y seguir con ${n.code} →</a>`:`<a class="btn go" id="fin" href="#inicio">Terminar el curso</a>`)}</div>
+  <div class="pn">${p?`<a href="#${p.id}"><span>← Lección anterior</span>${p.code}. ${esc(p.title)}</a>`:""}${n?`<a class="nx" href="#${n.id}"><span>Lección siguiente →</span>${n.code}. ${esc(n.title)}</a>`:""}</div>`;
+  document.getElementById("sp")?.addEventListener("click",()=>{show(k-1);scrollTo(0,0)});
+  document.getElementById("sx")?.addEventListener("click",()=>{show(k+1);scrollTo(0,0)});
+  document.getElementById("fin")?.addEventListener("click",()=>{done[id]=true;save()});
+  decorate();mermaidRun();
+ };
+ bar.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)show(+b.dataset.k)});
+ show(stepAt[id]?.c||0);
 }
 function route(){
  const id=(location.hash||"#inicio").slice(1);
