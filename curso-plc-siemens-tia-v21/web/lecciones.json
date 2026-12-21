@@ -4,181 +4,1202 @@
 "mod": "M01",
 "code": "L01",
 "title": "TIA Portal V21: instalación, licencias y un proyecto bien cuidado",
-"words": 4710
+"words": 4710,
+"videos": [
+{
+"id": "H02",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500)",
+"url": "https://www.youtube.com/watch?v=c6RNn3z00Fs",
+"times": [
+{
+"t": "03:24",
+"to": "",
+"s": 204,
+"note": ""
+},
+{
+"t": "05:23",
+"to": "",
+"s": 323,
+"note": ""
+}
+],
+"unverified": false
+},
+{
+"id": "H09",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=tG7XShPeHG8",
+"times": [],
+"unverified": false
+},
+{
+"id": "H15",
+"title": "TIA Portal: Archive and Retrieve Projects",
+"url": "https://www.youtube.com/watch?v=hNMcCgKdKe0",
+"times": [
+{
+"t": "01:25",
+"to": "",
+"s": 85,
+"note": "archivar"
+},
+{
+"t": "04:10",
+"to": "",
+"s": 250,
+"note": "recuperar"
+}
+],
+"unverified": false
+},
+{
+"id": "H25",
+"title": "How to get SIEMENS TIA Portal V15..V20",
+"url": "https://www.youtube.com/watch?v=xE25v2Y2_t4",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l02",
 "mod": "M01",
 "code": "L02",
 "title": "El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000)",
-"words": 4277
+"words": 4277,
+"videos": [
+{
+"id": "H01",
+"title": "TIA Portal: PLC Programming (Beginner Intro)",
+"url": "https://www.youtube.com/watch?v=40wUdqGZ2rw",
+"times": [
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"note": ""
+}
+],
+"unverified": false
+},
+{
+"id": "H09",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=tG7XShPeHG8",
+"times": [
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"note": ""
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l03",
 "mod": "M01",
 "code": "L03",
 "title": "Hardware, direccionamiento y tabla de tags a partir de una lista de E/S",
-"words": 4552
+"words": 4552,
+"videos": [
+{
+"id": "H02",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500)",
+"url": "https://www.youtube.com/watch?v=c6RNn3z00Fs",
+"times": [
+{
+"t": "10:15",
+"to": "",
+"s": 615,
+"note": "SIM table con tags del proyecto"
+}
+],
+"unverified": false
+},
+{
+"id": "H03",
+"title": "TIA Portal: Hardware Configuration",
+"url": "https://www.youtube.com/watch?v=lqHIKYUWXvs",
+"times": [
+{
+"t": "02:25",
+"to": "",
+"s": 145,
+"note": "CPU compacta \"C\" y \"PN\""
+},
+{
+"t": "03:21",
+"to": "",
+"s": 201,
+"note": "elegir firmware"
+},
+{
+"t": "06:10",
+"to": "",
+"s": 370,
+"note": "clock memory"
+},
+{
+"t": "06:38",
+"to": "07:07",
+"s": 398,
+"note": "direcciones de E/S"
+},
+{
+"t": "08:59",
+"to": "",
+"s": 539,
+"note": "reasignar direcciones"
+},
+{
+"t": "09:56",
+"to": "",
+"s": 596,
+"note": "nivel de protección; en las CPU actuales es otro esquema"
+}
+],
+"unverified": false
+},
+{
+"id": "H04",
+"title": "TIA Portal: PLC Tags",
+"url": "https://www.youtube.com/watch?v=eE-zqSo6biI",
+"times": [
+{
+"t": "02:54",
+"to": "03:50",
+"s": 174,
+"note": "lista de E/S"
+},
+{
+"t": "06:40",
+"to": "",
+"s": 400,
+"note": "nueva tabla de tags"
+},
+{
+"t": "07:12",
+"to": "",
+"s": 432,
+"note": "tag con comentario"
+},
+{
+"t": "09:40",
+"to": "",
+"s": 580,
+"note": "importar desde Excel"
+},
+{
+"t": "11:07",
+"to": "",
+"s": 667,
+"note": "accesibilidad desde HMI/OPC UA"
+}
+],
+"unverified": false
+},
+{
+"id": "H09",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=tG7XShPeHG8",
+"times": [
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"note": ""
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l04",
 "mod": "M02",
 "code": "L04",
 "title": "Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos",
-"words": 2968
+"words": 2968,
+"videos": [
+{
+"id": "H01",
+"title": "TIA Portal: PLC Programming (Beginner Intro)",
+"url": "https://www.youtube.com/watch?v=40wUdqGZ2rw",
+"times": [
+{
+"t": "03:50",
+"to": "",
+"s": 230,
+"note": "flip-flop SR"
+},
+{
+"t": "08:32",
+"to": "09:29",
+"s": 512,
+"note": "sensor que manda 1 sin pieza y contacto NC"
+},
+{
+"t": "09:29",
+"to": "",
+"s": 569,
+"note": "rama OR en paralelo"
+},
+{
+"t": "10:55",
+"to": "",
+"s": 655,
+"note": "asignación directa"
+}
+],
+"unverified": false
+},
+{
+"id": "H12",
+"title": "TIA Portal: FREE AI-Code Generation",
+"url": "https://www.youtube.com/watch?v=MZkDtS6_bGs",
+"times": [
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"note": "la IA no consideró los paros NC"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l05",
 "mod": "M02",
 "code": "L05",
 "title": "Temporizadores y contadores IEC como multiinstancia",
-"words": 3019
+"words": 3019,
+"videos": [
+{
+"id": "H16",
+"title": "TIA Portal: How to use Timers (TON, TOF, TP, TONR)",
+"url": "https://www.youtube.com/watch?v=9OmEf2rRYgw",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l06",
 "mod": "M02",
 "code": "L06",
 "title": "Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados",
-"words": 2901
+"words": 2901,
+"videos": [
+{
+"id": "H01",
+"title": "TIA Portal: PLC Programming (Beginner Intro)",
+"url": "https://www.youtube.com/watch?v=40wUdqGZ2rw",
+"times": [
+{
+"t": "10:25",
+"to": "",
+"s": 625,
+"note": "título de red"
+}
+],
+"unverified": false
+},
+{
+"id": "H14",
+"title": "TIA Portal: Overlapping Access (Advanced Cross References)",
+"url": "https://www.youtube.com/watch?v=jj4vnTIWLak",
+"times": [
+{
+"t": "04:13",
+"to": "",
+"s": 253,
+"note": "acceso solapado: byte que incluye el bit"
+},
+{
+"t": "05:38",
+"to": "",
+"s": 338,
+"note": "verificar accesos solapados"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l07",
 "mod": "M03",
 "code": "L07",
 "title": "FC y FB: interfaces, Temp y Static",
-"words": 4280
+"words": 4280,
+"videos": [
+{
+"id": "H13",
+"title": "TIA Portal: Static vs Temp Variables",
+"url": "https://www.youtube.com/watch?v=bayULTiT_A0",
+"times": [
+{
+"t": "04:16",
+"to": "",
+"s": 256,
+"note": "Temp pierde su valor"
+},
+{
+"t": "08:26",
+"to": "09:51",
+"s": 506,
+"note": "Static reservada en memoria"
+},
+{
+"t": "11:17",
+"to": "",
+"s": 677,
+"note": "resumen de diferencias"
+}
+],
+"unverified": false
+},
+{
+"id": "H17",
+"title": "TIA Portal: FC's and FB's When and How to use them",
+"url": "https://www.youtube.com/watch?v=B0KjK0C5Hi0",
+"times": [],
+"unverified": true
+},
+{
+"id": "H23",
+"title": "TIA Portal: Functions (and how to reuse them)",
+"url": "https://www.youtube.com/watch?v=C8nqdIif91E",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l08",
 "mod": "M03",
 "code": "L08",
 "title": "Bloques de datos: globales, de instancia, optimizados y retentivos",
-"words": 4386
+"words": 4386,
+"videos": [
+{
+"id": "H18",
+"title": "TIA Portal: DB's (Data Blocks)... why and how?!",
+"url": "https://www.youtube.com/watch?v=osuiU0Rn4OM",
+"times": [],
+"unverified": true
+},
+{
+"id": "H19",
+"title": "TIA Portal: Function Block Instances (Single, Multi, Parameter)",
+"url": "https://www.youtube.com/watch?v=an3sUW6j0vY",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l09",
 "mod": "M03",
 "code": "L09",
 "title": "PLC data types (UDT) y objetos de control estándar",
-"words": 4160
+"words": 4160,
+"videos": [
+{
+"id": "H20",
+"title": "Data Types and How to know what you need!",
+"url": "https://www.youtube.com/watch?v=QQIRjqPiDMU",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l10",
 "mod": "M03",
 "code": "L10",
 "title": "Máquinas de estado: estados con nombre, transiciones gestionadas y modos",
-"words": 5037
+"words": 5037,
+"videos": [
+{
+"id": "H08",
+"title": "TIA Portal: Sequential Programming (S7-GRAPH)",
+"url": "https://www.youtube.com/watch?v=CefjNWi0g9s",
+"times": [
+{
+"t": "03:51",
+"to": "",
+"s": 231,
+"note": "pasos y transiciones"
+},
+{
+"t": "12:56",
+"to": "",
+"s": 776,
+"note": "calificador N"
+},
+{
+"t": "27:50",
+"to": "",
+"s": 1670,
+"note": "modo automático"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l11",
 "mod": "M04",
 "code": "L11",
 "title": "SCL esencial: sintaxis, IF, CASE y REGION",
-"words": 3367
+"words": 3367,
+"videos": [
+{
+"id": "H07",
+"title": "TIA Portal: IF THEN ELSE ELSIF in SCL",
+"url": "https://www.youtube.com/watch?v=kc4BmLucoXw",
+"times": [
+{
+"t": "00:27",
+"to": "",
+"s": 27,
+"note": "cuándo usar SCL, opinión del autor"
+},
+{
+"t": "03:22",
+"to": "",
+"s": 202,
+"note": "plantilla de IF"
+},
+{
+"t": "14:21",
+"to": "15:19",
+"s": 861,
+"note": "ELSE y ELSIF"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l12",
 "mod": "M04",
 "code": "L12",
 "title": "Arreglos, bucles y procesamiento analógico en SCL",
-"words": 3881
+"words": 3881,
+"videos": [
+{
+"id": "H07",
+"title": "TIA Portal: IF THEN ELSE ELSIF in SCL",
+"url": "https://www.youtube.com/watch?v=kc4BmLucoXw",
+"times": [
+{
+"t": "04:27",
+"to": "",
+"s": 267,
+"note": "uso de arreglos"
+}
+],
+"unverified": false
+},
+{
+"id": "H22",
+"title": "TIA Portal: Analog Processing / NORM_X and SCALE_X",
+"url": "https://www.youtube.com/watch?v=bSKgQRJbZ6g",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l13",
 "mod": "M04",
 "code": "L13",
 "title": "Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados",
-"words": 4000
+"words": 4000,
+"videos": [
+{
+"id": "H07",
+"title": "TIA Portal: IF THEN ELSE ELSIF in SCL",
+"url": "https://www.youtube.com/watch?v=kc4BmLucoXw",
+"times": [
+{
+"t": "00:27",
+"to": "",
+"s": 27,
+"note": "cuándo usar SCL, opinión del autor; V15/V16"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l14",
 "mod": "M05",
 "code": "L14",
 "title": "S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba",
-"words": 3686
+"words": 3686,
+"videos": [
+{
+"id": "H09",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=tG7XShPeHG8",
+"times": [
+{
+"t": "00:59",
+"to": "01:55",
+"s": 59,
+"note": "variantes de PLCSIM"
+},
+{
+"t": "03:51",
+"to": "04:49",
+"s": 231,
+"note": ""
+},
+{
+"t": "06:45",
+"to": "08:38",
+"s": 405,
+"note": "comunicación externa deshabilitada al simular"
+},
+{
+"t": "10:30",
+"to": "",
+"s": 630,
+"note": ""
+},
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"note": "SIM tables"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"note": "guardar workspace"
+}
+],
+"unverified": false
+},
+{
+"id": "H10",
+"title": "TIA Portal: PLC Simulation Sequences (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=Xw1Wt-HuHis",
+"times": [
+{
+"t": "03:46",
+"to": "04:44",
+"s": 226,
+"note": "crear secuencia"
+},
+{
+"t": "10:28",
+"to": "12:25",
+"s": 628,
+"note": "secuencia de inicialización"
+},
+{
+"t": "14:15",
+"to": "",
+"s": 855,
+"note": "una sola secuencia activa"
+}
+],
+"unverified": false
+},
+{
+"id": "H02",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500), V15",
+"url": "https://www.youtube.com/watch?v=c6RNn3z00Fs",
+"times": [
+{
+"t": "10:15",
+"to": "",
+"s": 615,
+"note": "cargar tags del proyecto"
+},
+{
+"t": "14:59",
+"to": "",
+"s": 899,
+"note": "secuencias con condición de disparo"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l15",
 "mod": "M05",
 "code": "L15",
 "title": "Tablas de observación y forzado, Trace y comparación online/offline",
-"words": 4205
+"words": 4205,
+"videos": [
+{
+"id": "H02",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500)",
+"url": "https://www.youtube.com/watch?v=c6RNn3z00Fs",
+"times": [
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"note": "ir online y monitorear, V15; misma familia que tu CPU base"
+}
+],
+"unverified": false
+},
+{
+"id": "H14",
+"title": "TIA Portal: Overlapping Access (Advanced Cross References)",
+"url": "https://www.youtube.com/watch?v=jj4vnTIWLak",
+"times": [
+{
+"t": "05:38",
+"to": "",
+"s": 338,
+"note": "referencias cruzadas como herramienta de diagnóstico"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l16",
 "mod": "M05",
 "code": "L16",
 "title": "Diagnóstico de fallas: buffer, OB de error, eventos simulados y tipos de descarga",
-"words": 4042
+"words": 4042,
+"videos": [
+{
+"id": "H11",
+"title": "TIA Portal: PLC Simulation Hardware Events (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=UWGL6ilusJs",
+"times": [
+{
+"t": "00:57",
+"to": "01:55",
+"s": 57,
+"note": "tipos de eventos"
+},
+{
+"t": "05:47",
+"to": "06:42",
+"s": 347,
+"note": "provocar falla"
+},
+{
+"t": "07:39",
+"to": "",
+"s": 459,
+"note": "reparar"
+},
+{
+"t": "09:31",
+"to": "",
+"s": 571,
+"note": "PLCSIM se cuelga: guarda antes"
+},
+{
+"t": "11:25",
+"to": "",
+"s": 685,
+"note": "OB de error"
+}
+],
+"unverified": false
+},
+{
+"id": "H18",
+"title": "TIA Portal: DB's (Data Blocks)... why and how?!",
+"url": "https://www.youtube.com/watch?v=osuiU0Rn4OM",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l17",
 "mod": "M06",
 "code": "L17",
 "title": "Primera HMI WinCC Unified conectada a PLCSIM",
-"words": 2850
+"words": 2850,
+"videos": [
+{
+"id": "H05",
+"title": "TIA Portal: HMI/TP Integration",
+"url": "https://www.youtube.com/watch?v=cUN7lic-1hE",
+"times": [
+{
+"t": "04:23",
+"to": "",
+"s": 263,
+"note": "conexión"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"note": "tags"
+},
+{
+"t": "11:18",
+"to": "13:13",
+"s": 678,
+"note": "eventos de botón"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"note": "campo E/S"
+},
+{
+"t": "22:15",
+"to": "26:21",
+"s": 1335,
+"note": "simulación con PLCSIM"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l18",
 "mod": "M06",
 "code": "L18",
 "title": "Navegación, plantillas y faceplates ligados a UDT",
-"words": 2672
+"words": 2672,
+"videos": [
+{
+"id": "H05",
+"title": "TIA Portal: HMI/TP Integration",
+"url": "https://www.youtube.com/watch?v=cUN7lic-1hE",
+"times": [
+{
+"t": "14:14",
+"to": "",
+"s": 854,
+"note": "switch"
+},
+{
+"t": "20:13",
+"to": "",
+"s": 1213,
+"note": "tags HMI"
+}
+],
+"unverified": false
+},
+{
+"id": "H26",
+"title": "TIA Portal: HMI Faceplates Part 3 - UDT implementation",
+"url": "https://www.youtube.com/watch?v=vxVSMVLh2Mw",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l19",
 "mod": "M06",
 "code": "L19",
 "title": "Alarmas: discretas, analógicas, clases y alarmas desde el PLC",
-"words": 3867
+"words": 3867,
+"videos": [
+{
+"id": "H06",
+"title": "TIA Portal: HMI Easy Alarms",
+"url": "https://www.youtube.com/watch?v=nMGtGfOX_2U",
+"times": [
+{
+"t": "03:27",
+"to": "04:26",
+"s": 207,
+"note": "alarmas discretas con tag entero y bit"
+},
+{
+"t": "06:30",
+"to": "",
+"s": 390,
+"note": "clase"
+},
+{
+"t": "07:26",
+"to": "",
+"s": 446,
+"note": "prueba"
+},
+{
+"t": "12:23",
+"to": "",
+"s": 743,
+"note": "acuse"
+},
+{
+"t": "13:18",
+"to": "16:24",
+"s": 798,
+"note": "analógicas"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l19a",
 "mod": "M06",
 "code": "L19A",
 "title": "Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta",
-"words": 3342
+"words": 3342,
+"videos": [
+{
+"id": "H05",
+"title": "TIA Portal: HMI/TP Integration",
+"url": "https://www.youtube.com/watch?v=cUN7lic-1hE",
+"times": [
+{
+"t": "01:29",
+"to": "",
+"s": 89,
+"note": "agregar Comfort Panel"
+},
+{
+"t": "04:23",
+"to": "",
+"s": 263,
+"note": "conexión"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"note": "tags"
+},
+{
+"t": "11:18",
+"to": "13:13",
+"s": 678,
+"note": "eventos de botón"
+},
+{
+"t": "14:14",
+"to": "",
+"s": 854,
+"note": "switch"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"note": "campo E/S"
+},
+{
+"t": "20:13",
+"to": "",
+"s": 1213,
+"note": "tags HMI"
+},
+{
+"t": "22:15",
+"to": "26:21",
+"s": 1335,
+"note": "V15"
+}
+],
+"unverified": false
+},
+{
+"id": "H06",
+"title": "TIA Portal: HMI Easy Alarms",
+"url": "https://www.youtube.com/watch?v=nMGtGfOX_2U",
+"times": [
+{
+"t": "03:27",
+"to": "04:26",
+"s": 207,
+"note": ""
+},
+{
+"t": "06:30",
+"to": "",
+"s": 390,
+"note": ""
+},
+{
+"t": "07:26",
+"to": "",
+"s": 446,
+"note": ""
+},
+{
+"t": "12:23",
+"to": "",
+"s": 743,
+"note": ""
+},
+{
+"t": "13:18",
+"to": "16:24",
+"s": 798,
+"note": ""
+}
+],
+"unverified": false
+},
+{
+"id": "H26",
+"title": "TIA Portal: HMI Faceplates Part 3 - UDT implementation",
+"url": "https://www.youtube.com/watch?v=vxVSMVLh2Mw",
+"times": [],
+"unverified": true
+}
+]
 },
 {
 "id": "l20",
 "mod": "M07",
 "code": "L20",
 "title": "PROFINET básico: IP, nombre de dispositivo, GSDML y topología",
-"words": 3463
+"words": 3463,
+"videos": [
+{
+"id": "H03",
+"title": "TIA Portal: Hardware Configuration",
+"url": "https://www.youtube.com/watch?v=lqHIKYUWXvs",
+"times": [
+{
+"t": "02:25",
+"to": "",
+"s": 145,
+"note": "CPU con interfaz PN"
+}
+],
+"unverified": false
+},
+{
+"id": "H11",
+"title": "TIA Portal: PLC Simulation Hardware Events (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=UWGL6ilusJs",
+"times": [
+{
+"t": "00:57",
+"to": "01:55",
+"s": 57,
+"note": "tipos de evento, incluida la falla de estación"
+},
+{
+"t": "05:47",
+"to": "06:42",
+"s": 347,
+"note": "provocar falla"
+},
+{
+"t": "07:39",
+"to": "",
+"s": 459,
+"note": "reparar"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l21",
 "mod": "M07",
 "code": "L21",
 "title": "Comunicación PLC-PLC con I-device",
-"words": 3638
+"words": 3638,
+"videos": [
+{
+"id": "H21",
+"title": "TIA Portal: IO-Devices / PLC-PLC Communication",
+"url": "https://www.youtube.com/watch?v=ZcgyhDg97oM",
+"times": [],
+"unverified": true
+},
+{
+"id": "H09",
+"title": "TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=tG7XShPeHG8",
+"times": [
+{
+"t": "09:35",
+"to": "",
+"s": 575,
+"note": "Softbus de PLCSIM"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l22",
 "mod": "M08",
 "code": "L22",
 "title": "Especificación, arquitectura y plan de pruebas del proyecto final",
-"words": 3502
+"words": 3502,
+"videos": [
+{
+"id": "H10",
+"title": "TIA Portal: PLC Simulation Sequences (PLCSIM S7-1500 V20)",
+"url": "https://www.youtube.com/watch?v=Xw1Wt-HuHis",
+"times": [
+{
+"t": "10:28",
+"to": "12:25",
+"s": 628,
+"note": "secuencias de inicialización para pruebas repetibles"
+}
+],
+"unverified": false
+},
+{
+"id": "H12",
+"title": "TIA Portal: FREE AI-Code Generation",
+"url": "https://www.youtube.com/watch?v=MZkDtS6_bGs",
+"times": [
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"note": "paros NC no considerados: el tipo de falla que la matriz debe atrapar"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l23",
 "mod": "M08",
 "code": "L23",
 "title": "Portafolio en GitHub: SIMATIC SD, README, diagramas y video demo",
-"words": 3156
+"words": 3156,
+"videos": [
+{
+"id": "H15",
+"title": "TIA Portal: Archive and Retrieve Projects",
+"url": "https://www.youtube.com/watch?v=hNMcCgKdKe0",
+"times": [
+{
+"t": "01:25",
+"to": "",
+"s": 85,
+"note": "archivar"
+},
+{
+"t": "04:10",
+"to": "",
+"s": 250,
+"note": "recuperar"
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l24",
 "mod": "M09",
 "code": "L24",
 "title": "MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering Agent: qué son y qué riesgos tienen",
-"words": 3304
+"words": 3304,
+"videos": [
+{
+"id": "H12",
+"title": "TIA Portal: FREE AI-Code Generation",
+"url": "https://www.youtube.com/watch?v=MZkDtS6_bGs",
+"times": [
+{
+"t": "01:30",
+"to": "",
+"s": 90,
+"note": "lista de E/S como contexto"
+},
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"note": "paros NC no considerados"
+},
+{
+"t": "17:03",
+"to": "",
+"s": 1023,
+"note": "condición de carrera"
+},
+{
+"t": "17:34",
+"to": "",
+"s": 1054,
+"note": "\"no es un reemplazo completo\""
+}
+],
+"unverified": false
+}
+]
 },
 {
 "id": "l25",
 "mod": "M09",
 "code": "L25",
 "title": "Laboratorio seguro: análisis de solo lectura con Talk2Tia sobre una copia en PLCSIM",
-"words": 2979
+"words": 2979,
+"videos": [
+{
+"id": "H12",
+"title": "TIA Portal: FREE AI-Code Generation",
+"url": "https://www.youtube.com/watch?v=MZkDtS6_bGs",
+"times": [
+{
+"t": "08:48",
+"to": "10:39",
+"s": 528,
+"note": ""
+},
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"note": "paros NC"
+}
+],
+"unverified": false
+},
+{
+"id": "H15",
+"title": "TIA Portal: Archive and Retrieve Projects",
+"url": "https://www.youtube.com/watch?v=hNMcCgKdKe0",
+"times": [
+{
+"t": "04:10",
+"to": "",
+"s": 250,
+"note": ""
+}
+],
+"unverified": false
+}
+]
 }
 ]

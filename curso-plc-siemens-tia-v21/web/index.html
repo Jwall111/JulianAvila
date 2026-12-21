@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curso PLC con TIA Portal V21</title>
-<meta name="claude:search" content="Curso práctico en español de programación de PLC con TIA Portal V21, CPU S7-1500 y PLCSIM: 26 lecciones en 9 módulos, de Ladder a SCL, HMI WinCC Unified, PROFINET, proyecto final e IA en modo solo lectura. Se lee lección por lección con un índice lateral, marcas de lecciones terminadas y botones de anterior y siguiente. Parece un libro de texto técnico en línea o una plataforma de cursos.">
+<meta name="claude:search" content="Curso práctico en español de programación de PLC con TIA Portal V21, CPU S7-1500 y PLCSIM: 26 lecciones en 9 módulos, de Ladder a SCL, HMI WinCC Unified, PROFINET, proyecto final e IA en modo solo lectura. Se lee lección por lección, con enlaces a videos de YouTube en el minuto exacto, un índice lateral, marcas de lecciones terminadas y botones de anterior y siguiente. Parece un libro de texto técnico en línea o una plataforma de cursos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -82,6 +82,18 @@ article li{margin:4px 0}
 .pn a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
 .pn a span{display:block;font-size:13px;color:var(--mute)}
 .pn a.nx{text-align:right;grid-column:2}
+.vids{margin:20px 0 8px;padding:18px;background:var(--ink);color:var(--bg);border-radius:12px;max-width:78ch}
+.vids h2{margin:0 0 4px;font-size:19px;font-weight:600}
+.vids>p{margin:0 0 12px;font-size:14px;opacity:.75}
+.vid{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid #ffffff26}
+.vid .pl{display:grid;place-items:center;width:56px;height:40px;border-radius:9px;background:var(--or);text-decoration:none}
+.vid .pl::after{content:"";border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
+.vid a.tt{color:inherit;font-weight:600;text-decoration:none}.vid a.tt:hover{text-decoration:underline}
+.vid small{display:block;font-size:13px;opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:99px;background:#ffffff1a;color:inherit;text-decoration:none;font-size:14px}
+.chips a:hover{background:var(--or)}
+.chips b{font:500 13.5px "Geist Mono",monospace;color:#ffb48f}.chips a:hover b{color:#fff}
 .load{padding:60px 0;color:var(--mute)}
 @media(max-width:900px){
  #menu{display:block}
@@ -143,10 +155,9 @@ function stationSVG(){
 function home(){
  const total=L.length,n=L.filter(l=>done[l.id]).length;
  const next=L.find(l=>!done[l.id])||L[0];
- const words=L.reduce((a,l)=>a+l.words,0);
- let h=`<section class="hero"><div><h1>De Ladder básico a integrador Siemens</h1>
- <p>Curso práctico con TIA Portal V21, CPU S7-1500 y S7-PLCSIM V21. Cada lección trae objetivo, ejemplo en PLCSIM, práctica, errores comunes, quiz y fuentes. Todo el curso construye una estación de llenado y tapado de botellas para tu portafolio.</p>
- <div class="kpis"><div><strong>${total}</strong>lecciones</div><div><strong>9</strong>módulos</div><div><strong>${n}</strong>terminadas</div><div><strong>~${Math.round(words/1000)}k</strong>palabras</div></div>
+  let h=`<section class="hero"><div><h1>De Ladder básico a integrador Siemens</h1>
+ <p>Curso práctico con TIA Portal V21, CPU S7-1500 y S7-PLCSIM V21. Cada lección trae objetivo, videos de Hegamurl con el minuto exacto, ejemplo en PLCSIM, práctica, errores comunes, quiz y fuentes. Todo el curso construye una estación de llenado y tapado de botellas para tu portafolio.</p>
+ <div class="kpis"><div><strong>${total}</strong>lecciones</div><div><strong>9</strong>módulos</div><div><strong>${n}</strong>terminadas</div><div><strong>${L.reduce((a,l)=>a+(l.videos?.length||0),0)}</strong>videos</div></div>
  <a class="btn go" href="#${next.id}" style="display:inline-flex;align-items:center;text-decoration:none">${n?"Seguir con":"Empezar con"} ${next.code}</a></div>
  <div>${stationSVG()}</div></section>`;
  h+=`<section class="route"><h2>Ruta del curso</h2>`+Object.keys(MODS).map(m=>{
@@ -173,6 +184,11 @@ async function mermaidRun(){
 function decorate(){
  main.querySelectorAll("article pre:not(.mermaid)").forEach(p=>{const b=document.createElement("button");b.className="copy";b.textContent="Copiar";b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(p.querySelector("code")?.textContent||p.textContent);b.textContent="Copiado"}catch(e){b.textContent="No se pudo"}setTimeout(()=>b.textContent="Copiar",1500)});p.appendChild(b)});
 }
+function vidsHTML(l){
+ if(!l.videos||!l.videos.length)return"";
+ const u=(v,t)=>esc(v.url+(t!=null?"&t="+t+"s":""));
+ return `<section class="vids" aria-label="Videos de esta lección"><h2>Videos de esta lección</h2><p>Hegamurl en YouTube. Cada minuto abre el video justo en ese punto.</p>`+l.videos.map(v=>`<div class="vid"><a class="pl" href="${u(v)}" target="_blank" rel="noopener" aria-label="Ver ${esc(v.title)}"></a><div><a class="tt" href="${u(v)}" target="_blank" rel="noopener">${esc(v.title)}</a><small>${v.id}${v.unverified?" · minuto no verificado: velo completo":v.times.length?"":" · sin minuto marcado"}</small>${v.times.length?`<div class="chips">`+v.times.map(t=>`<a href="${u(v,t.s)}" target="_blank" rel="noopener"><b>${esc(t.t)}${t.to?"–"+esc(t.to):""}</b>${esc(t.note||"ir al minuto")}</a>`).join("")+`</div>`:""}</div></div>`).join("")+`</section>`;
+}
 async function page(id){
  const i=L.findIndex(l=>l.id===id),ref=REFS.find(r=>r[0]===id);
  main.innerHTML=`<p class="load">Cargando…</p>`;
@@ -181,8 +197,8 @@ async function page(id){
  if(i>=0){
   const l=L[i],p=L[i-1],n=L[i+1];
   h=`<div class="lh"><div class="m">${l.mod} · ${esc(MODS[l.mod][0])} · ${l.code}</div><h1>${esc(l.title)}</h1>
-  <label><input type="checkbox" id="done-${l.id}" ${done[l.id]?"checked":""}> Lección terminada</label><span class="st">${REVISED.has(l.id)?"Revisada V21 + S7-1500":"Borrador V21 + S7-1500"} · ~${mins(l.words)} min de lectura</span></div>
-  <article>${body}</article><div class="pn">${p?`<a href="#${p.id}"><span>← Anterior</span>${p.code}. ${esc(p.title)}</a>`:""}${n?`<a class="nx" href="#${n.id}"><span>Siguiente →</span>${n.code}. ${esc(n.title)}</a>`:""}</div>`;
+  <label><input type="checkbox" id="done-${l.id}" ${done[l.id]?"checked":""}> Lección terminada</label><span class="st">${REVISED.has(l.id)?"Revisada V21 + S7-1500":"Borrador V21 + S7-1500"} · ~${mins(l.words)} min de lectura${l.videos?.length?" · "+l.videos.length+" video"+(l.videos.length>1?"s":""):""}</span></div>
+  ${vidsHTML(l)}<article>${body}</article><div class="pn">${p?`<a href="#${p.id}"><span>← Anterior</span>${p.code}. ${esc(p.title)}</a>`:""}${n?`<a class="nx" href="#${n.id}"><span>Siguiente →</span>${n.code}. ${esc(n.title)}</a>`:""}</div>`;
  }else{
   h=`<div class="lh"><div class="m">Referencia</div><h1>${ref[1]}</h1></div><article>${body}</article>`;
  }
