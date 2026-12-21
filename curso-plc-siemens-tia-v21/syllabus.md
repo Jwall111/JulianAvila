@@ -586,4 +586,14 @@ Elegida porque combina todo el alcance sin hardware y se parece a lo que una int
 
 ---
 
+### Decisiones finales aprobadas por el usuario (2026-12-21)
+
+- **Aprobado**: inventario, skill tree y temario ("aprobado, sigue"), con D1, D3 y D6-D12 como se propusieron.
+- **D2 (cambio)**: Unified sigue como HMI principal y se agrega la lección puente **L19A. Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta** (`modulos/M06-L19A-puente-wincc-comfort.md`, prerrequisitos L17-L19). Total: 26 lecciones.
+- **D4 (cambio)**: el curso se basa en **TIA Portal V21**, no V21.1: es la versión instalada del usuario y la única que declara Talk2Tia. Lo exclusivo de V21.1 se menciona como "disponible en V21.1, no en tu V21".
+- **D1 (cambio)**: la licencia del usuario es **STEP 7 Basic**, así que la CPU de referencia pasa a ser **S7-1200 G2** (CPU 1214C G2). Lo exclusivo de S7-1500 se marca como tal.
+- **D2 (ajuste por licencia)**: la HMI se define según lo que cubra WinCC Basic en V21 (a verificar: Basic Panels / Unified Basic Panels); L19A se mantiene.
+- **D4 (corrección final)**: el entorno real del usuario es **TIA Portal V20 + S7-PLCSIM V20 + STEP 7 Basic**. El curso se ejecuta en V20 y marca en cada lección qué cambia en V21 (recuadros "En V21:"). L25 queda condicionada a instalar V21 (Talk2Tia solo V21).
+- **D5 (cambio)**: el usuario tiene **licencia completa de TIA Portal V21** (no trial). Se eliminan las consideraciones de vencimiento; L01 revisa qué productos cubre la licencia y que la opción Openness esté instalada.
+
 Fase 1 lista para revisión. Cuando escribas "aprobado, sigue" (con los cambios que quieras en las decisiones D1-D12), se escriben las lecciones en `modulos/`, una por archivo.

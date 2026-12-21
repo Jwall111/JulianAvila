@@ -1,6 +1,6 @@
 # Progreso del curso — PLC Siemens con TIA Portal V21
 
-**Estado: Fase 1 completa — esperando "aprobado, sigue"**
+**Estado: Fase 2 en curso — escribiendo lecciones (Fase 1 aprobada el 2026-12-21)**
 
 Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y hallazgos sobre V21), `syllabus.md` (perfil, skill tree, arco narrativo, temario de 25 lecciones, proyecto final, decisiones abiertas D1-D12) y este archivo. La carpeta `modulos/` todavía no existe: se crea en Fase 2.
 
@@ -27,6 +27,7 @@ Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y halla
 | L17 | M06 HMI con WinCC Unified | Primera HMI WinCC Unified conectada a PLCSIM | modulos/M06-L17-hmi-unified-primera-pantalla.md | pendiente |
 | L18 | M06 HMI con WinCC Unified | Navegación, plantillas y faceplates ligados a UDT | modulos/M06-L18-navegacion-y-faceplates.md | pendiente |
 | L19 | M06 HMI con WinCC Unified | Alarmas: discretas, analógicas, clases y alarmas desde el PLC | modulos/M06-L19-alarmas-unified.md | pendiente |
+| L19A | M06 HMI con WinCC Unified | Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta | modulos/M06-L19A-puente-wincc-comfort.md | pendiente |
 | L20 | M07 PROFINET e integración | PROFINET básico: IP, nombre de dispositivo, GSDML y topología | modulos/M07-L20-profinet-basico.md | pendiente |
 | L21 | M07 PROFINET e integración | Comunicación PLC-PLC con I-device | modulos/M07-L21-plc-plc-i-device.md | pendiente |
 | L22 | M08 Proyecto final y portafolio | Especificación, arquitectura y plan de pruebas del proyecto final | modulos/M08-L22-proyecto-final-especificacion-y-pruebas.md | pendiente |
@@ -59,3 +60,10 @@ Verificación independiente de las afirmaciones que sostienen el temario:
 - **Confirmado**: comunicado de Siemens del 19-nov-2026 (press.siemens.com, también replicado por Siemens China y DailyAutomation). V21.1 continúa la línea V21, separa software y licencia, elimina las actualizaciones de proyecto dentro de la línea, agrega programación multinúcleo en S7-1500, extiende SIMATIC Source Documents y se conecta al Eigen Engineering Agent. Descarga desde fines de nov-2026 (S04).
 - **Confirmado**: repositorio insideapp-srl/talk2tia: v1.3.0, licencia MIT, "TIA Portal V21", 125 herramientas MCP, modo `--read-only`, requiere el grupo de Windows "Siemens TIA Openness". El README advierte que los cambios son en vivo sobre el proyecto abierto, lo que confirma que el laboratorio debe usar una copia (O01).
 - **Hueco detectado, pendiente para Fase 2 (L24)**: según AnyAutomation (blog, nov-2026), Siemens publica en GitHub "skills" de Openness para asistentes de programación con IA. No está en el inventario. Hay que localizar el repositorio oficial de Siemens y leerlo antes de escribir L24; si se confirma, entra como fuente A.
+
+## Bitácora
+
+- 2026-12-21 — El usuario aprueba la Fase 1 ("aprobado, sigue"). Cambios: D4 = TIA Portal V21 (no V21.1); D2 = se agrega L19A puente a WinCC Comfort; D5 = licencia completa de V21 (sin trial). Se crea `convenciones.md` (nombres de tags, bloques, estados y plantilla de lección) y se lanzan 4 agentes course-builder en paralelo: L01-L06, L07-L13, L14-L19 + L19A, L20-L25.
+- 2026-12-21 — El usuario confirma licencia STEP 7 Basic: D1 cambia a S7-1200 G2 (CPU 1214C G2); D2 se ajusta a lo que cubra WinCC Basic en V21 (por verificar). Agentes notificados.
+- 2026-12-21 — Corrección del usuario: su entorno es TIA Portal V20 + PLCSIM V20 + STEP 7 Basic. Base del curso pasa a V20 con recuadros "En V21:"; L25 condicionada a instalar V21. Las lecciones ya escritas (L01-L06, L14-L25, L19A) pasan por una revisión de adaptación a V20.
+- 2026-12-21 — PAUSA solicitada por el usuario: hay conflicto sobre la versión instalada (capturas del instalador del 18-dic indicarían TIA Portal V21 con STEP 7 + Safety, WinCC Unified y Startdrive). Se detuvieron la revisión a V20 y la escritura de L07-L13. Estado: L01-L06, L14-L19A, L20-L25 en base V21 (sin modificar); L07-L12 escritas en base V20 con recuadros "En V21"; L13 pendiente. D4 queda EN ESPERA hasta que el usuario confirme la versión exacta en Help > Installed software.

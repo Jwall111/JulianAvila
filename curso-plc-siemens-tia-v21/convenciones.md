@@ -1,0 +1,141 @@
+# Convenciones del curso y del proyecto de la estación
+
+Este archivo fija los nombres y decisiones que todas las lecciones comparten. Si una lección necesita algo que no está aquí, lo agrega siguiendo el mismo estilo y lo declara en su sección "Estado de verificación".
+
+## Decisiones aprobadas (Fase 1, D1-D12)
+
+| # | Decisión |
+|---|---|
+| D1 | **CPU de referencia: S7-1200 G2 (CPU 1214C G2)** con el firmware más reciente que ofrezca V20 (anotarlo en `ENTORNO.md`); su licencia es **STEP 7 Basic**, que programa la familia S7-1200 (S7-1500 requiere STEP 7 Professional). Lo exclusivo de S7-1500 se marca "solo S7-1500 / STEP 7 Professional"; lo que requiere firmware G2 de V21 se marca "En V21". |
+| D2 | HMI: **la línea WinCC que cubra la licencia del usuario (STEP 7 Basic incluye WinCC Basic)**. Antes de escribir M06 se verifica en documentación Siemens V21 qué paneles se configuran con WinCC Basic (Basic Panels, Unified Basic Panels) y si Comfort/Unified Comfort exigen otra licencia. Prioridad: Unified (Unified Basic Panel si la licencia lo cubre). Se mantiene la lección puente L19A a WinCC Comfort; si la licencia no cubre Comfort Panels, L19A lo dice al inicio y se enfoca en leer y entender proyectos Comfort, más lo que sí permite la licencia. |
+| D3 | Simulador: S7-PLCSIM estándar. PLCSIM Advanced solo donde el estándar no alcance (se dice explícitamente). |
+| D4 | **Entorno del alumno: TIA Portal V20 + S7-PLCSIM V20 + licencia STEP 7 Basic** (corrección del usuario, 2026-12-21). Todo lo que el alumno ejecuta se escribe para V20 y se verifica en documentación `/v20/` (o manuales de la época V20). Lo que cambia o solo existe en V21 se marca con un recuadro **"En V21:"** (p. ej. firmware G2 4.1, tipos de valores con nombre, "Keep actual values", Activity Log de PLCSIM, mejoras de Unified, SIMATIC SD ampliado). L25 (laboratorio con Talk2Tia) queda **condicionada a instalar TIA Portal V21**, porque Talk2Tia declara solo V21; con V20 se hace el Plan B sin conexión a TIA. El título del curso conserva "V21" como horizonte, pero el entorno práctico es V20. |
+| D5 | **El usuario tiene licencia completa de TIA Portal V21** (no trial): el curso no se preocupa por vencimientos. L01 incluye revisar con el Automation License Manager qué productos cubre la licencia (edición de STEP 7, WinCC Unified/Comfort, S7-PLCSIM) y que la opción TIA Portal Openness esté instalada. Nunca instaladores de sitios no oficiales. |
+| D6 | 26 lecciones (L01-L25 más L19A) en 9 módulos, más el capítulo extra de oportunidades. |
+| D7 | Interfaz de TIA Portal en inglés; el texto del curso en español de México con el término en inglés entre paréntesis. |
+| D8 | Safety solo se menciona: el paro de emergencia se simula como entrada estándar y se advierte que una máquina real exige tecnología de seguridad. |
+| D9 | GRAPH solo como demostración en L10. |
+| D10 | Sin simulación 3D. |
+| D11 | Proyecto: estación de llenado y tapado de botellas. |
+| D12 | PC con Windows 10/11 x64; requisitos exactos de V21 se verifican en L01. |
+
+## Proyecto
+
+- Nombre del proyecto TIA: `EstacionLlenado`
+- Repositorio de portafolio sugerido: `tia-estacion-llenado`
+- Dispositivos: `PLC_Estacion` (S7-1200 G2, CPU 1214C G2), `HMI_Estacion` (panel compatible con la licencia WinCC del usuario; el modelo se elige en L17), `IO_Estacion` (periferia descentralizada PROFINET, p. ej. ET 200SP, desde L20; verificar compatibilidad con S7-1200 G2), `PLC_Supervisor` (segunda S7-1200 G2, solo L21).
+- Las direcciones absolutas (%I, %Q, %IW) las asigna TIA Portal al agregar los módulos. Las lecciones usan siempre los **nombres simbólicos** de abajo; si muestran una dirección, aclaran que es la de su ejemplo.
+
+## Lista de E/S (tabla de tags `IO_Estacion`)
+
+| Tag | Tipo | Equipo | Descripción | Estado eléctrico normal |
+|---|---|---|---|---|
+| `startPb` | Bool | S1 | Botón de marcha | NA: 1 = presionado |
+| `stopPb` | Bool | S2 | Botón de paro | NC: 1 = NO presionado (0 = paro o cable roto) |
+| `resetPb` | Bool | S3 | Botón de reset de fallas | NA |
+| `autoSel` | Bool | S4 | Selector Auto (1) / Manual (0) | — |
+| `eStopOk` | Bool | S0 | Cadena de paro de emergencia OK (simulada, ver D8) | 1 = cadena cerrada |
+| `bottleAtInfeed` | Bool | B1 | Botella en la entrada | 1 = hay botella |
+| `bottleAtFill` | Bool | B2 | Botella en posición de llenado | 1 = hay botella |
+| `bottleAtExit` | Bool | B3 | Botella en la salida | 1 = hay botella |
+| `capperUp` | Bool | B4 | Cilindro de tapado arriba | 1 = en posición |
+| `capperDown` | Bool | B5 | Cilindro de tapado abajo | 1 = en posición |
+| `tankLevelRaw` | Int | LT1 | Nivel del tanque, valor crudo del módulo analógico | escala nominal del módulo |
+| `conveyorRun` | Bool | M1 | Motor de la banda | 1 = marcha |
+| `stopperExtend` | Bool | Y1 | Stopper en la estación de llenado | 1 = extendido (detiene botella) |
+| `fillValveOpen` | Bool | Y2 | Válvula de llenado | 1 = abierta |
+| `capperExtend` | Bool | Y3 | Cilindro de tapado | 1 = baja |
+| `lampRun` | Bool | H1 | Lámpara de máquina en marcha | — |
+| `lampFault` | Bool | H2 | Lámpara de falla | — |
+
+## Bloques y tipos
+
+| Objeto | Tipo | Función | Aparece en |
+|---|---|---|---|
+| `Main` (OB1) | OB | Llama a `FB_Station` | L02 |
+| `FB_Station` | FB | Secuencia/máquina de estados y modos; contiene las multiinstancias | L07, L10 |
+| `FB_Conveyor` | FB | Objeto estándar banda | L07, L09 |
+| `FB_Valve` | FB | Objeto estándar válvula | L09 |
+| `FB_Cylinder` | FB | Objeto estándar cilindro con dos finales de carrera (tapado) | L09 |
+| `FB_Tank` | FB | Nivel escalado, alarmas de nivel | L12 |
+| `FC_ScaleAnalog` | FC | Escalamiento analógico reutilizable | L12 |
+| `typeConveyor`, `typeValve`, `typeCylinder`, `typeTank` | PLC data type (UDT) | Secciones `cmd`, `sts`, `par`, `flt` | L09 |
+| `typeRecipe` | UDT | Receta (tiempo/volumen de llenado, etc.) | L08 |
+| `DB_Hmi` | DB global | Interfaz con la HMI (comandos y estados) | L08, L17 |
+| `DB_Recipe` | DB global, retentivo | Recetas | L08 |
+| `instStation` | DB de instancia | Instancia de `FB_Station` | L07 |
+
+Prefijos de variables (de la Programming Styleguide de Siemens, S10): `inst` multiinstancias, `stat` estáticas, `temp` temporales, `type` para PLC data types; constantes en MAYÚSCULAS. Nombres en inglés y camelCase. En SCL, las variables locales llevan `#` y las globales van entre comillas, como las muestra TIA Portal.
+
+## Estados de la secuencia (`FB_Station`)
+
+| Nombre | Valor | Significado |
+|---|---|---|
+| `IDLE` | 0 | Máquina detenida, esperando marcha |
+| `WAIT_BOTTLE` | 10 | Banda en marcha, esperando botella en B2 |
+| `POSITION` | 20 | Stopper extendido, banda detenida, botella en posición |
+| `FILL` | 30 | Válvula abierta por tiempo/volumen de receta |
+| `CAP` | 40 | Cilindro baja y sube |
+| `RELEASE` | 50 | Stopper retraído, banda en marcha hasta B3 |
+| `MANUAL` | 800 | Modo manual (selector en 0) |
+| `FAULT` | 900 | Falla: salidas a estado seguro, espera reset |
+
+Los valores numéricos se declaran una sola vez (constantes o tipo de valores con nombre de V21, según L10) y nunca se escriben "a mano" en el código.
+
+## Plantilla obligatoria de cada lección
+
+```
+# LXX. Título
+
+> Módulo MXX · Prerrequisitos: … · Duración estimada: … · Entorno: TIA Portal V20 + S7-PLCSIM V20 (STEP 7 Basic) · Cambios en V21 marcados
+
+## Objetivo
+## Prerrequisitos
+## Por qué importa
+## [Secciones de contenido]
+## Ejemplo en PLCSIM
+## Práctica
+## Errores comunes
+## [Herramienta de la lección: checklist, plantilla o tabla de decisión]
+## Puntos clave
+## Quiz
+## Respuestas del quiz   (dentro de <details>)
+## Para profundizar      (Bee: capítulo y páginas impresas; Hegamurl: video y minuto o [minuto no verificado])
+## Estado de verificación (qué rutas de menú o comportamientos de V21 quedaron verificados y con qué fuente; qué no)
+## Fuentes               (ID, autor u organización, título, enlace)
+```
+
+## Nombres agregados en Fase 2 (lote L20-L25)
+
+| Objeto | Tipo | Función | Aparece en |
+|---|---|---|---|
+| `DB_Diag` | DB global | Estado de diagnóstico (`ioStationOk` Bool, arranque TRUE) | L20 |
+| OB86 "Rack or Station Failure" | OB | Reacción a falla de estación PROFINET | L20 |
+| `FB_LineLink` / `instLineLink` | FB / multiinstancia en `FB_Station` | Intercambio con `PLC_Supervisor`, con `instWatchdog : TON_TIME` | L21 |
+| Tabla de tags `IO_Linea` | Tags | Entradas desde supervisor: `lineHeartbeat`, `lineRecipeId`, `lineEnable`, `lineFaultReset`; salidas: `staHeartbeatEcho`, `staState`, `staBottleCount`, `staFaultCode` | L21 |
+| `TA_LineToStation` (8 bytes), `TA_StationToLine` (12 bytes) | Áreas de transferencia I-device | | L21 |
+| Multiinstancias de `FB_Station` | | `instConveyor`, `instFillValve`, `instCapper` (de `FB_Cylinder`), `instTank` | L22 |
+
+Plan de IP de ejemplo: 192.168.0.1 `PLC_Estacion`, 192.168.0.2 `IO_Estacion`, 192.168.0.20 `PLC_Supervisor`; la HMI usa la que asigne L17.
+
+## Nombres agregados en Fase 2 (lote L14-L19A)
+
+- HMI de referencia: **MTP700 Unified Basic** (6AV2123-3GB32-0AW0), configurable con WinCC Basic V21 (manual de instalación V21, cap. 3.2). Respaldo: Basic Panel clásico. WinCC Basic no cubre Comfort Panels ni Unified Comfort. IP HMI: 192.168.0.10.
+- `DB_Diag`: además `ioFault`, `lastFaultLaddr`, `faultCount` (L16).
+- `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.levelLiters`, `sts.bottleCount` (L17); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19).
+- `typeValve` usa `sts.isOpen` en L18 (alinear con L09).
+- Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13.
+- Variable de estado en `FB_Station`: `#statState`; constantes de estado con los nombres de la tabla de estados (p. ej. `#FAULT`).
+
+## Nombres agregados en Fase 2 (lote L01-L06)
+
+| Objeto | Tipo | Función | Aparece en |
+|---|---|---|---|
+| Hardware: CPU 1214C G2 DC/DC/DC `6ES7214-1AH50-0XB0`, FW V4.1 | Dispositivo | `PLC_Estacion` (14 DI / 10 DQ integradas, **sin analógicas**) | L01, L03 |
+| SM 1231 AI 8x14 bit `6ES7231-4HF50-0XB0` | Módulo | Entrada analógica de `tankLevelRaw` (canal 0); la G2 no tiene AI integradas | L03 |
+| `DB_ScanDemo` y OB de interrupción cíclica de 100 ms | DB global / OB | Solo demostración del ciclo; se borran al terminar L02 | L02 |
+| `DB_Ladder` (`conveyorMem`, `edgeBottleAtExit`, `bottleExitPulse`, `pieceCount`) | DB global de trabajo | Memorias de L04; se elimina en L05 | L04 |
+| `FB_Station` / `instStation` (creados en L05, sin interfaz todavía) | FB / DB de instancia | Casa de las multiinstancias desde L05; L07 lo formaliza | L05 |
+| Static de `FB_Station` en L05: `statConveyorMem`, `statJam` (Bool); `instStartDelay`, `instJamTimer` (`TON_TIME`); `instFillPulse` (`TP_TIME`, demostración); `instBottleCounter` (`CTU_INT`) | Variables / multiinstancias | Marcha/paro, retardo de arranque 2 s, atasco en B2 10 s, conteo de botellas en B3 | L05 |
+| `Demo_L06` / `outByteDemo` (Byte) | Tabla de tags / tag | Solo demostración de acceso solapado; se borran | L06 |
+| Desviaciones documentadas de la guía de estilo (S10) | Convención | Prefijos de bloque con guion bajo (`FB_`, `FC_`, `DB_`) y nombre de tabla `IO_Estacion` en lugar de PascalCase | L06 |
