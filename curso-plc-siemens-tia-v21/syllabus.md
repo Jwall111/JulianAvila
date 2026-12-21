@@ -594,6 +594,7 @@ Elegida porque combina todo el alcance sin hardware y se parece a lo que una int
 - **D1 (cambio)**: la licencia del usuario es **STEP 7 Basic**, así que la CPU de referencia pasa a ser **S7-1200 G2** (CPU 1214C G2). Lo exclusivo de S7-1500 se marca como tal.
 - **D2 (ajuste por licencia)**: la HMI se define según lo que cubra WinCC Basic en V21 (a verificar: Basic Panels / Unified Basic Panels); L19A se mantiene.
 - **D4 (corrección final)**: el entorno real del usuario es **TIA Portal V20 + S7-PLCSIM V20 + STEP 7 Basic**. El curso se ejecuta en V20 y marca en cada lección qué cambia en V21 (recuadros "En V21:"). L25 queda condicionada a instalar V21 (Talk2Tia solo V21).
+- **D1/D2/D5 (corrección final de licencias)**: el usuario tiene todas las ediciones (STEP 7 Professional, WinCC Comfort/Unified, S7-PLCSIM). CPU base S7-1500 con recuadros para S7-1200 G2; HMI Unified Comfort; L19A práctica completa con Comfort Panel. D4 (versión) en espera de confirmación.
 - **D5 (cambio)**: el usuario tiene **licencia completa de TIA Portal V21** (no trial). Se eliminan las consideraciones de vencimiento; L01 revisa qué productos cubre la licencia y que la opción Openness esté instalada.
 
 Fase 1 lista para revisión. Cuando escribas "aprobado, sigue" (con los cambios que quieras en las decisiones D1-D12), se escriben las lecciones en `modulos/`, una por archivo.

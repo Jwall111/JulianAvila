@@ -6,11 +6,11 @@ Este archivo fija los nombres y decisiones que todas las lecciones comparten. Si
 
 | # | Decisión |
 |---|---|
-| D1 | **CPU de referencia: S7-1200 G2 (CPU 1214C G2)** con el firmware más reciente que ofrezca V20 (anotarlo en `ENTORNO.md`); su licencia es **STEP 7 Basic**, que programa la familia S7-1200 (S7-1500 requiere STEP 7 Professional). Lo exclusivo de S7-1500 se marca "solo S7-1500 / STEP 7 Professional"; lo que requiere firmware G2 de V21 se marca "En V21". |
-| D2 | HMI: **la línea WinCC que cubra la licencia del usuario (STEP 7 Basic incluye WinCC Basic)**. Antes de escribir M06 se verifica en documentación Siemens V21 qué paneles se configuran con WinCC Basic (Basic Panels, Unified Basic Panels) y si Comfort/Unified Comfort exigen otra licencia. Prioridad: Unified (Unified Basic Panel si la licencia lo cubre). Se mantiene la lección puente L19A a WinCC Comfort; si la licencia no cubre Comfort Panels, L19A lo dice al inicio y se enfoca en leer y entender proyectos Comfort, más lo que sí permite la licencia. |
+| D1 | **CPU de referencia: S7-1500 (CPU 1511-1 PN)** — el usuario tiene todas las ediciones (STEP 7 Professional). Recuadros "> **Si usas S7-1200 G2:** …" donde haya diferencias (p. ej. GRAPH solo S7-1500, "Keep actual values" solo S7-1500 FW V4.1, sin E/S analógicas integradas en 1214C G2, sin OPC UA por ahora, "Enable outputs in STOP" no soportado en G2). |
+| D2 | HMI: **WinCC Unified con Unified Comfort Panel** como línea principal (el usuario tiene WinCC Comfort/Unified). L19A (puente a WinCC Comfort) se practica completa con un Comfort Panel. El MTP700 Unified Basic y los Basic Panels quedan como notas. |
 | D3 | Simulador: S7-PLCSIM estándar. PLCSIM Advanced solo donde el estándar no alcance (se dice explícitamente). |
-| D4 | **Entorno del alumno: TIA Portal V20 + S7-PLCSIM V20 + licencia STEP 7 Basic** (corrección del usuario, 2026-12-21). Todo lo que el alumno ejecuta se escribe para V20 y se verifica en documentación `/v20/` (o manuales de la época V20). Lo que cambia o solo existe en V21 se marca con un recuadro **"En V21:"** (p. ej. firmware G2 4.1, tipos de valores con nombre, "Keep actual values", Activity Log de PLCSIM, mejoras de Unified, SIMATIC SD ampliado). L25 (laboratorio con Talk2Tia) queda **condicionada a instalar TIA Portal V21**, porque Talk2Tia declara solo V21; con V20 se hace el Plan B sin conexión a TIA. El título del curso conserva "V21" como horizonte, pero el entorno práctico es V20. |
-| D5 | **El usuario tiene licencia completa de TIA Portal V21** (no trial): el curso no se preocupa por vencimientos. L01 incluye revisar con el Automation License Manager qué productos cubre la licencia (edición de STEP 7, WinCC Unified/Comfort, S7-PLCSIM) y que la opción TIA Portal Openness esté instalada. Nunca instaladores de sitios no oficiales. |
+| D4 | **EN ESPERA**: versión exacta pendiente de confirmar por el usuario en Help > Installed software (V20 o V21, con número de Update). Hasta entonces no se adaptan lecciones. |
+| D5 | El usuario tiene **todas las ediciones**: STEP 7 Professional, WinCC Comfort/Unified y S7-PLCSIM. El curso no se limita a Basic. |
 | D6 | 26 lecciones (L01-L25 más L19A) en 9 módulos, más el capítulo extra de oportunidades. |
 | D7 | Interfaz de TIA Portal en inglés; el texto del curso en español de México con el término en inglés entre paréntesis. |
 | D8 | Safety solo se menciona: el paro de emergencia se simula como entrada estándar y se advierte que una máquina real exige tecnología de seguridad. |
@@ -23,7 +23,7 @@ Este archivo fija los nombres y decisiones que todas las lecciones comparten. Si
 
 - Nombre del proyecto TIA: `EstacionLlenado`
 - Repositorio de portafolio sugerido: `tia-estacion-llenado`
-- Dispositivos: `PLC_Estacion` (S7-1200 G2, CPU 1214C G2), `HMI_Estacion` (panel compatible con la licencia WinCC del usuario; el modelo se elige en L17), `IO_Estacion` (periferia descentralizada PROFINET, p. ej. ET 200SP, desde L20; verificar compatibilidad con S7-1200 G2), `PLC_Supervisor` (segunda S7-1200 G2, solo L21).
+- Dispositivos: `PLC_Estacion` (S7-1500, CPU 1511-1 PN), `HMI_Estacion` (Unified Comfort Panel; el modelo se elige en L17), `IO_Estacion` (periferia descentralizada PROFINET, p. ej. ET 200SP, desde L20; verificar compatibilidad con S7-1200 G2), `PLC_Supervisor` (segunda CPU S7-1500, solo L21).
 - Las direcciones absolutas (%I, %Q, %IW) las asigna TIA Portal al agregar los módulos. Las lecciones usan siempre los **nombres simbólicos** de abajo; si muestran una dirección, aclaran que es la de su ejemplo.
 
 ## Lista de E/S (tabla de tags `IO_Estacion`)
@@ -120,7 +120,7 @@ Plan de IP de ejemplo: 192.168.0.1 `PLC_Estacion`, 192.168.0.2 `IO_Estacion`, 19
 
 ## Nombres agregados en Fase 2 (lote L14-L19A)
 
-- HMI de referencia: **MTP700 Unified Basic** (6AV2123-3GB32-0AW0), configurable con WinCC Basic V21 (manual de instalación V21, cap. 3.2). Respaldo: Basic Panel clásico. WinCC Basic no cubre Comfort Panels ni Unified Comfort. IP HMI: 192.168.0.10.
+- HMI de referencia: Unified Comfort Panel (D2 actualizado); el MTP700 Unified Basic queda como alternativa económica. IP HMI: 192.168.0.10.
 - `DB_Diag`: además `ioFault`, `lastFaultLaddr`, `faultCount` (L16).
 - `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.levelLiters`, `sts.bottleCount` (L17); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19).
 - `typeValve` usa `sts.isOpen` en L18 (alinear con L09).
