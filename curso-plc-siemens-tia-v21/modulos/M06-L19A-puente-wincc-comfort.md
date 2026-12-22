@@ -59,10 +59,10 @@ Regla práctica: **los conceptos se transfieren** (DB de interfaz, faceplate com
 
 ## Migración Comfort → Unified: lo que documenta Siemens
 
-Lo que pude confirmar, con sus límites:
+Lo que se pudo confirmar, con sus límites:
 
-- Siemens publica una guía de transición "de WinCC Comfort a WinCC Unified" para Comfort Panels y Unified Comfort Panels, ID 109768002, versión V4.0 (06/2023), en alemán (S59). **No la leí**: el enlace del PDF devolvió "410 Gone" al descargarlo; solo vi sus metadatos en el buscador [no verificado: contenido].
-- Siemens ofrece el add-in **Data2Unified**, que según la descripción de su manual usa la interfaz Openness de TIA Portal para extraer el contenido de los dispositivos origen y recrearlo en el dispositivo Unified, y que está en desarrollo continuo para cubrir más elementos (S59). **No leí el manual** (la descarga falló); y un foro de Siemens indica que no hace todo el trabajo automáticamente [fuente única, foro] [no verificado].
+- Siemens publica una guía de transición "de WinCC Comfort a WinCC Unified" para Comfort Panels y Unified Comfort Panels, ID 109768002, versión V4.0 (06/2023), en alemán (S59). **Su contenido no se leyó**: el enlace del PDF devolvió "410 Gone" al descargarlo; solo se vieron sus metadatos en el buscador [no verificado: contenido].
+- Siemens ofrece el add-in **Data2Unified**, que según la descripción de su manual usa la interfaz Openness de TIA Portal para extraer el contenido de los dispositivos origen y recrearlo en el dispositivo Unified, y que está en desarrollo continuo para cubrir más elementos (S59). **El manual no se leyó** (la descarga falló), y un foro de Siemens indica que no hace todo el trabajo automáticamente [fuente única, foro] [no verificado].
 
 Conclusión honesta: **la migración no es "cambiar de dispositivo y listo"**. Planéala como un proyecto: inventario de pantallas, tags, alarmas, faceplates y scripts; qué se convierte con herramienta y qué se rehace; pruebas completas en PLCSIM como en L22. Si te toca, lee primero la versión vigente de la guía 109768002 en Siemens Industry Online Support.
 
@@ -72,12 +72,12 @@ Usas un **TP700 Comfort** (7" Touch Panel, artículo **6AV2124-0GC01-0AX0**, seg
 
 1. **Copia de trabajo.** Duplica `EstacionLlenado` como `EstacionLlenado_clasico` para no mezclar paneles.
 2. **Agrega el panel** `HMI_Clasico`: en "Add new device", categoría HMI, busca el TP700 Comfort por número de artículo (6AV2124-0GC01-0AX0) y elige la versión de dispositivo más reciente que ofrezca tu catálogo V21 [ruta y versión no verificadas en V21]. Conéctalo a `PLC_Estacion` en la misma subred PROFINET (por ejemplo 192.168.0.11, para no chocar con el .10 de `HMI_Estacion`). Hegamurl muestra cómo agregar y conectar un Comfort Panel en V15 (H05, 01:29 y 04:23).
-3. **Tags.** Crea los tags HMI ligados a `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset`, `sts.state`, `sts.levelLiters`, `sts.bottleCount` (H05, 06:22 y 20:13).
+3. **Tags.** Crea los tags HMI ligados a `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset`, `sts.state`, `sts.bottleCount` y el nivel `tank.sts.levelLiters` (H05, 06:22 y 20:13).
 4. **Pantalla `Main` equivalente a L17.** Botones con evento para poner en 1 el comando (H05, 11:18-13:13), campo de salida del nivel (H05, 17:15) y estado como texto. **Qué observar:** en el editor clásico los nombres de eventos y funciones de sistema no son los de Unified; anota las diferencias.
 5. **Alarmas.** Una alarma discreta A01 (atasco) sobre `alarms.word1` bit 0, como en L19 (H06, 03:27-04:26), y una analógica W01 de nivel bajo (H06, 13:18-16:24). **Qué observar:** dónde se elige la clase (H06, 06:30) y cómo se acusa (H06, 12:23) frente a Unified.
 6. **Simula.** Una nota de aplicación de Siemens (escrita para WinCC V14 SP1) describe el flujo con PLCSIM: arrancar la simulación de la PLC con el botón de simulación de la barra (STEP 7 avisa que se desactivan las demás interfaces online), cargar el programa con la interfaz PG/PC "PLCSIM" y después seleccionar el HMI y arrancar su simulación con el mismo botón; el panel se opera con el mouse (S82). Hegamurl lo muestra con un Comfort Panel en V15 (H05, 22:15-26:21). Observa que este orden (PLC primero) es el contrario al que pide S06 para Unified (WinCC primero): sigue cada uno para su tecnología.
 7. **Licencia de la simulación.** S82 (V14 SP1) dice que la simulación de Basic Panels, Comfort Panels y PC Runtime no requiere licencia; el manual de instalación V21 dice que la simulación de WinCC Runtime puede requerir las licencias de runtime y que sin licencia válida puedes activarla por una hora (S51). Son fuentes de versiones distintas [conflicto no resuelto]: anota en `ENTORNO.md` qué mensaje de licencia te muestra tu V21, si alguno.
-8. **Resultado esperado:** "Marcha" en el TP700 Comfort mueve `FB_Station` a `WAIT_BOTTLE` exactamente igual que el MTP700 Unified Comfort, porque los dos hablan con el mismo `DB_Hmi`. Dispara el atasco (caso 2 de L14) y acusa A01 en el panel clásico.
+8. **Resultado esperado:** "Marcha" en el TP700 Comfort mueve `FB_Station` a `WAIT_BOTTLE` exactamente igual que el MTP700 Unified Comfort, porque los dos hablan con el mismo `DB_Hmi`. Provoca el atasco como en L19 (deja `bottleAtExit` en 1 más de 10 s con la banda en marcha) y acusa A01 en el panel clásico.
 9. **Conclusión del experimento:** cambiaste de tecnología de HMI sin tocar una línea de PLC. Esa es la ganancia de la interfaz `DB_Hmi`.
 
 > Si usas el MTP700 Unified Basic como `HMI_Estacion`: la comparación sigue siendo válida; la contraparte clásica económica sería un Basic Panel, que tu licencia también cubre (S51).
@@ -134,8 +134,8 @@ Checklist de auditoría de un proyecto Comfort de planta:
 2. ¿Por qué no debes actualizar a V21 el proyecto Comfort del cliente sin acordarlo?
 3. Menciona tres diferencias entre WinCC clásico y Unified que afectan al trabajo diario.
 4. ¿Por qué el TP700 Comfort de tu práctica pudo operar la misma máquina sin cambiar la PLC?
-6. ¿En qué orden arrancaste la simulación del TP700 Comfort y PLCSIM, y en qué se diferencia del orden para Unified?
 5. Da dos señales de que conviene proponer migrar a Unified y una de que conviene mantener el Comfort Panel.
+6. ¿En qué orden arrancaste la simulación del TP700 Comfort y PLCSIM, y en qué se diferencia del orden para Unified?
 
 ## Respuestas del quiz
 

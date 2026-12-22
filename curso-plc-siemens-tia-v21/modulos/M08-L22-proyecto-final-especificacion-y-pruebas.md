@@ -79,7 +79,7 @@ llenado, las llena por tiempo según receta, las tapa con un cilindro y las libe
 | Estado | Salidas activas | Condición de transición | Siguiente | Tiempo máximo |
 |---|---|---|---|---|
 | IDLE | — | startPb y autoSel y sin fallas | WAIT_BOTTLE | — |
-| WAIT_BOTTLE | conveyorRun, stopperExtend | bottleAtFill | POSITION | __ s (atasco) |
+| WAIT_BOTTLE | conveyorRun, stopperExtend | bottleAtFill | POSITION | Sin tiempo máximo: esperar botella es operación normal (L10, L14 caso 2). El atasco lo vigila `FB_Conveyor` en la salida B3 (`par.jamTime`) |
 | POSITION | stopperExtend | botella estable __ ms | FILL | — |
 | FILL | stopperExtend, fillValveOpen | tiempo de receta cumplido | CAP | — |
 | CAP | stopperExtend, capperExtend | capperDown y luego capperUp | RELEASE | __ s |
@@ -172,7 +172,7 @@ Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 | T03 | Paro | Ciclo en FILL | `stopPb` = 0 | Paro controlado | `fillValveOpen` = 0 en el siguiente ciclo | Trace | |
 | T04 | Paro | Ciclo en CAP | `stopPb` = 0 | Cilindro a posición segura | Estado definido en especificación 5 | Trace | |
 | T05 | Seguridad simulada | Ciclo en marcha | `eStopOk` = 0 | Todas las salidas a 0 | Salidas = 0 en el mismo ciclo | Tabla de observación | |
-| T06 | Falla | WAIT_BOTTLE | No activar `bottleAtFill` | Alarma de atasco | FAULT a los __ s ± 0.1 s | Buffer/alarma HMI | |
+| T06 | Falla | WAIT_BOTTLE con botella en la salida | No retirar la botella: `bottleAtExit` = 1 con la banda en marcha | A01 atasco en la salida (`conveyor.flt.jam`) | FAULT a los 10 s (`jamTime`) ± 0.1 s | Buffer/alarma HMI | |
 | T07 | Falla | CAP | `capperDown` nunca llega | Alarma de cilindro | FAULT a los __ s | Alarma HMI | |
 | T08 | Falla de sensor | Cualquiera | `stopPb` = 0 permanente (cable roto) | No arranca | `startPb` no tiene efecto | Captura | |
 | T09 | Reset | FAULT por T06 | Quitar causa, `resetPb` | Regresa a IDLE | IDLE solo si la causa ya no existe | Trace | |

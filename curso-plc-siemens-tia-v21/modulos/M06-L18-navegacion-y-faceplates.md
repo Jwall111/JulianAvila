@@ -66,15 +66,19 @@ Para que el patrón sea limpio, las estructuras de cada válvula viven en `DB_Hm
 | Tag en `DB_Hmi` | Tipo | Conectado a |
 |---|---|---|
 | `valveFill` | `typeValve` | InOut de `instFillValve` (`FB_Valve`) dentro de `FB_Station`; salida física `fillValveOpen` |
-| `valveTest` | `typeValve` | Segunda instancia solo para validar el faceplate (opcional; puedes borrarla después) |
+| `valveTest` | `typeValve` | InOut de `instTestValve`, segunda instancia solo para validar el faceplate (opcional; puedes borrarla después) |
+
+La llamada de `instFillValve` ya existe en la región "Objetos de equipo" de `FB_Station` (L10) y no cambia: la salida física `fillValveOpen` la escribe el propio objeto por `openOut`, así que no la vuelvas a escribir desde `sts.isOpen` (serían dos escrituras de la misma salida, L02).
+
+Si al reescribir `FB_Station` en SCL (L10) no conservaste la válvula de prueba de L09, agrégala en esa misma región, con `instTestValve : FB_Valve` y `statTestValveOut : Bool` en Static:
 
 ```scl
-// Dentro de FB_Station: la multiinstancia recibe la estructura de la HMI por InOut
-#instFillValve(valve := "DB_Hmi".valveFill);
-"fillValveOpen" := "DB_Hmi".valveFill.sts.isOpen;
+  #instTestValve(interlockOk := TRUE,
+                 openOut => #statTestValveOut,
+                 valve := "DB_Hmi".valveTest);
 ```
 
-(Los nombres de los miembros, como `sts.isOpen`, son los de tu `typeValve` de L09; ajústalos. Si en L09 pasaste la estructura desde otro DB, mantén tu diseño: lo importante es que la HMI vea una estructura `typeValve` por equipo.)
+Lo importante es que la HMI vea una estructura `typeValve` por equipo.
 
 ## Faceplate como ventana emergente
 
@@ -87,7 +91,7 @@ Siemens documenta en V21 dos formas (S58, "Configure faceplate as pop-up"):
 
 El evento del objeto se configura en "Properties > Events" con "Convert function to script". Restricciones: solo están disponibles en runtime las versiones de faceplate usadas en el dispositivo; nombres generados dinámicamente no se resuelven; no se pasan listas de gráficos (S58).
 
-Diseño recomendado para la estación: un faceplate pequeño `FP_ValveIcon` (símbolo con color por estado) en la pantalla `Main` que, al tocarlo, abre `FP_ValveDetail` como pop-up con modo Auto/Manual, botones Abrir/Cerrar y el bit de falla. No verifiqué los límites de configuración del MTP700 Unified Comfort (scripts, objetos por pantalla) en una fuente V21 [no verificado]: vigila los mensajes de compilación y, por criterio, usa scripts solo donde una función de sistema no alcance.
+Diseño recomendado para la estación: un faceplate pequeño `FP_ValveIcon` (símbolo con color por estado) en la pantalla `Main` que, al tocarlo, abre `FP_ValveDetail` como pop-up con modo Auto/Manual, botones Abrir/Cerrar y el bit de falla. Los límites de configuración del MTP700 Unified Comfort no se verificaron (scripts, objetos por pantalla) en una fuente V21 [no verificado]: vigila los mensajes de compilación y, por criterio, usa scripts solo donde una función de sistema no alcance.
 
 > Si usas el **MTP700 Unified Basic** alternativo: el manual V20 le da un límite de 50 scripts (S52) [verificado en V20, pendiente confirmar en V21]; cada pop-up y cada botón de navegación por script cuenta en ese presupuesto.
 
@@ -105,15 +109,15 @@ Estructura propuesta (decisión de diseño del curso, no de Siemens):
 | `Alarms` | Control de alarmas (L19) | `Main` | Botón "Inicio" |
 | `Diagnostics` | `DB_Diag` de L16, contador de fallas | `Main` | Botón "Inicio" |
 
-Para no repetir la barra de botones en cada pantalla, hazla un faceplate `FP_NavBar` y colócala igual en todas: un cambio, todas actualizadas. V21 también documenta "screen windows", historial de navegación y pantalla de inicio (títulos de S58: "Screen window", "Setting navigation history", "Defining the start screen"); no los detallo porque no leí esas páginas completas. Si usas el MTP700 Unified Basic alternativo, recuerda que admite 5 objetos de "Controls" por pantalla (S52, V20); si usas ventanas de pantalla, cuéntalas.
+Para no repetir la barra de botones en cada pantalla, hazla un faceplate `FP_NavBar` y colócala igual en todas: un cambio, todas actualizadas. V21 también documenta "screen windows", historial de navegación y pantalla de inicio (títulos de S58: "Screen window", "Setting navigation history", "Defining the start screen"); no se detallan aquí porque esas páginas no se leyeron completas. Si usas el MTP700 Unified Basic alternativo, recuerda que admite 5 objetos de "Controls" por pantalla (S52, V20); si usas ventanas de pantalla, cuéntalas.
 
 ## Ejemplo en PLCSIM
 
 1. Crea `FP_Valve` (o el par `FP_ValveIcon`/`FP_ValveDetail`) con interfaz `PLCUDT` = `typeValve`. Libera el tipo.
 2. Crea los tags HMI `valveFill` y `valveTest` ligados a `DB_Hmi`.
 3. En `Main`, coloca dos instancias y asigna cada tag en "Interfaces".
-4. Arranca la simulación (HMI primero, luego PLCSIM; L17). Pon `autoSel` = 0 en la SIM table.
-5. Abre el pop-up de `valveFill` y presiona "Abrir". **Resultado esperado:** `"DB_Hmi".valveFill.cmd` cambia, `FB_Valve` responde y `fillValveOpen` = 1; `valveTest` no cambia.
+4. Arranca la simulación (HMI primero, luego PLCSIM; L17). Pon `autoSel` = 0 en la SIM table (la estación pasa a MANUAL y `FB_Station` pone `manMode` = 1 en sus equipos) y `bottleAtFill` = 1 (el interbloqueo de la válvula de llenado solo deja abrir con botella en B2, L09).
+5. Abre el pop-up de `valveFill` y presiona "Abrir". **Resultado esperado:** `"DB_Hmi".valveFill.cmd.manOpen` cambia, `FB_Valve` responde y `fillValveOpen` = 1; `valveTest` no cambia. Pon `bottleAtFill` = 0: la válvula se cierra aunque sigas pidiendo "Abrir" (interbloqueo en la llamada).
 6. Abre el pop-up de `valveTest` y comprueba lo inverso. **Qué observar:** dos instancias, un solo tipo, datos independientes.
 7. Navega `Main` → `Manual` → `Main` → `Diagnostics` → `Main`. **Resultado esperado:** siempre hay regreso.
 8. Cambia el color de "abierta" en el tipo, crea versión nueva y libera. **Resultado esperado:** al actualizar las instancias, ambas cambian.

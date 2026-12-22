@@ -122,7 +122,7 @@ Plan de IP de ejemplo: 192.168.0.1 `PLC_Estacion`, 192.168.0.2 `IO_Estacion`, 19
 
 - HMI de referencia: Unified Comfort Panel (D2 actualizado); el MTP700 Unified Basic queda como alternativa económica. IP HMI: 192.168.0.10.
 - `DB_Diag`: además `ioFault`, `lastFaultLaddr`, `faultCount` (L16).
-- `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.levelLiters`, `sts.bottleCount` (L17); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19).
+- `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.faultActive`, `sts.bottleCount` (DInt, copia de `prodCounter`), `prodCounter` (L08); `conveyor`, `valveFill`, `capper`, `tank` (L09; el nivel está en `tank.sts.levelLiters`); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19).
 - `typeValve` usa `sts.isOpen` en L18 (alinear con L09).
 - Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13 en L14-L19; en el proyecto final (L22) se renumeran como T01-T17 con la tabla de equivalencias de L22.
 - Variable de estado en `FB_Station`: `#statState`; constantes de estado con los nombres de la tabla de estados (p. ej. `#FAULT`).

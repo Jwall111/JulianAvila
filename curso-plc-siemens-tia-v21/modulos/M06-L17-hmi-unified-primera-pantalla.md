@@ -36,7 +36,7 @@ El manual de instalación de TIA Portal V21 trae la tabla oficial de licencias y
 
 Tu licencia de WinCC Comfort / Unified cubre Unified Comfort Panels y también Comfort Panels clásicos, que usarás en L19A. Unified PC no aparece cubierto en estas filas; no lo necesitas para el curso.
 
-**Panel de referencia del curso: MTP700 Unified Comfort** (7"). Siemens lo documenta en las instrucciones de servicio de los Unified Comfort Panels con los números de artículo **6AV2128-3GB06-0AX1** (con logotipo Siemens; también existe la versión anterior -0AX0) y 6AV2128-3GB36-0AX1 (sin logotipo), configurables con "SIMATIC WinCC Unified V18 software or higher" (S80, edición TIA V19, 11/2023). En el diálogo de agregar dispositivo elige el número de artículo del equipo que tendrías en el tablero; para el curso, 6AV2128-3GB06-0AX1. Qué versión de dispositivo te ofrece el catálogo de tu V21 no lo verifiqué [no verificado en V21]: toma la más reciente que aparezca y anótala en `ENTORNO.md`.
+**Panel de referencia del curso: MTP700 Unified Comfort** (7"). Siemens lo documenta en las instrucciones de servicio de los Unified Comfort Panels con los números de artículo **6AV2128-3GB06-0AX1** (con logotipo Siemens; también existe la versión anterior -0AX0) y 6AV2128-3GB36-0AX1 (sin logotipo), configurables con "SIMATIC WinCC Unified V18 software or higher" (S80, edición TIA V19, 11/2023). En el diálogo de agregar dispositivo elige el número de artículo del equipo que tendrías en el tablero; para el curso, 6AV2128-3GB06-0AX1. Qué versión de dispositivo te ofrece el catálogo de tu V21 no se verificó [no verificado en V21]: toma la más reciente que aparezca y anótala en `ENTORNO.md`.
 
 Por qué 7": es un tamaño típico de máquina pequeña, y Siemens indica que el recorte de montaje del MTP700 Unified Comfort es compatible con el del TP700 Comfort (S80), el panel clásico que usarás en L19A. Ese dato importa en planta: cambiar un TP700 Comfort por un MTP700 Unified Comfort no obliga a recortar de nuevo la puerta del tablero (la profundidad del equipo sí puede variar, S80).
 
@@ -46,36 +46,31 @@ Por qué 7": es un tamaño típico de máquina pequeña, y Siemens indica que el
 
 ## La interfaz: DB_Hmi
 
-Ampliamos `DB_Hmi` (global, acceso optimizado). Si en L08 ya definiste nombres, conserva los tuyos y ajusta el ejemplo:
+`DB_Hmi` (global, acceso optimizado) ya tiene todo lo que la pantalla principal necesita desde L08, L09 y L12. Estos son los tags que liga esta lección:
 
 | Tag en `DB_Hmi` | Tipo | Quién escribe | Uso |
 |---|---|---|---|
 | `cmd.start` | Bool | HMI pone 1, PLC lo regresa a 0 | Marcha desde pantalla |
 | `cmd.stop` | Bool | HMI pone 1, PLC lo regresa a 0 | Paro desde pantalla |
 | `cmd.reset` | Bool | HMI pone 1, PLC lo regresa a 0 | Reset de fallas |
-| `sts.state` | Int (o el tipo con valores con nombre de L10) | PLC | Estado de `FB_Station` |
-| `sts.levelLiters` | Real | PLC | Nivel escalado de `FB_Tank` |
-| `sts.bottleCount` | UDInt | PLC | Botellas terminadas |
-| `DB_Diag` | — | PLC | De L16 |
+| `sts.state` | Int | PLC | Estado de `FB_Station` (L10) |
+| `sts.faultActive` | Bool | PLC | Hay una falla activa (L08) |
+| `sts.bottleCount` | DInt | PLC | Botellas terminadas, copia de `prodCounter` (L08) |
+| `tank.sts.levelLiters` | Real | PLC | Nivel escalado por `FB_Tank` (L12) |
 
-Patrón de comando con borrado en la PLC: la HMI solo pone el bit en 1; la PLC lo lee y lo regresa a 0 en el mismo ciclo. Así el bit no se queda pegado aunque se pierda la comunicación a la mitad de un clic.
+Patrón de comando con borrado en la PLC: la HMI solo pone el bit en 1; la PLC lo lee y lo regresa a 0. Así el bit no se queda pegado aunque se pierda la comunicación a la mitad de un clic. El código de `FB_Station` de L10 ya lo hace, no tienes que agregar nada:
 
-```scl
-// En FB_Station, al inicio: leer y limpiar comandos de la HMI
-#tempStartReq := "DB_Hmi".cmd.start OR #startPb;   // botón físico o pantalla
-"DB_Hmi".cmd.start := FALSE;
-#tempStopReq := "DB_Hmi".cmd.stop OR NOT #stopPb;   // stopPb es NC: 0 = paro
-"DB_Hmi".cmd.stop := FALSE;
-```
+- En la región "Entradas y condiciones globales", los flancos de marcha y reset se toman de `"startPb" OR "DB_Hmi".cmd.start` y `"resetPb" OR "DB_Hmi".cmd.reset`, y el paro se enclava con `NOT "stopPb" OR "DB_Hmi".cmd.stop`.
+- Al final del bloque, la región "Estado hacia la HMI y pulsos de comandos" pone `cmd.start`, `cmd.stop` y `cmd.reset` en FALSE.
 
-(Aquí `#startPb` y `#stopPb` son entradas del FB conectadas a los tags físicos; si tu `FB_Station` los lee de otra forma, mantén tu estructura. Lo importante es que el paro físico NC siga mandando aunque la HMI falle.)
+Lo importante es que el paro físico NC (`stopPb`) siga mandando aunque la HMI falle: entra por la misma condición, sin pasar por la pantalla.
 
 ## Conexión, tags y pantalla
 
 1. **Agregar el panel.** En el árbol del proyecto, "Add new device" y en la categoría de HMI busca el MTP700 Unified Comfort por número de artículo (6AV2128-3GB06-0AX1); nómbralo `HMI_Estacion` [ruta no verificada en V21].
 2. **Conexión HMI-PLC.** Asigna al panel la IP 192.168.0.10 (plan de IP de `convenciones.md`: `PLC_Estacion` 192.168.0.1, `IO_Estacion` .2, `PLC_Supervisor` .20). En Devices & networks, conecta la interfaz PROFINET del panel a la misma subred que `PLC_Estacion` y crea la conexión HMI entre ambos [ruta no verificada en V21]. Hegamurl lo muestra con un Comfort Panel en V15 (H05, 04:23); la idea es la misma.
 3. **Tags HMI.** En el editor **"HMI tags"** crea cada tag, elige la conexión a la PLC en "Connection" y liga el tag de PLC correspondiente de `DB_Hmi` (procedimiento descrito por Siemens en V21 para tags ligados a la PLC, S58). Para la PLC, los tags de `DB_Hmi` deben tener activo "Accessible from HMI"; si no, ni la HMI ni PLCSIM los ven (S50, 8.20).
-4. **Pantalla `Main`.** Coloca: un campo de texto o lista de textos con el estado (`sts.state`), botones "Marcha", "Paro" y "Reset", un campo de salida con `sts.levelLiters` y el contador de botellas. En cada botón, en "Events", usa **"Click left mouse button"** (nombre de evento verificado en V21, S58) para poner en 1 el tag del comando. La función exacta para escribir un tag desde el evento no la verifiqué en V21 [ruta no verificada en V21]: búscala en las funciones de sistema del evento o en las plantillas de código "HMIRuntime".
+4. **Pantalla `Main`.** Coloca: un campo de texto o lista de textos con el estado (`sts.state`), botones "Marcha", "Paro" y "Reset", un campo de salida con `tank.sts.levelLiters` y el contador de botellas (`sts.bottleCount`). En cada botón, en "Events", usa **"Click left mouse button"** (nombre de evento verificado en V21, S58) para poner en 1 el tag del comando. La función exacta para escribir un tag desde el evento no se verificó en V21 [ruta no verificada en V21]: búscala en las funciones de sistema del evento o en las plantillas de código "HMIRuntime".
 5. **Usuario.** Configura al menos un usuario en el editor de usuarios y roles: la simulación lo exige para entrar al runtime (S06).
 
 ## Simulación: HMI + PLCSIM en tu PC
@@ -101,7 +96,7 @@ Otros detalles del manual de PLCSIM (S50, cap. 8): la HMI simulada debe tener fi
 2. Arranca la simulación de `HMI_Estacion` (Online > Simulation > Start). **Qué observar:** se abre el navegador en `https://localhost` y pide usuario.
 3. Arranca la simulación de `PLC_Estacion` y ponla en RUN. Ejecuta `SEQ_00_Init` (L14).
 4. Entra con tu usuario. **Resultado esperado:** la pantalla `Main` muestra estado `IDLE` y el nivel del tanque (si la ves en el tamaño del MTP700, es tu primera revisión de legibilidad).
-5. Presiona "Marcha" en el navegador. **Qué observar** en una tabla de observación: `"DB_Hmi".cmd.start` dura un ciclo en 1 y regresa a 0; `sts.state` pasa a `WAIT_BOTTLE` (10) y `conveyorRun` = 1.
+5. Presiona "Marcha" en el navegador. **Qué observar** en una tabla de observación: `"DB_Hmi".cmd.start` dura un ciclo en 1 y regresa a 0; `sts.state` pasa a `WAIT_BOTTLE` (10) y `conveyorRun` = 1 tras el retardo de arranque de 2 s.
 6. En la SIM table pon `stopPb` = 0 (paro físico). **Resultado esperado:** la máquina para aunque la HMI no haya hecho nada.
 7. Corre `SEQ_01_CicloNormal` y mira el contador de botellas subir en la pantalla.
 8. Detén con Online > Stop runtime/simulation.

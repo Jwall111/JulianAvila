@@ -66,7 +66,7 @@ proyecto lo permita (ver abajo).</li>
 (clásico) frente a Unified: tabla de diferencias</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Aspecto</th>
 <th>Comfort Panel (WinCC clásico)</th>
 <th>Unified (curso)</th>
@@ -74,68 +74,68 @@ proyecto lo permita (ver abajo).</li>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Licencia de ingeniería</td>
 <td>WinCC Comfort o superior</td>
 <td>Unified Comfort: WinCC Comfort o Unified Comfort ES (tu caso cubre
 ambos)</td>
 <td>S51, verificado V21</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Equipo de 7" de referencia</td>
 <td>TP700 Comfort, 6AV2124-0GC01-0AX0</td>
 <td>MTP700 Unified Comfort, 6AV2128-3GB06-0AX1</td>
 <td>S81, S80</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Montaje</td>
 <td>—</td>
 <td>El recorte de montaje del MTP700 Unified Comfort es compatible con
 el del TP700 Comfort; la profundidad puede variar</td>
 <td>S80</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Runtime y acceso</td>
 <td>Runtime clásico del panel</td>
 <td>Runtime web; en simulación se abre en el navegador
 (<code>https://localhost</code>)</td>
 <td>S06 verificado V21; runtime clásico según Bee cap. 9</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Scripts</td>
 <td>VBScript (en los equipos que lo soportan)</td>
 <td>JavaScript</td>
 <td>Unified: S58; VBScript: Bee cap. 10 [no verificado en V21]</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Faceplates</td>
 <td>Faceplates clásicos en librería</td>
 <td>Tipos de faceplate versionados en la librería de proyecto, interfaz
 de tags/propiedades/eventos, pop-ups por script</td>
 <td>Unified: S58; clásico: Bee cap. 11</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Alarmas</td>
 <td>Alarmas discretas y analógicas, clases clásicas</td>
 <td>Discretas/analógicas, clases predefinidas Unified, alarm
 indicator/line</td>
 <td>Unified: S57; clásico: H06 y Bee cap. 12</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Simulación</td>
 <td>Simulación de runtime del panel en la PC junto con PLCSIM</td>
 <td>Simulación Unified (WinCC primero, luego PLCSIM) en el
 navegador</td>
 <td>S82 (V14 SP1); H05 22:15-26:21 (V15); S06</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Datos de receta</td>
 <td>Recetas (clásico)</td>
 <td>Parameter sets</td>
 <td>Unified: S52 (V20, Unified Basic); clásico según Bee [no verificado
 en V21]</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Alarmas desde una S7-1500</td>
 <td>Fuera del alcance de esta lección [no verificado para Comfort en
 V21]</td>
@@ -143,7 +143,7 @@ V21]</td>
 automática (L19)</td>
 <td>S85, S86</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Proyectos y objetos</td>
 <td>No se cargan tal cual en un panel Unified</td>
 <td>—</td>
@@ -181,20 +181,21 @@ errores comunes de L17-L19, ahora como checklist de auditoría.</li>
 </ol>
 <h2 id="migración-comfort--unified-lo-que-documenta-siemens">Migración
 Comfort → Unified: lo que documenta Siemens</h2>
-<p>Lo que pude confirmar, con sus límites:</p>
+<p>Lo que se pudo confirmar, con sus límites:</p>
 <ul>
 <li>Siemens publica una guía de transición "de WinCC Comfort a WinCC
 Unified" para Comfort Panels y Unified Comfort Panels, ID 109768002,
-versión V4.0 (06/2023), en alemán (S59). <strong>No la leí</strong>: el
-enlace del PDF devolvió "410 Gone" al descargarlo; solo vi sus metadatos
-en el buscador [no verificado: contenido].</li>
+versión V4.0 (06/2023), en alemán (S59). <strong>Su contenido no se
+leyó</strong>: el enlace del PDF devolvió "410 Gone" al descargarlo;
+solo se vieron sus metadatos en el buscador [no verificado:
+contenido].</li>
 <li>Siemens ofrece el add-in <strong>Data2Unified</strong>, que según la
 descripción de su manual usa la interfaz Openness de TIA Portal para
 extraer el contenido de los dispositivos origen y recrearlo en el
 dispositivo Unified, y que está en desarrollo continuo para cubrir más
-elementos (S59). <strong>No leí el manual</strong> (la descarga falló);
-y un foro de Siemens indica que no hace todo el trabajo automáticamente
-[fuente única, foro] [no verificado].</li>
+elementos (S59). <strong>El manual no se leyó</strong> (la descarga
+falló), y un foro de Siemens indica que no hace todo el trabajo
+automáticamente [fuente única, foro] [no verificado].</li>
 </ul>
 <p>Conclusión honesta: <strong>la migración no es "cambiar de
 dispositivo y listo"</strong>. Planéala como un proyecto: inventario de
@@ -223,8 +224,8 @@ Comfort Panel en V15 (H05, 01:29 y 04:23).</li>
 <li><strong>Tags.</strong> Crea los tags HMI ligados a
 <code>DB_Hmi</code>: <code>cmd.start</code>, <code>cmd.stop</code>,
 <code>cmd.reset</code>, <code>sts.state</code>,
-<code>sts.levelLiters</code>, <code>sts.bottleCount</code> (H05, 06:22 y
-20:13).</li>
+<code>sts.bottleCount</code> y el nivel
+<code>tank.sts.levelLiters</code> (H05, 06:22 y 20:13).</li>
 <li><strong>Pantalla <code>Main</code> equivalente a L17.</strong>
 Botones con evento para poner en 1 el comando (H05, 11:18-13:13), campo
 de salida del nivel (H05, 17:15) y estado como texto. <strong>Qué
@@ -254,8 +255,9 @@ mensaje de licencia te muestra tu V21, si alguno.</li>
 <li><strong>Resultado esperado:</strong> "Marcha" en el TP700 Comfort
 mueve <code>FB_Station</code> a <code>WAIT_BOTTLE</code> exactamente
 igual que el MTP700 Unified Comfort, porque los dos hablan con el mismo
-<code>DB_Hmi</code>. Dispara el atasco (caso 2 de L14) y acusa A01 en el
-panel clásico.</li>
+<code>DB_Hmi</code>. Provoca el atasco como en L19 (deja
+<code>bottleAtExit</code> en 1 más de 10 s con la banda en marcha) y
+acusa A01 en el panel clásico.</li>
 <li><strong>Conclusión del experimento:</strong> cambiaste de tecnología
 de HMI sin tocar una línea de PLC. Esa es la ganancia de la interfaz
 <code>DB_Hmi</code>.</li>
@@ -303,48 +305,48 @@ HMI renombrado o ligado a otra marca puede dejar un botón "muerto".</li>
 decisión: mantener Comfort o migrar a Unified</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Pregunta</th>
 <th>Si la respuesta es sí</th>
 <th>Inclina hacia</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>¿El cambio es pequeño (textos, una pantalla, un tag)?</td>
 <td>Mantener y documentar</td>
 <td>Mantener</td>
 </tr>
-<tr class="even">
+<tr>
 <td>¿El cliente tiene la licencia y la versión de TIA del proyecto, y no
 quiere actualizar?</td>
 <td>Trabajar en su versión</td>
 <td>Mantener</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>¿El panel o su software tienen fin de soporte, o faltan
 refacciones?</td>
 <td>Planear modernización</td>
 <td>Migrar</td>
 </tr>
-<tr class="even">
+<tr>
 <td>¿Existe un equipo Unified que entra en el mismo recorte del tablero
 (p. ej. TP700 Comfort → MTP700 Unified Comfort)?</td>
 <td>La obra mecánica es menor</td>
 <td>Migrar</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>¿Se requieren funciones que solo da Unified (acceso web, JavaScript,
 faceplates versionados con UDT, parameter sets)?</td>
 <td>Evaluar migración</td>
 <td>Migrar</td>
 </tr>
-<tr class="even">
+<tr>
 <td>¿La ampliación duplica pantallas y alarmas existentes?</td>
 <td>Momento natural para rehacer con estándar</td>
 <td>Migrar</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>¿No hay tiempo de pruebas completas antes del arranque?</td>
 <td>No migrar a ciegas</td>
 <td>Mantener ahora, migrar después</td>
@@ -392,10 +394,10 @@ sin acordarlo?</li>
 al trabajo diario.</li>
 <li>¿Por qué el TP700 Comfort de tu práctica pudo operar la misma
 máquina sin cambiar la PLC?</li>
-<li>¿En qué orden arrancaste la simulación del TP700 Comfort y PLCSIM, y
-en qué se diferencia del orden para Unified?</li>
 <li>Da dos señales de que conviene proponer migrar a Unified y una de
 que conviene mantener el Comfort Panel.</li>
+<li>¿En qué orden arrancaste la simulación del TP700 Comfort y PLCSIM, y
+en qué se diferencia del orden para Unified?</li>
 </ol>
 <h2 id="respuestas-del-quiz">Respuestas del quiz</h2>
 <details>
@@ -446,80 +448,83 @@ de apoyo.</li>
 <li><strong>Hegamurl</strong>, H06 "HMI Easy Alarms" (Comfort, V15):
 03:27-04:26, 06:30, 07:26, 12:23, 13:18-16:24.</li>
 <li><strong>Hegamurl</strong>, H26 "HMI Faceplates Part 3 - UDT
-implementation" (02:13 crear la UDT (start, stop, nivel de apertura); 05:53 llevar la UDT a la librería del proyecto para que la HMI la vea; 07:19 elegir la UDT en la interfaz del faceplate; 12:27 liberar versión y ligar cada instancia a su válvula).</li>
+implementation" (02:13 crear la UDT (start, stop, nivel de apertura);
+05:53 llevar la UDT a la librería del proyecto para que la HMI la vea;
+07:19 elegir la UDT en la interfaz del faceplate; 12:27 liberar versión
+y ligar cada instancia a su válvula).</li>
 </ul>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Afirmación / ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>WinCC Comfort / Unified Comfort ES cubren Comfort Panels y Unified
 Comfort Panels</td>
 <td>Verificado en V21</td>
 <td>S51</td>
 </tr>
-<tr class="even">
+<tr>
 <td>TP700 Comfort = 6AV2124-0GC01-0AX0</td>
 <td>Verificado (instrucciones de servicio 07/2022)</td>
 <td>S81</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Recorte de montaje MTP700 Unified Comfort compatible con TP700
 Comfort</td>
 <td>Verificado (manual TIA V19)</td>
 <td>S80</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Flujo de simulación Comfort + PLCSIM (PLC primero, interfaz PLCSIM,
 botón de simulación)</td>
 <td>Verificado en V14 SP1, no en V21</td>
 <td>S82</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Licencia de la simulación de Comfort Panel en V21</td>
 <td>Conflicto: S82 (V14 SP1) sin licencia; S51 (V21) puede requerir
 licencia de runtime</td>
 <td>S82, S51</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Línea clásica (WinCC Basic/Comfort/Advanced/Professional) vigente en
 V21</td>
 <td>Verificado en V21</td>
 <td>S03</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Secciones de ayuda V21 compartidas por Basic Panels y Comfort
 Panels</td>
 <td>Verificado (títulos de sección V21)</td>
 <td>S54</td>
 </tr>
-<tr class="even">
+<tr>
 <td>V21 actualiza proyectos desde V14</td>
 <td>Verificado en V21 [fuente única, oficial]</td>
 <td>S01</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>VBScript en Comfort; recetas en clásico</td>
 <td>No verificado en V21 (Bee, V17)</td>
 <td>B01</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Guía de transición Comfort → Unified (109768002)</td>
 <td>Solo metadatos; contenido no leído</td>
 <td>S59</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Data2Unified vía Openness</td>
 <td>Solo descripción del buscador; manual no leído</td>
 <td>S59</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Agregar el TP700 Comfort y su versión de dispositivo en el catálogo
 V21; conexión y editores del panel clásico en V21</td>
 <td>[ruta no verificada en V21] (H05 en V15)</td>
@@ -530,7 +535,7 @@ V21; conexión y editores del panel clásico en V21</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -538,7 +543,7 @@ V21; conexión y editores del panel clásico en V21</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>S51</td>
 <td>Siemens AG</td>
 <td>Installation, Programming and Operating Manual, TIA Portal V21 (cap.
@@ -546,14 +551,14 @@ V21; conexión y editores del panel clásico en V21</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/774/109989774/att_1350725/v1/Install_STEP7_WinCC_V21_enUS.pdf">https://cache.industry.siemens.com/dl/files/774/109989774/att_1350725/v1/Install_STEP7_WinCC_V21_enUS.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S03</td>
 <td>Siemens AG</td>
 <td>Liesmich TIA Portal Updates (V21)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates">https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S54</td>
 <td>Siemens AG</td>
 <td>WinCC V21 Help: Working with alarms / Creating screens (Basic
@@ -561,7 +566,7 @@ Panels, Panels, Comfort Panels, RT Advanced, RT Professional)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/working-with-alarms-basic-panels-panels-comfort-panels-rt-advanced-rt-professional">https://docs.tia.siemens.cloud/r/en-us/v21/working-with-alarms-basic-panels-panels-comfort-panels-rt-advanced-rt-professional</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S59</td>
 <td>Siemens AG</td>
 <td>Recursos de transición Comfort → Unified: Leitfaden zum Umstieg von
@@ -572,21 +577,21 @@ href="https://support.industry.siemens.com/cs/ww/en/view/109768002">https://supp
 ; <a
 href="https://cache.industry.siemens.com/dl/files/510/109770510/att_1026678/v1/109770510_Data2Unified_Manual_DOC_V11_en.pdf">https://cache.industry.siemens.com/dl/files/510/109770510/att_1026678/v1/109770510_Data2Unified_Manual_DOC_V11_en.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S06</td>
 <td>Siemens AG</td>
 <td>Simulating a project (RT Unified), V21</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S80</td>
 <td>Siemens AG</td>
 <td>SIMATIC HMI Unified Comfort Panels, Operating Instructions, TIA V19
@@ -594,7 +599,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/sim
 <td><a
 href="https://cache.industry.siemens.com/dl/files/164/109826164/att_1161674/v1/HWUnifiedComfortPanelsenUS_en-US.pdf">https://cache.industry.siemens.com/dl/files/164/109826164/att_1161674/v1/HWUnifiedComfortPanelsenUS_en-US.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S81</td>
 <td>Siemens AG</td>
 <td>SIMATIC HMI Comfort Panels, Operating Instructions, 07/2022,
@@ -602,7 +607,7 @@ A5E36770603-AE</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf">https://cache.industry.siemens.com/dl/files/233/49313233/att_904646/v1/HWComfortPanelsenUS_en-US.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S82</td>
 <td>Siemens AG (SIOS 109748099)</td>
 <td>Simulating HMI projects in connection with SIMATIC controllers and
@@ -610,41 +615,41 @@ PLCSIM, V1.0 (01/2018), WinCC V14 SP1</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/099/109748099/att_937958/v2/109748099_HMI_PLCSIM_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/099/109748099/att_937958/v2/109748099_HMI_PLCSIM_DOC_en.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S85, S86</td>
 <td>Siemens AG</td>
 <td>WinCC Unified V21: alarmas de PLC; STEP 7 V21: Creating program
 alarms (S7-1500)</td>
 <td>Ver L19</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S57, S58</td>
 <td>Siemens AG</td>
 <td>WinCC Unified V21 alarmas, faceplates, cambio de pantalla</td>
 <td>Ver L17-L19</td>
 </tr>
-<tr class="even">
+<tr>
 <td>H05</td>
 <td>Hegamurl</td>
 <td>TIA Portal: HMI/TP Integration</td>
 <td><a
 href="https://www.youtube.com/watch?v=cUN7lic-1hE">https://www.youtube.com/watch?v=cUN7lic-1hE</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H06</td>
 <td>Hegamurl</td>
 <td>TIA Portal: HMI Easy Alarms</td>
 <td><a
 href="https://www.youtube.com/watch?v=nMGtGfOX_2U">https://www.youtube.com/watch?v=nMGtGfOX_2U</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>H26</td>
 <td>Hegamurl</td>
 <td>TIA Portal: HMI Faceplates Part 3 - UDT implementation</td>
 <td><a
 href="https://www.youtube.com/watch?v=vxVSMVLh2Mw">https://www.youtube.com/watch?v=vxVSMVLh2Mw</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17), caps.

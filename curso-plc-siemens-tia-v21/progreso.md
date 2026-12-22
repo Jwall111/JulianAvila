@@ -120,3 +120,23 @@ Sigue pendiente:
 - **Sin minutos** (ilegible, ninguna ancla confiable): H16 y H20. La guía dice "velo completo".
 - Ya no queda ningún "[minuto no verificado]" en lecciones ni temario.
 - El PDF (`curso-plc-siemens-tia-v21.pdf`) no se regeneró: en la PC local no hay pandoc. Sigue con el texto anterior en esas citas.
+
+## Relectura completa de L01-L19A (2026-12-21, desde la PC del alumno)
+
+Relectura frase por frase de las 20 lecciones que solo tenían revisión de coherencia. Correcciones de fondo:
+
+- **L01**: Windows 11 Home Single Language marcado como edición no soportada para STEP 7 Professional; prueba del `.zap21` concreta.
+- **L03**: retentiva de la CPU 1511-1 PN corregida de 256 KB a **216 KB** (verificado en la colección de manuales S7-1500 V21, S49); el ajuste automático de tags al mover direcciones pasa a experimento (no verificado).
+- **L07**: la refactorización a `FB_Conveyor` perdía las condiciones de L05 (botella en B1, paro por B3 y por atasco); restauradas y criterio de aceptación completo.
+- **L08**: arranque/paro desde HMI alineado con L07; reset de falla también desde HMI.
+- **L09**: `autoRun`/`manRun` definidos como pedidos por nivel (sin enclavamiento ni entrada de paro en el objeto).
+- **L10**: tiempos de la prueba normal ajustados (fillTime de L08, retardo de la banda en RELEASE).
+- **L12**: ejemplo en 4-20 mA, fila de nivel bajo sin ambigüedad, constante del historial DInt.
+- **L14**: estado de reposo con `capperUp` = 1 y nivel del tanque (sin eso, FAULT a los 3 s); caso 2 corregido (esperar botella no es falla).
+- **L15**: estado de la CPU en un breakpoint (HOLD, salidas sin valor seguro) alineado con L11/L13.
+- **L16**: la falla de E/S entra por `tempFaultCond` (antes cambiaba `statState` fuera del único punto de transición de L10).
+- **L17-L19A**: `DB_Hmi` alineado con L08/L09 (nivel en `tank.sts.levelLiters`, contador DInt); `fillValveOpen` sin doble escritura; válvula de prueba restaurada; bits de alarma ligados a fallas reales (`conveyor.flt.jam`, `capper.flt.*`, `statStepTimeout`); orden del quiz de L19A.
+- **L22**: WAIT_BOTTLE sin tiempo máximo y T06 como atasco en la salida, coherente con lo anterior.
+- Notas internas y frases en primera persona ("leí", "no verifiqué") eliminadas; nombres nuevos registrados en `convenciones.md`.
+
+Lecciones sin cambios de fondo: L06, L11. Pendiente: regenerar el PDF (requiere pandoc y un navegador en la PC; la web ya está al día).

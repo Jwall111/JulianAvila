@@ -60,7 +60,7 @@ Procedimiento V21 (S57, "Configuring discrete alarms" y "Configure trigger"):
 2. En el Inspector, "Properties > General": clase (por defecto "Alarm") y prioridad 0-16.
 3. En "Properties > Trigger": elige el **tag** y el **bit** que disparan la alarma; opcionalmente, flanco de subida o de bajada.
 
-Tipos permitidos para el tag de disparo: Bool; Byte, Word, DWord, LWord; arreglos de Byte/Word/DWord/LWord; arreglos de enteros con y sin signo (S57). **Cada uso de un tag de disparo requiere un bit distinto.** S01 indica que V21 amplía las alarmas discretas a tags enteros; la lista de tipos que leí lo refleja en arreglos de enteros [detalle de tipos escalares no verificado].
+Tipos permitidos para el tag de disparo: Bool; Byte, Word, DWord, LWord; arreglos de Byte/Word/DWord/LWord; arreglos de enteros con y sin signo (S57). **Cada uso de un tag de disparo requiere un bit distinto.** S01 indica que V21 amplía las alarmas discretas a tags enteros; la lista de tipos de la página lo refleja en arreglos de enteros [detalle de tipos escalares no verificado].
 
 Tip oficial: puedes crear las alarmas discretas desde el editor "HMI tags", pestaña "Discrete alarms" del tag (S57).
 
@@ -70,7 +70,7 @@ Tip oficial: puedes crear las alarmas discretas desde el editor "HMI tags", pest
 2. "Properties > Trigger": tag y límite; tipos permitidos: Int, Real, LReal, SInt, USInt, UInt, UDInt, ULInt.
 3. Modo ("Mode"): Less, Greater, Equal, Not equal, Less or equal, Greater or equal (S57).
 
-Restricciones (S57): un tag solo puede vigilarse con un procedimiento de alarma (analógico **o** discreto); no uses los tags de disparo para otra cosa. Histéresis y retardo no aparecen en las páginas V21 que leí [no verificado]: si el nivel oscila en el límite, filtra en la PLC.
+Restricciones (S57): un tag solo puede vigilarse con un procedimiento de alarma (analógico **o** discreto); no uses los tags de disparo para otra cosa. Histéresis y retardo no aparecen en las páginas V21 consultadas [no verificado]: si el nivel oscila en el límite, filtra en la PLC.
 
 ## Mostrar alarmas
 
@@ -89,14 +89,15 @@ Diseño recomendado: alarm indicator y alarm line en la barra común (`FP_NavBar
 ```scl
 // En FB_Station: palabra de alarmas para la HMI (no se enclava aquí;
 // el enclavamiento de la falla lo hace la maquina de estados en FAULT)
-"DB_Hmi".alarms.word1.%X0 := #statJamDetected;            // A01 atasco B2
+"DB_Hmi".alarms.word1.%X0 := "DB_Hmi".conveyor.flt.jam;    // A01 atasco en la salida (B3)
 // %X1 reservado: A02 (falla de E/S) se genera en el PLC con instAlarmIoFault (Program_Alarm)
-"DB_Hmi".alarms.word1.%X2 := NOT "eStopOk";               // A03 paro de emergencia
-"DB_Hmi".alarms.word1.%X3 := #statCapperTimeout;          // A04 cilindro no llega
-"DB_Hmi".alarms.word1.%X4 := #statLevelFrozen;            // A05 nivel sin cambio al llenar
+"DB_Hmi".alarms.word1.%X2 := NOT "eStopOk";                // A03 paro de emergencia
+"DB_Hmi".alarms.word1.%X3 := "DB_Hmi".capper.flt.extendTimeout
+                             OR "DB_Hmi".capper.flt.retractTimeout;  // A04 tapador no llega
+"DB_Hmi".alarms.word1.%X4 := #statStepTimeout;             // A05 la botella no llego a B3 en RELEASE
 ```
 
-(`alarms.word1` es un `Word` en `DB_Hmi`; los `#stat...` son los bits de supervisión que creaste en L05, L10 y L12, con tus nombres.) Un bit por alarma, nunca reutilizado, y el texto de la alarma documenta el número. Un bit reservado se queda reservado: no lo reasignes a otra alarma.
+(`alarms.word1` es un `Word` nuevo en `DB_Hmi`. Las causas son las fallas que ya existen: `flt` de los objetos de L09 y la falla de tiempo de paso de L10.) Un bit por alarma, nunca reutilizado, y el texto de la alarma documenta el número. Un bit reservado se queda reservado: no lo reasignes a otra alarma.
 
 ## Alarmas desde el PLC: Program_Alarm y gestión central
 
@@ -109,7 +110,7 @@ Con una S7-1500 la alarma puede nacer en el programa, no en la HMI. Ventajas que
 3. Si quieres, renómbrala en el diálogo que aparece. Para seguir la convención de multiinstancias (`inst`), usa `instAlarmIoFault`.
 4. En S7-1500 debes indicar la **clase de alarma** al crearla (S86).
 
-La página V21 que leí no nombra los parámetros de entrada de `Program_Alarm` ni describe los valores asociados [no verificado]: conecta la entrada de disparo que TIA muestra en la llamada a `"DB_Diag".ioFault` y escribe el texto de la alarma en el editor de alarmas del PLC. No uses valores asociados hasta revisarlos en la ayuda de tu instalación.
+La página V21 consultada no nombra los parámetros de entrada de `Program_Alarm` ni describe los valores asociados [no verificado]: conecta la entrada de disparo que TIA muestra en la llamada a `"DB_Diag".ioFault` y escribe el texto de la alarma en el editor de alarmas del PLC. No uses valores asociados hasta revisarlos en la ayuda de tu instalación.
 
 **Paso 2: activar la gestión central y la actualización automática** (S85, "Configuring automatic updates of PLC alarms on the HMI device"):
 
@@ -123,7 +124,7 @@ La página V21 que leí no nombra los parámetros de entrada de `Program_Alarm` 
 
 Sin "Automatic update", la HMI no recibe alarmas de PLC por esa conexión; si falta un texto en el idioma del panel, verás "##Text missing##" (S85). Las clases de visualización (display classes), asignadas en STEP 7, deciden qué panel muestra qué alarmas; puedes activar hasta 17 por dispositivo (S57).
 
-**Qué no verifiqué:** que las alarmas de `Program_Alarm` lleguen al runtime Unified cuando la PLC es una instancia de S7-PLCSIM [no verificado en PLCSIM]. Es el paso 6 del ejemplo.
+**Qué no se verificó:** que las alarmas de `Program_Alarm` lleguen al runtime Unified cuando la PLC es una instancia de S7-PLCSIM [no verificado en PLCSIM]. Es el paso 6 del ejemplo.
 
 ### ProDiag en una frase (y su licencia)
 
@@ -141,14 +142,14 @@ ProDiag es la supervisión de máquina integrada en STEP 7 para S7-1500: defines
 
 Decisión de diseño para la estación: las alarmas de proceso que ya calculas en bits (atasco, cilindro, nivel) quedan como alarmas HMI, para que practiques ambas configuraciones; la falla de E/S (A02), que nace en el OB82 de L16, pasa a ser alarma de PLC con `instAlarmIoFault`. **Una alarma vive en un solo lugar**: por eso el bit 1 de `alarms.word1` queda reservado.
 
-> **Si usas S7-1200 G2:** la guía de migración de la G2 dice que sus instrucciones de alarma tienen "S7-1500 functionality" (S16), pero la página V21 de Unified solo admite alarmas de PLC desde S7-1500 y aclara que las S7-1200 no soportan la gestión central de alarmas (S57, S85). No verifiqué si una G2 entrega alarmas de PLC a un runtime Unified [no verificado para G2]: con la G2, usa alarmas HMI alimentadas por bits, como en la primera parte de esta lección. ProDiag es solo S7-1500 (S87).
+> **Si usas S7-1200 G2:** la guía de migración de la G2 dice que sus instrucciones de alarma tienen "S7-1500 functionality" (S16), pero la página V21 de Unified solo admite alarmas de PLC desde S7-1500 y aclara que las S7-1200 no soportan la gestión central de alarmas (S57, S85). No se verificó si una G2 entrega alarmas de PLC a un runtime Unified [no verificado para G2]: con la G2, usa alarmas HMI alimentadas por bits, como en la primera parte de esta lección. ProDiag es solo S7-1500 (S87).
 
 ## Ejemplo en PLCSIM
 
-1. Configura en "HMI alarms": A01 y A03-A05 discretas sobre `alarms.word1` (bits 0, 2, 3 y 4), clase `Alarm`; analógica W01 "Nivel bajo del tanque" (`sts.levelLiters`, Less, clase `Warning`) y analógica A06 "Nivel alto del tanque" (Greater, clase `Alarm`).
+1. Configura en "HMI alarms": A01 y A03-A05 discretas sobre `alarms.word1` (bits 0, 2, 3 y 4), clase `Alarm`; analógica W01 "Nivel bajo del tanque" (`tank.sts.levelLiters`, Less, clase `Warning`) y analógica A06 "Nivel alto del tanque" (Greater, clase `Alarm`).
 2. En `Alarms` coloca el alarm control; en `Main`, el alarm indicator y la alarm line.
 3. Arranca la simulación (HMI primero, luego PLCSIM). Ejecuta `SEQ_00_Init`.
-4. **Atasco:** corre `SEQ_01_CicloNormal` sin la fila de `bottleAtFill` (caso 2 de L14). **Resultado esperado:** A01 llega (Incoming), el indicador cuenta 1, la alarm line la muestra. Acúsala en el alarm control: pasa a Incoming/acknowledged. Retira la condición y presiona Reset: pasa a saliente.
+4. **Atasco:** corre `SEQ_01_CicloNormal` sin la fila 9 (no retires la botella de la salida: `bottleAtExit` se queda en 1 con la banda en marcha). **Resultado esperado:** a los 10 s `FB_Conveyor` enclava `flt.jam`, la máquina va a `FAULT`, A01 llega (Incoming), el indicador cuenta 1 y la alarm line la muestra. Acúsala en el alarm control: pasa a Incoming/acknowledged. Retira la condición y presiona Reset: pasa a saliente.
 5. **Nivel:** en la SIM table baja `tankLevelRaw` hasta que el nivel escalado cruce el límite. **Resultado esperado:** llega W01; súbelo de nuevo y observa la salida.
 6. **Falla de módulo (alarma de PLC):** con `instAlarmIoFault` en `FB_Station`, "Central alarm management in the PLC" activa y "Automatic update" en la conexión, descarga PLC y HMI, y dispara el evento de diagnóstico de L16. **Resultado esperado:** la máquina va a `FAULT` y A02 aparece en el alarm control con el sello de tiempo de la PLC. **Si no aparece** en simulación, revisa idiomas y opciones de S85; si todo está bien y aun así no llega, anótalo en `ENTORNO.md` como límite de la simulación (no verificado) y deja A02 temporalmente como alarma HMI en el bit 1 reservado, documentando la desviación.
 7. Cambia el texto de A02 en el PLC, descarga solo la PLC y vuelve a disparar el evento. **Qué observar:** si el nuevo texto llega sin recargar la HMI (actualización automática, S85).
@@ -175,10 +176,10 @@ Entregable: catálogo `docs/alarmas.md` con la plantilla de abajo (mínimo 8 ala
 
 | ID | Texto para el operador | Clase | Tipo y disparo | Causa probable | Acción del operador | Reacción de la máquina |
 |---|---|---|---|---|---|---|
-| A01 | Atasco en llenado: la botella no llegó a posición en el tiempo esperado | Alarm | Discreta, `alarms.word1` bit 0 | Botella caída o sensor B2 sucio | Retirar botella, limpiar B2, Reset | `FAULT`, banda parada |
+| A01 | Atasco en la salida: hay una botella en B3 desde hace más de 10 s con la banda en marcha | Alarm | Discreta, `alarms.word1` bit 0 (`conveyor.flt.jam`) | Botella no retirada, caída en la salida o sensor B3 sucio | Retirar la botella, limpiar B3, Reset | `FAULT`, banda parada |
 | A02 | Falla en módulo de E/S | Alarm (clase del PLC) | Alarma de PLC, `instAlarmIoFault` (`Program_Alarm`) disparada por `DB_Diag.ioFault`; bit 1 de `alarms.word1` reservado | Cableado o módulo dañado | Llamar a mantenimiento | `FAULT` |
 | A03 | Paro de emergencia activado | Alarm | Discreta, bit 2 | Botón de emergencia o cadena abierta | Verificar causa, liberar, Reset | Salidas en estado seguro |
-| W01 | Nivel bajo del tanque | Warning | Analógica, `sts.levelLiters` Less | Falta producto | Rellenar tanque | Termina la botella en curso |
+| W01 | Nivel bajo del tanque | Warning | Analógica, `tank.sts.levelLiters` Less | Falta producto | Rellenar tanque | Termina la botella en curso |
 | … | | | | | | |
 
 Reglas del catálogo: texto que diga qué, dónde y qué hacer; un bit por alarma; clase según si para la máquina; acción ejecutable por el operador; origen único (HMI o PLC).

@@ -477,10 +477,13 @@ Unified Basic queda como alternativa económica. IP HMI:
 <code>lastFaultLaddr</code>, <code>faultCount</code> (L16).</li>
 <li><code>DB_Hmi</code>: <code>cmd.start</code>, <code>cmd.stop</code>,
 <code>cmd.reset</code> (la PLC los regresa a FALSE),
-<code>sts.state</code>, <code>sts.levelLiters</code>,
-<code>sts.bottleCount</code> (L17); <code>valveFill</code>,
-<code>valveTest</code> : <code>typeValve</code> (L18);
-<code>alarms.word1</code> (L19).</li>
+<code>sts.state</code>, <code>sts.faultActive</code>,
+<code>sts.bottleCount</code> (DInt, copia de <code>prodCounter</code>),
+<code>prodCounter</code> (L08); <code>conveyor</code>,
+<code>valveFill</code>, <code>capper</code>, <code>tank</code> (L09; el
+nivel está en <code>tank.sts.levelLiters</code>);
+<code>valveFill</code>, <code>valveTest</code> : <code>typeValve</code>
+(L18); <code>alarms.word1</code> (L19).</li>
 <li><code>typeValve</code> usa <code>sts.isOpen</code> en L18 (alinear
 con L09).</li>
 <li>Secuencias PLCSIM: <code>SEQ_00_Init</code>,

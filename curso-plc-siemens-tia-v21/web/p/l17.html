@@ -41,7 +41,7 @@ la pantalla.</p>
 licencias y dispositivos (S51, cap. 3.2). Extracto:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Licencia</th>
 <th>Unified PC</th>
 <th><strong>Unified Comfort Panels</strong></th>
@@ -51,7 +51,7 @@ licencias y dispositivos (S51, cap. 3.2). Extracto:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>WinCC Basic</td>
 <td>No</td>
 <td>No</td>
@@ -59,7 +59,7 @@ licencias y dispositivos (S51, cap. 3.2). Extracto:</p>
 <td>No</td>
 <td>Sí</td>
 </tr>
-<tr class="even">
+<tr>
 <td>WinCC Unified Basic ES</td>
 <td>No</td>
 <td>No</td>
@@ -67,7 +67,7 @@ licencias y dispositivos (S51, cap. 3.2). Extracto:</p>
 <td>No</td>
 <td>Sí</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>WinCC Comfort</td>
 <td>No</td>
 <td><strong>Sí</strong></td>
@@ -75,7 +75,7 @@ licencias y dispositivos (S51, cap. 3.2). Extracto:</p>
 <td>Sí</td>
 <td>Sí</td>
 </tr>
-<tr class="even">
+<tr>
 <td>WinCC Unified Comfort ES</td>
 <td>No</td>
 <td><strong>Sí</strong></td>
@@ -97,7 +97,7 @@ configurables con "SIMATIC WinCC Unified V18 software or higher" (S80,
 edición TIA V19, 11/2023). En el diálogo de agregar dispositivo elige el
 número de artículo del equipo que tendrías en el tablero; para el curso,
 6AV2128-3GB06-0AX1. Qué versión de dispositivo te ofrece el catálogo de
-tu V21 no lo verifiqué [no verificado en V21]: toma la más reciente que
+tu V21 no se verificó [no verificado en V21]: toma la más reciente que
 aparezca y anótala en <code>ENTORNO.md</code>.</p>
 <p>Por qué 7": es un tamaño típico de máquina pequeña, y Siemens indica
 que el recorte de montaje del MTP700 Unified Comfort es compatible con
@@ -121,11 +121,12 @@ sirven; los editores y objetos de Unified son distintos. La lección L19A
 trata Comfort y la practicarás completa con un TP700 Comfort.</p>
 </blockquote>
 <h2 id="la-interfaz-db_hmi">La interfaz: DB_Hmi</h2>
-<p>Ampliamos <code>DB_Hmi</code> (global, acceso optimizado). Si en L08
-ya definiste nombres, conserva los tuyos y ajusta el ejemplo:</p>
+<p><code>DB_Hmi</code> (global, acceso optimizado) ya tiene todo lo que
+la pantalla principal necesita desde L08, L09 y L12. Estos son los tags
+que liga esta lección:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Tag en <code>DB_Hmi</code></th>
 <th>Tipo</th>
 <th>Quién escribe</th>
@@ -133,62 +134,67 @@ ya definiste nombres, conserva los tuyos y ajusta el ejemplo:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>cmd.start</code></td>
 <td>Bool</td>
 <td>HMI pone 1, PLC lo regresa a 0</td>
 <td>Marcha desde pantalla</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>cmd.stop</code></td>
 <td>Bool</td>
 <td>HMI pone 1, PLC lo regresa a 0</td>
 <td>Paro desde pantalla</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>cmd.reset</code></td>
 <td>Bool</td>
 <td>HMI pone 1, PLC lo regresa a 0</td>
 <td>Reset de fallas</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>sts.state</code></td>
-<td>Int (o el tipo con valores con nombre de L10)</td>
+<td>Int</td>
 <td>PLC</td>
-<td>Estado de <code>FB_Station</code></td>
+<td>Estado de <code>FB_Station</code> (L10)</td>
 </tr>
-<tr class="odd">
-<td><code>sts.levelLiters</code></td>
+<tr>
+<td><code>sts.faultActive</code></td>
+<td>Bool</td>
+<td>PLC</td>
+<td>Hay una falla activa (L08)</td>
+</tr>
+<tr>
+<td><code>sts.bottleCount</code></td>
+<td>DInt</td>
+<td>PLC</td>
+<td>Botellas terminadas, copia de <code>prodCounter</code> (L08)</td>
+</tr>
+<tr>
+<td><code>tank.sts.levelLiters</code></td>
 <td>Real</td>
 <td>PLC</td>
-<td>Nivel escalado de <code>FB_Tank</code></td>
-</tr>
-<tr class="even">
-<td><code>sts.bottleCount</code></td>
-<td>UDInt</td>
-<td>PLC</td>
-<td>Botellas terminadas</td>
-</tr>
-<tr class="odd">
-<td><code>DB_Diag</code></td>
-<td>—</td>
-<td>PLC</td>
-<td>De L16</td>
+<td>Nivel escalado por <code>FB_Tank</code> (L12)</td>
 </tr>
 </tbody>
 </table></div>
 <p>Patrón de comando con borrado en la PLC: la HMI solo pone el bit en
-1; la PLC lo lee y lo regresa a 0 en el mismo ciclo. Así el bit no se
-queda pegado aunque se pierda la comunicación a la mitad de un clic.</p>
-<pre class="scl"><code>// En FB_Station, al inicio: leer y limpiar comandos de la HMI
-#tempStartReq := &quot;DB_Hmi&quot;.cmd.start OR #startPb;   // botón físico o pantalla
-&quot;DB_Hmi&quot;.cmd.start := FALSE;
-#tempStopReq := &quot;DB_Hmi&quot;.cmd.stop OR NOT #stopPb;   // stopPb es NC: 0 = paro
-&quot;DB_Hmi&quot;.cmd.stop := FALSE;</code></pre>
-<p>(Aquí <code>#startPb</code> y <code>#stopPb</code> son entradas del
-FB conectadas a los tags físicos; si tu <code>FB_Station</code> los lee
-de otra forma, mantén tu estructura. Lo importante es que el paro físico
-NC siga mandando aunque la HMI falle.)</p>
+1; la PLC lo lee y lo regresa a 0. Así el bit no se queda pegado aunque
+se pierda la comunicación a la mitad de un clic. El código de
+<code>FB_Station</code> de L10 ya lo hace, no tienes que agregar
+nada:</p>
+<ul>
+<li>En la región "Entradas y condiciones globales", los flancos de
+marcha y reset se toman de <code>"startPb" OR "DB_Hmi".cmd.start</code>
+y <code>"resetPb" OR "DB_Hmi".cmd.reset</code>, y el paro se enclava con
+<code>NOT "stopPb" OR "DB_Hmi".cmd.stop</code>.</li>
+<li>Al final del bloque, la región "Estado hacia la HMI y pulsos de
+comandos" pone <code>cmd.start</code>, <code>cmd.stop</code> y
+<code>cmd.reset</code> en FALSE.</li>
+</ul>
+<p>Lo importante es que el paro físico NC (<code>stopPb</code>) siga
+mandando aunque la HMI falle: entra por la misma condición, sin pasar
+por la pantalla.</p>
 <h2 id="conexión-tags-y-pantalla">Conexión, tags y pantalla</h2>
 <ol type="1">
 <li><strong>Agregar el panel.</strong> En el árbol del proyecto, "Add
@@ -212,12 +218,13 @@ no, ni la HMI ni PLCSIM los ven (S50, 8.20).</li>
 <li><strong>Pantalla <code>Main</code>.</strong> Coloca: un campo de
 texto o lista de textos con el estado (<code>sts.state</code>), botones
 "Marcha", "Paro" y "Reset", un campo de salida con
-<code>sts.levelLiters</code> y el contador de botellas. En cada botón,
-en "Events", usa <strong>"Click left mouse button"</strong> (nombre de
-evento verificado en V21, S58) para poner en 1 el tag del comando. La
-función exacta para escribir un tag desde el evento no la verifiqué en
-V21 [ruta no verificada en V21]: búscala en las funciones de sistema del
-evento o en las plantillas de código "HMIRuntime".</li>
+<code>tank.sts.levelLiters</code> y el contador de botellas
+(<code>sts.bottleCount</code>). En cada botón, en "Events", usa
+<strong>"Click left mouse button"</strong> (nombre de evento verificado
+en V21, S58) para poner en 1 el tag del comando. La función exacta para
+escribir un tag desde el evento no se verificó en V21 [ruta no
+verificada en V21]: búscala en las funciones de sistema del evento o en
+las plantillas de código "HMIRuntime".</li>
 <li><strong>Usuario.</strong> Configura al menos un usuario en el editor
 de usuarios y roles: la simulación lo exige para entrar al runtime
 (S06).</li>
@@ -281,7 +288,8 @@ legibilidad).</li>
 <li>Presiona "Marcha" en el navegador. <strong>Qué observar</strong> en
 una tabla de observación: <code>"DB_Hmi".cmd.start</code> dura un ciclo
 en 1 y regresa a 0; <code>sts.state</code> pasa a
-<code>WAIT_BOTTLE</code> (10) y <code>conveyorRun</code> = 1.</li>
+<code>WAIT_BOTTLE</code> (10) y <code>conveyorRun</code> = 1 tras el
+retardo de arranque de 2 s.</li>
 <li>En la SIM table pon <code>stopPb</code> = 0 (paro físico).
 <strong>Resultado esperado:</strong> la máquina para aunque la HMI no
 haya hecho nada.</li>
@@ -400,66 +408,66 @@ editores y los nombres de eventos.</li>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Afirmación / ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Tabla de licencias y dispositivos (WinCC Comfort / Unified Comfort
 ES → Unified Comfort Panels)</td>
 <td>Verificado en V21</td>
 <td>S51</td>
 </tr>
-<tr class="even">
+<tr>
 <td>MTP700 Unified Comfort: 6AV2128-3GB06-0AX1 / -0AX0 / 3GB36-0AX1,
 WinCC Unified V18 o superior</td>
 <td>Verificado en manual de servicio TIA V19 (11/2023), no en catálogo
 V21</td>
 <td>S80</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Recorte de montaje MTP700 Unified Comfort compatible con TP700
 Comfort</td>
 <td>Verificado (manual TIA V19)</td>
 <td>S80</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Versión de dispositivo del MTP700 Unified Comfort que ofrece el
 catálogo V21</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Requisitos, arranque, orden, <code>https://localhost</code>,
 detención y modo demo de la simulación Unified (Unified Comfort Panel y
 Unified PC)</td>
 <td>Verificado en V21 [fuente única, oficial]</td>
 <td>S06</td>
 </tr>
-<tr class="even">
+<tr>
 <td>MTP700 Unified Basic (alternativa): artículo y límites</td>
 <td>[verificado en V20, pendiente confirmar en V21]</td>
 <td>S52</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Orden recomendado por PLCSIM con varias PLC</td>
 <td>Verificado en V21; conflicto con S06 documentado</td>
 <td>S50 8.22</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Editor "HMI tags" y campo "Connection"</td>
 <td>Verificado en V21</td>
 <td>S58</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Evento "Click left mouse button"</td>
 <td>Verificado en V21</td>
 <td>S58</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Add new device &gt; MTP700 Unified Comfort; conexión en Devices
 &amp; networks; función para escribir tag desde evento</td>
 <td>[ruta no verificada en V21]</td>
@@ -470,7 +478,7 @@ Unified PC)</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -478,7 +486,7 @@ Unified PC)</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>S51</td>
 <td>Siemens AG</td>
 <td>Installation, Programming and Operating Manual, TIA Portal V21 (cap.
@@ -486,7 +494,7 @@ Unified PC)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/774/109989774/att_1350725/v1/Install_STEP7_WinCC_V21_enUS.pdf">https://cache.industry.siemens.com/dl/files/774/109989774/att_1350725/v1/Install_STEP7_WinCC_V21_enUS.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S80</td>
 <td>Siemens AG</td>
 <td>SIMATIC HMI Unified Comfort Panels, Operating Instructions, TIA V19
@@ -495,7 +503,7 @@ de montaje)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/164/109826164/att_1161674/v1/HWUnifiedComfortPanelsenUS_en-US.pdf">https://cache.industry.siemens.com/dl/files/164/109826164/att_1161674/v1/HWUnifiedComfortPanelsenUS_en-US.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S52</td>
 <td>Siemens AG</td>
 <td>Bediengeräte Unified Basic Panels, Betriebsanleitung TIA V20
@@ -503,21 +511,21 @@ href="https://cache.industry.siemens.com/dl/files/164/109826164/att_1161674/v1/H
 <td><a
 href="https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf">https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S06</td>
 <td>Siemens AG</td>
 <td>Simulating a project (RT Unified), WinCC Unified V21</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S50</td>
 <td>Siemens AG</td>
 <td>S7-PLCSIM online help V21 (cap. 8)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S58</td>
 <td>Siemens AG</td>
 <td>WinCC Unified V21: Configuring screens (faceplates, Using a PLC user
@@ -527,14 +535,14 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/
 ; <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/triggering-events-rt-unified/example-configure-the-system-function-screen-change-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/triggering-events-rt-unified/example-configure-the-system-function-screen-change-rt-unified</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H05</td>
 <td>Hegamurl</td>
 <td>TIA Portal: HMI/TP Integration</td>
 <td><a
 href="https://www.youtube.com/watch?v=cUN7lic-1hE">https://www.youtube.com/watch?v=cUN7lic-1hE</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17), caps. 9 y
