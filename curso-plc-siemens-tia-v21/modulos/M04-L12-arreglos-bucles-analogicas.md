@@ -87,7 +87,7 @@ Fuente: S46, "NORM_X" y "SCALE_X". Detalles que muerden:
 - En SCL estas instrucciones no generan EN/ENO automáticamente (S46). Si `MIN >= MAX`, ENO es 0 y el resultado no es confiable; valida los parámetros tú mismo.
 - NORM_X no limita: un valor crudo de 30000 da más de 1.0. Detecta el fuera de rango y limita.
 
-Ejemplo adaptado a la estación: con 0-20 mA → 0..27648 y un tanque de 200 L, un crudo de 13824 equivale a 100 L. El manual de procesamiento analógico del S7-1500 usa un ejemplo parecido: un tanque de 500 L medido con un rango bipolar de ±10 V (S49).
+Ejemplo adaptado a la estación: el canal del nivel está en 4-20 mA (L03), cuyo rango nominal también es 0..27648 (0 = 4 mA, 27648 = 20 mA). Con un tanque de 200 L, un crudo de 13824 (12 mA) equivale a 100 L. El manual de procesamiento analógico del S7-1500 usa un ejemplo parecido: un tanque de 500 L medido con un rango bipolar de ±10 V (S49).
 
 ## `FC_ScaleAnalog`
 
@@ -229,7 +229,7 @@ Notas de diseño:
 | `tankLevelRaw` | `levelLiters` esperado (200 L) | `levelPct` | Banderas |
 |---|---|---|---|
 | 0 | 0.0 | 0 % | `low` = 1 |
-| 2765 | 20.0 | 10 % | `low` = 1 (en el límite) |
+| 2764 | ≈20.0 (19.99) | ≈10 % (9.997 %) | `low` = 1 (justo debajo del límite de 10 %) |
 | 13824 | 100.0 | 50 % | ninguna |
 | 26000 | ≈188.1 | ≈94 % | `high` = 1 |
 | 27648 | 200.0 | 100 % | `high` = 1 |
@@ -250,7 +250,7 @@ Entregable que hace crecer `EstacionLlenado`:
    - Actualiza la tabla de salidas y el diagrama de `docs/maquina-de-estados.md`.
 3. **Historial de las últimas botellas.**
    - Crea el UDT `typeBottleRecord`: `bottleNo` (DInt), `fillTimeActual` (Time), `tankLevelLiters` (Real).
-   - En una tabla de tags nueva `GlobalConstants`, pestaña "User constants" (S45, "Declaring global constants"), declara `HISTORY_UPPER` (Int) = 9.
+   - En una tabla de tags nueva `GlobalConstants`, pestaña "User constants" (S45, "Declaring global constants"), declara `HISTORY_UPPER` (DInt) = 9. Es DInt para que coincida con el tipo del contador `tempI` del FOR y no mezcles tipos.
    - Crea el DB global `DB_History` (optimizado, no retentivo) con `records : Array[0.."HISTORY_UPPER"] of "typeBottleRecord"`.
    - En `FB_Station`, en la transición RELEASE → WAIT_BOTTLE (donde ya incrementas `"DB_Hmi".prodCounter`), desplaza el historial y escribe el registro nuevo en la posición 0:
 

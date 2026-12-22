@@ -290,9 +290,9 @@ Valores iniciales: `eStopOk` = 1, `stopPb` = 1 (NC sin presionar), `autoSel` = 1
 | 2 | Pulso en `startPb` | 10 WAIT_BOTTLE | banda 1 tras 2 s (retardo de `FB_Conveyor`) |
 | 3 | `bottleAtFill` = 1 | 20 POSITION | banda 0 |
 | 4 | Esperar 0.5 s | 30 FILL | válvula 1 |
-| 5 | Esperar 3 s | 40 CAP | válvula 0, `capperExtend` 1 |
+| 5 | Esperar `fillTime` de la receta (3 s por defecto; 4 s si en L08 guardaste ese ajuste como valor de arranque) | 40 CAP | válvula 0, `capperExtend` 1 |
 | 6 | `capperUp` = 0, luego `capperDown` = 1 | 40 CAP | `capperExtend` 0 (ya llegó abajo) |
-| 7 | `capperDown` = 0, luego `capperUp` = 1 | 50 RELEASE | stopper 0, banda 1 |
+| 7 | `capperDown` = 0, luego `capperUp` = 1 | 50 RELEASE | stopper 0 de inmediato; banda 1 tras su retardo de 2 s |
 | 8 | `bottleAtFill` = 0, `bottleAtExit` = 1 | 10 WAIT_BOTTLE | `sts.bottleCount` +1; stopper 1 |
 | 9 | `bottleAtExit` = 0 | 10 | Botella retirada de la salida |
 

@@ -46,30 +46,30 @@ hasta seis dimensiones (S48).</p>
 <p>Cómo definir los límites (S48):</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Límite definido con</th>
 <th>En un DB global o tabla de tags</th>
 <th>En la interfaz de un bloque</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Números fijos</td>
 <td>Sí</td>
 <td>Sí</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Constantes globales (pestaña "User constants" de una tabla de
 tags)</td>
 <td>Sí</td>
 <td>Sí</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Constantes locales del bloque</td>
 <td><strong>No</strong></td>
 <td>Sí</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Límites variables <code>ARRAY[*]</code></td>
 <td>No</td>
 <td>Sí (en FB solo en InOut)</td>
@@ -97,7 +97,7 @@ recalcular índices.</li>
 <h2 id="bucles">Bucles</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Bucle</th>
 <th>Termina cuando</th>
 <th>Se ejecuta al menos una vez</th>
@@ -105,19 +105,19 @@ recalcular índices.</li>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>FOR i := a TO b BY c DO</code></td>
 <td>El contador recorrió el rango</td>
 <td>No si el rango está vacío</td>
 <td>Recorrer un arreglo de tamaño conocido</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>WHILE cond DO</code></td>
 <td><code>cond</code> es falsa (se revisa antes)</td>
 <td>No</td>
 <td>Rara vez en PLC; búsquedas con condición de salida segura</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>REPEAT ... UNTIL cond</code></td>
 <td><code>cond</code> es verdadera (se revisa al final)</td>
 <td>Sí</td>
@@ -182,7 +182,7 @@ analog values").</p>
 </blockquote>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Instrucción</th>
 <th>Fórmula</th>
 <th>Entrada</th>
@@ -190,13 +190,13 @@ analog values").</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>NORM_X</code></td>
 <td><code>OUT = (VALUE − MIN) / (MAX − MIN)</code></td>
 <td>Entero o real crudo</td>
 <td>Real 0.0-1.0 (tipo por defecto REAL)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>SCALE_X</code></td>
 <td><code>OUT = VALUE × (MAX − MIN) + MIN</code></td>
 <td>Real 0.0-1.0</td>
@@ -215,10 +215,11 @@ valida los parámetros tú mismo.</li>
 <li>NORM_X no limita: un valor crudo de 30000 da más de 1.0. Detecta el
 fuera de rango y limita.</li>
 </ul>
-<p>Ejemplo adaptado a la estación: con 0-20 mA → 0..27648 y un tanque de
-200 L, un crudo de 13824 equivale a 100 L. El manual de procesamiento
-analógico del S7-1500 usa un ejemplo parecido: un tanque de 500 L medido
-con un rango bipolar de ±10 V (S49).</p>
+<p>Ejemplo adaptado a la estación: el canal del nivel está en 4-20 mA
+(L03), cuyo rango nominal también es 0..27648 (0 = 4 mA, 27648 = 20 mA).
+Con un tanque de 200 L, un crudo de 13824 (12 mA) equivale a 100 L. El
+manual de procesamiento analógico del S7-1500 usa un ejemplo parecido:
+un tanque de 500 L medido con un rango bipolar de ±10 V (S49).</p>
 <h2 id="fc_scaleanalog"><code>FC_ScaleAnalog</code></h2>
 <p>Función sin memoria: mismas entradas, mismo resultado. Devuelve el
 valor escalado como valor de función (en SCL, el valor de función se
@@ -226,39 +227,39 @@ llama igual que la FC, S46 "Calling functions"; S45 "Block declaration
 and return value").</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Nombre</th>
 <th>Tipo</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Input</td>
 <td><code>rawValue</code></td>
 <td>Int</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Input</td>
 <td><code>rawMin</code>, <code>rawMax</code></td>
 <td>Int</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Input</td>
 <td><code>engMin</code>, <code>engMax</code></td>
 <td>Real</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Output</td>
 <td><code>outOfRange</code></td>
 <td>Bool</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Temp</td>
 <td><code>tempNorm</code></td>
 <td>Real</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Return</td>
 <td>(valor de función)</td>
 <td>Real</td>
@@ -293,7 +294,7 @@ FB. Se llama como multiinstancia <code>instTank</code> desde
 <code>FB_Station</code>.</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Nombre</th>
 <th>Tipo</th>
@@ -301,73 +302,73 @@ FB. Se llama como multiinstancia <code>instTank</code> desde
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Input</td>
 <td><code>rawValue</code></td>
 <td>Int</td>
 <td>Valor crudo del transmisor</td>
 </tr>
-<tr class="even">
+<tr>
 <td>InOut</td>
 <td><code>tank</code></td>
 <td><code>"typeTank"</code></td>
 <td>Estructura de L09</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Constant</td>
 <td><code>AVG_SAMPLES</code></td>
 <td>DInt</td>
 <td>10</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Constant</td>
 <td><code>AVG_UPPER</code></td>
 <td>DInt</td>
 <td>9 (= AVG_SAMPLES − 1)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Constant</td>
 <td><code>SAMPLE_TIME</code></td>
 <td>Time</td>
 <td>T#100MS</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Static</td>
 <td><code>statSamples</code></td>
 <td>Array[0..AVG_UPPER] of Real</td>
 <td>Buffer circular</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Static</td>
 <td><code>statIndex</code></td>
 <td>DInt</td>
 <td>Siguiente posición a escribir</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Static</td>
 <td><code>statFilled</code></td>
 <td>Bool</td>
 <td>El buffer ya tiene AVG_SAMPLES muestras</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Static</td>
 <td><code>instSampleTimer</code></td>
 <td>TON_TIME</td>
 <td>Base de tiempo de muestreo</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Temp</td>
 <td><code>tempLiters</code>, <code>tempSum</code></td>
 <td>Real</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Temp</td>
 <td><code>tempOutOfRange</code></td>
 <td>Bool</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Temp</td>
 <td><code>tempI</code></td>
 <td>DInt</td>
@@ -461,7 +462,7 @@ observación pon <code>"tankLevelRaw"</code>,
 </ol>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th><code>tankLevelRaw</code></th>
 <th><code>levelLiters</code> esperado (200 L)</th>
 <th><code>levelPct</code></th>
@@ -469,43 +470,43 @@ observación pon <code>"tankLevelRaw"</code>,
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>0</td>
 <td>0.0</td>
 <td>0 %</td>
 <td><code>low</code> = 1</td>
 </tr>
-<tr class="even">
-<td>2765</td>
-<td>20.0</td>
-<td>10 %</td>
-<td><code>low</code> = 1 (en el límite)</td>
+<tr>
+<td>2764</td>
+<td>≈20.0 (19.99)</td>
+<td>≈10 % (9.997 %)</td>
+<td><code>low</code> = 1 (justo debajo del límite de 10 %)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>13824</td>
 <td>100.0</td>
 <td>50 %</td>
 <td>ninguna</td>
 </tr>
-<tr class="even">
+<tr>
 <td>26000</td>
 <td>≈188.1</td>
 <td>≈94 %</td>
 <td><code>high</code> = 1</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>27648</td>
 <td>200.0</td>
 <td>100 %</td>
 <td><code>high</code> = 1</td>
 </tr>
-<tr class="even">
+<tr>
 <td>30000</td>
 <td>200.0 (limitado)</td>
 <td>100 %</td>
 <td><code>flt.sensorRange</code> = 1, <code>sts.fault</code> = 1</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>−100</td>
 <td>0.0 (limitado)</td>
 <td>0 %</td>
@@ -545,7 +546,8 @@ estación espera en POSITION).</li>
 (Real).</li>
 <li>En una tabla de tags nueva <code>GlobalConstants</code>, pestaña
 "User constants" (S45, "Declaring global constants"), declara
-<code>HISTORY_UPPER</code> (Int) = 9.</li>
+<code>HISTORY_UPPER</code> (DInt) = 9. Es DInt para que coincida con el
+tipo del contador <code>tempI</code> del FOR y no mezcles tipos.</li>
 <li>Crea el DB global <code>DB_History</code> (optimizado, no retentivo)
 con
 <code>records : Array[0.."HISTORY_UPPER"] of "typeBottleRecord"</code>.</li>
@@ -573,63 +575,63 @@ orden.</p>
 <h2 id="errores-comunes">Errores comunes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Error</th>
 <th>Consecuencia</th>
 <th>Corrección</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Índice fuera de rango (<code>records[10]</code> en un
 <code>Array[0..9]</code>)</td>
 <td>Error de acceso en tiempo de ejecución registrado por la CPU
 (L16)</td>
 <td>Límite superior como constante; FOR hasta esa constante</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Recorrer <code>0 TO HISTORY_UPPER</code> al desplazar</td>
 <td>Copias el mismo registro en todo el arreglo</td>
 <td>Recorrer hacia atrás (<code>BY -1</code>)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Modificar el contador del FOR</td>
 <td>Error de compilación</td>
 <td>Usar EXIT o WHILE con condición segura</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>WHILE</code> esperando un sensor</td>
 <td>Ciclo eterno, error de tiempo de ciclo</td>
 <td>Esperar con estados (L10)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>FOR largo sin necesidad</td>
 <td>Tiempo de ciclo alto</td>
 <td>Buffer circular; procesar pocos elementos por ciclo</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>SCALE_X</code> sin <code>_REAL</code></td>
 <td>Litros redondeados a entero</td>
 <td><code>SCALE_X_REAL</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Confundir rango crudo con unidades</td>
 <td><code>levelLiters</code> en "27648 litros"</td>
 <td>Parámetros <code>rawMin/rawMax</code> y <code>engMin/engMax</code>
 explícitos</td>
 </tr>
-<tr class="even">
+<tr>
 <td>División entre cero (<code>capacityLiters</code> = 0,
 <code>rawMax</code> = <code>rawMin</code>)</td>
 <td>Resultado inválido</td>
 <td>Validar antes de dividir</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Sin detección de fuera de rango</td>
 <td>Un cable roto se lee como "tanque vacío"</td>
 <td><code>outOfRange</code> → falla enclavada</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Promediar ciclos de scan consecutivos</td>
 <td>Filtro inútil</td>
 <td>Muestrear a tiempo fijo</td>
@@ -640,52 +642,52 @@ explícitos</td>
 entrada analógica lista para producción</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>#</th>
 <th>Verificación</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>1</td>
 <td>Tipo de señal y rango del módulo documentados en la lista de E/S
 (0-20 mA, 4-20 mA, 0-10 V)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>2</td>
 <td><code>rawMin</code>/<code>rawMax</code> según la tabla de
 representación del módulo, no "a ojo"</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>3</td>
 <td>Unidades de ingeniería y su rango en parámetros, con comentario</td>
 </tr>
-<tr class="even">
+<tr>
 <td>4</td>
 <td>Escalamiento con NORM_X + <code>SCALE_X_REAL</code> en un bloque
 reutilizable</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>5</td>
 <td>Detección de fuera de rango → falla enclavada con reset</td>
 </tr>
-<tr class="even">
+<tr>
 <td>6</td>
 <td>Resultado limitado al rango válido</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>7</td>
 <td>Filtro (promedio o similar) con tiempo de muestreo definido</td>
 </tr>
-<tr class="even">
+<tr>
 <td>8</td>
 <td>Alarmas de límite con histéresis</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>9</td>
 <td>Prueba en PLCSIM con 0 %, 50 %, 100 %, sobrerrango y subrango</td>
 </tr>
-<tr class="even">
+<tr>
 <td>10</td>
 <td>Valores probados anotados en la documentación de pruebas (L22)</td>
 </tr>
@@ -759,8 +761,11 @@ dependen del módulo; consulta su tabla de representación.</li>
 págs. 376-380 (serialización). Bee no tiene un capítulo dedicado a
 escalamiento analógico. En el PDF, suma 17.</li>
 <li><strong>Hegamurl</strong>: H22 "Analog Processing / NORM_X and
-SCALE_X" (aprox. 02:11-02:38 configurar el módulo y el canal analógico; 09:28-10:06 rango del valor analógico (27648); 15:47-15:56 escalado (SCALE)) [minutos aproximados: el subtítulo automático del video está mal reconocido] (V15/V16, incluye visualización en HMI);
-H07, 04:27 (uso de arreglos).</li>
+SCALE_X" (aprox. 02:11-02:38 configurar el módulo y el canal analógico;
+09:28-10:06 rango del valor analógico (27648); 15:47-15:56 escalado
+(SCALE)) [minutos aproximados: el subtítulo automático del video está
+mal reconocido] (V15/V16, incluye visualización en HMI); H07, 04:27 (uso
+de arreglos).</li>
 <li><strong>Siemens</strong>: Programming Guideline (S09), 3.6.2 y
 3.10.5-3.10.8; función de procesamiento analógico de la colección de
 manuales S7-1500 (S49), "Representation of analog values" y "Scaling
@@ -774,49 +779,49 @@ significa que la ruta o el comportamiento se leyó en la documentación
 verificaron en la documentación del G2 indicada.</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Afirmación o ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>ARRAY: límites, hasta 6 dimensiones, constantes locales solo en
 interfaz de bloque, globales en DB</td>
 <td>Verificado en V21</td>
 <td>S48</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>ARRAY[*]</code> en S7-1500 desde FW 2.0 y S7-1200 desde FW
 4.2; en FB solo en InOut</td>
 <td>Verificado en V21</td>
 <td>S48</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>FOR: contador no modificable (error de sintaxis), contador en Temp,
 límites por tipo, sin mezclar con/sin signo</td>
 <td>Verificado en V21</td>
 <td>S46</td>
 </tr>
-<tr class="even">
+<tr>
 <td>FOR hacia atrás con BY; WHILE/REPEAT; DINT como índice</td>
 <td>Guía 2018</td>
 <td>S09</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>NORM_X y SCALE_X: fórmulas, tipo por defecto (REAL / INT), sufijo de
 tipo, sin EN/ENO automático en SCL</td>
 <td>Verificado en V21</td>
 <td>S46</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Valor de función con el mismo nombre de la FC; llamada en
 expresión</td>
 <td>Verificado en V21</td>
 <td>S46 ("Calling functions"); S45</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Representación analógica S7-1500: 16 bits con signo; unipolar
 0..27648, sobrerrango 27649..32511, desbordamiento 32767, subrango
 −1..−4864, subdesbordamiento −32768; bipolar ±27648; ejemplo de
@@ -824,30 +829,30 @@ escalamiento con tanque de 500 L</td>
 <td>Verificado en la colección de manuales S7-1500/ET 200MP V21</td>
 <td>S49</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Número de artículo del módulo AI del S7-1500</td>
 <td>No se fija aquí: lo define L03</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>G2: 1214C sin entradas analógicas; SM 1231 AI 8 6ES7231-4HF50-0XB0;
 mismos rangos; normalizar y luego escalar (recuadro)</td>
 <td>Verificado en manual G2 (colección V20)</td>
 <td>S47; S31</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Pestaña "User constants" de una tabla de tags para constantes
 globales</td>
 <td>Verificado en V21</td>
 <td>S45</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Reacción exacta de la CPU ante un índice fuera de rango o exceso de
 tiempo de ciclo</td>
 <td>No verificado en V21; se remite a L16</td>
 <td>S09 (S7-1200/1500 en 2018)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>LIMIT</code> y <code>DINT_TO_REAL</code> en SCL</td>
 <td>Instrucciones estándar; no se leyó su página</td>
 <td>—</td>
@@ -857,7 +862,7 @@ tiempo de ciclo</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -865,21 +870,21 @@ tiempo de ciclo</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500, V1.6</td>
 <td><a
 href="https://support.industry.siemens.com/cs/ww/en/view/81318674">https://support.industry.siemens.com/cs/ww/en/view/81318674</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S10</td>
 <td>Siemens AG</td>
 <td>Programming Styleguide for S7-1200/S7-1500, V1.1</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S45</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Declaring global constants; Block declaration and return
@@ -887,7 +892,7 @@ value</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-plc-tags/declaring-global-constants/declaring-global-constants">https://docs.tia.siemens.cloud/r/en-us/v21/declaring-plc-tags/declaring-global-constants/declaring-global-constants</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S46</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: SCL — FOR, NORM_X, SCALE_X; Calling functions</td>
@@ -898,7 +903,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/
 · <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/scale_x-scale-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/scl-s7-1200-s7-1500-s7-1200-g2/conversion-operations-s7-1200-s7-1500-s7-1200-g2/scale_x-scale-s7-1200-s7-1500-s7-1200-g2</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S49</td>
 <td>Siemens AG</td>
 <td>Manual Collection S7-1500/ET 200MP (V21): Analog value processing —
@@ -911,7 +916,7 @@ href="https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collectio
 · <a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/comprehensive-information/i/o-function-manuals/analog-value-processing/what-you-should-know-about-analog-technology/scaling-analog-values">https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/comprehensive-information/i/o-function-manuals/analog-value-processing/what-you-should-know-about-analog-technology/scaling-analog-values</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S31</td>
 <td>Siemens AG</td>
 <td>S7-1200 G2 Programmable Logic Controller, System Manual V1.0 01/2025
@@ -919,7 +924,7 @@ href="https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collectio
 <td><a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/general-technical-specifications">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/general-technical-specifications</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S47</td>
 <td>Siemens AG</td>
 <td>S7-1200 G2 manual collection V20: Processing of analog values; CPU
@@ -929,28 +934,28 @@ href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus
 · <a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/cpu-1214c/general-specifications-and-features">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/cpu-1214c/general-specifications-and-features</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S48</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Basic information on ARRAY</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/data-types/array/basic-information-on-array">https://docs.tia.siemens.cloud/r/en-us/v21/data-types/array/basic-information-on-array</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H07</td>
 <td>Hegamurl</td>
 <td>TIA Portal: IF THEN ELSE ELSIF in SCL</td>
 <td><a
 href="https://www.youtube.com/watch?v=kc4BmLucoXw">https://www.youtube.com/watch?v=kc4BmLucoXw</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>H22</td>
 <td>Hegamurl</td>
 <td>TIA Portal: Analog Processing / NORM_X and SCALE_X</td>
 <td><a
 href="https://www.youtube.com/watch?v=bSKgQRJbZ6g">https://www.youtube.com/watch?v=bSKgQRJbZ6g</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17, 2022)</td>

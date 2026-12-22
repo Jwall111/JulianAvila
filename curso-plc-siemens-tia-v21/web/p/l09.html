@@ -54,35 +54,35 @@ S09, 3.6.4).</p>
 <h2 id="struct-o-plc-data-type">Struct o PLC data type</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th></th>
 <th>Struct anónima</th>
 <th>PLC data type (UDT)</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Dónde se define</td>
 <td>En el tag que la usa</td>
 <td>En "PLC data types", una vez para todo el proyecto</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Si cambia</td>
 <td>Hay que cambiar cada copia</td>
 <td>Se actualizan todas las ubicaciones de uso</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Compatible con otra estructura igual</td>
 <td>No, aunque tenga los mismos campos</td>
 <td>Sí, si es el mismo UDT</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Rendimiento</td>
 <td>La CPU revisa los tipos de cada componente en tiempo de
 ejecución</td>
 <td>Mejor</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Memoria</td>
 <td>Cada Struct anónima es un objeto aparte que se carga en la CPU</td>
 <td>Una descripción compartida</td>
@@ -117,7 +117,7 @@ librería entre familias de CPU (L13).</p>
 estándar</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Quién escribe</th>
 <th>Quién lee</th>
@@ -126,28 +126,28 @@ estándar</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>cmd</code></td>
 <td>La secuencia (<code>FB_Station</code>) y la HMI</td>
 <td>El FB del equipo</td>
 <td>Pedidos: automático, manual, reset</td>
 <td>No</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>sts</code></td>
 <td>Solo el FB del equipo</td>
 <td>Secuencia, HMI</td>
 <td>Estado real: abierto, en marcha, manual, falla</td>
 <td>No</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>par</code></td>
 <td>HMI o ingeniería</td>
 <td>El FB del equipo</td>
 <td>Tiempos de supervisión, retardos, límites</td>
 <td>Ajustes: ver nota</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>flt</code></td>
 <td>Solo el FB del equipo (lo borra el reset)</td>
 <td>Secuencia, HMI, alarmas (L19)</td>
@@ -188,7 +188,7 @@ máquina real se ajustan.</p>
 <p><strong><code>typeConveyor</code></strong></p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Campo</th>
 <th>Tipo</th>
@@ -197,70 +197,70 @@ máquina real se ajustan.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>cmd</td>
 <td><code>autoRun</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Marcha pedida por la secuencia</td>
 </tr>
-<tr class="even">
+<tr>
 <td>cmd</td>
 <td><code>manMode</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>1 = obedece <code>manRun</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>cmd</td>
 <td><code>manRun</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Marcha manual (HMI)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>cmd</td>
 <td><code>reset</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Borra fallas</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>running</code></td>
 <td>Bool</td>
 <td></td>
 <td>Mando al motor activo</td>
 </tr>
-<tr class="even">
+<tr>
 <td>sts</td>
 <td><code>manual</code></td>
 <td>Bool</td>
 <td></td>
 <td>En modo manual</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>fault</code></td>
 <td>Bool</td>
 <td></td>
 <td>Alguna falla activa</td>
 </tr>
-<tr class="even">
+<tr>
 <td>par</td>
 <td><code>startDelay</code></td>
 <td>Time</td>
 <td>T#2S</td>
 <td>Retardo de arranque</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>par</td>
 <td><code>jamTime</code></td>
 <td>Time</td>
 <td>T#10S</td>
 <td>Tiempo máximo con el sensor de atasco ocupado</td>
 </tr>
-<tr class="even">
+<tr>
 <td>flt</td>
 <td><code>jam</code></td>
 <td>Bool</td>
@@ -272,7 +272,7 @@ máquina real se ajustan.</p>
 <p><strong><code>typeValve</code></strong></p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Campo</th>
 <th>Tipo</th>
@@ -281,63 +281,63 @@ máquina real se ajustan.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>cmd</td>
 <td><code>autoOpen</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Apertura pedida por la secuencia</td>
 </tr>
-<tr class="even">
+<tr>
 <td>cmd</td>
 <td><code>manMode</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>1 = obedece <code>manOpen</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>cmd</td>
 <td><code>manOpen</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Apertura manual (HMI)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>cmd</td>
 <td><code>reset</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Borra fallas</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>isOpen</code></td>
 <td>Bool</td>
 <td></td>
 <td>Mando de apertura activo</td>
 </tr>
-<tr class="even">
+<tr>
 <td>sts</td>
 <td><code>manual</code></td>
 <td>Bool</td>
 <td></td>
 <td>En modo manual</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>fault</code></td>
 <td>Bool</td>
 <td></td>
 <td>Alguna falla activa</td>
 </tr>
-<tr class="even">
+<tr>
 <td>par</td>
 <td><code>maxOpenTime</code></td>
 <td>Time</td>
 <td>T#10S</td>
 <td>Supervisión contra sobrellenado</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>flt</td>
 <td><code>openTooLong</code></td>
 <td>Bool</td>
@@ -350,7 +350,7 @@ máquina real se ajustan.</p>
 con dos finales de carrera)</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Campo</th>
 <th>Tipo</th>
@@ -359,91 +359,91 @@ con dos finales de carrera)</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>cmd</td>
 <td><code>autoExtend</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Extender (bajar) pedido por la secuencia</td>
 </tr>
-<tr class="even">
+<tr>
 <td>cmd</td>
 <td><code>manMode</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>1 = obedece <code>manExtend</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>cmd</td>
 <td><code>manExtend</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Extender manual (HMI)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>cmd</td>
 <td><code>reset</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Borra fallas</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>extended</code></td>
 <td>Bool</td>
 <td></td>
 <td>En final de carrera extendido (abajo)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>sts</td>
 <td><code>retracted</code></td>
 <td>Bool</td>
 <td></td>
 <td>En final de carrera retraído (arriba)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>moving</code></td>
 <td>Bool</td>
 <td></td>
 <td>Entre finales de carrera</td>
 </tr>
-<tr class="even">
+<tr>
 <td>sts</td>
 <td><code>manual</code></td>
 <td>Bool</td>
 <td></td>
 <td>En modo manual</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>fault</code></td>
 <td>Bool</td>
 <td></td>
 <td>Alguna falla activa</td>
 </tr>
-<tr class="even">
+<tr>
 <td>par</td>
 <td><code>moveTimeout</code></td>
 <td>Time</td>
 <td>T#3S</td>
 <td>Tiempo máximo de carrera</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>flt</td>
 <td><code>extendTimeout</code></td>
 <td>Bool</td>
 <td></td>
 <td>No llegó abajo a tiempo</td>
 </tr>
-<tr class="even">
+<tr>
 <td>flt</td>
 <td><code>retractTimeout</code></td>
 <td>Bool</td>
 <td></td>
 <td>No llegó arriba a tiempo</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>flt</td>
 <td><code>sensorConflict</code></td>
 <td>Bool</td>
@@ -456,7 +456,7 @@ con dos finales de carrera)</p>
 en L12)</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Campo</th>
 <th>Tipo</th>
@@ -465,91 +465,91 @@ en L12)</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>cmd</td>
 <td><code>reset</code></td>
 <td>Bool</td>
 <td>FALSE</td>
 <td>Borra fallas</td>
 </tr>
-<tr class="even">
+<tr>
 <td>sts</td>
 <td><code>levelLiters</code></td>
 <td>Real</td>
 <td></td>
 <td>Nivel en litros (promediado)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>levelPct</code></td>
 <td>Real</td>
 <td></td>
 <td>Nivel en % de capacidad</td>
 </tr>
-<tr class="even">
+<tr>
 <td>sts</td>
 <td><code>low</code></td>
 <td>Bool</td>
 <td></td>
 <td>Nivel bajo</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>sts</td>
 <td><code>high</code></td>
 <td>Bool</td>
 <td></td>
 <td>Nivel alto</td>
 </tr>
-<tr class="even">
+<tr>
 <td>sts</td>
 <td><code>fault</code></td>
 <td>Bool</td>
 <td></td>
 <td>Alguna falla activa</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>par</td>
 <td><code>rawMin</code></td>
 <td>Int</td>
 <td>0</td>
 <td>Valor crudo a 0 % (rango nominal del módulo)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>par</td>
 <td><code>rawMax</code></td>
 <td>Int</td>
 <td>27648</td>
 <td>Valor crudo a 100 % (L12 explica el 27648)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>par</td>
 <td><code>capacityLiters</code></td>
 <td>Real</td>
 <td>200.0</td>
 <td>Capacidad del tanque</td>
 </tr>
-<tr class="even">
+<tr>
 <td>par</td>
 <td><code>lowLimitPct</code></td>
 <td>Real</td>
 <td>10.0</td>
 <td>Umbral de nivel bajo</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>par</td>
 <td><code>highLimitPct</code></td>
 <td>Real</td>
 <td>90.0</td>
 <td>Umbral de nivel alto</td>
 </tr>
-<tr class="even">
+<tr>
 <td>par</td>
 <td><code>hysteresisPct</code></td>
 <td>Real</td>
 <td>2.0</td>
 <td>Histéresis de las alarmas de nivel</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>flt</td>
 <td><code>sensorRange</code></td>
 <td>Bool</td>
@@ -563,34 +563,34 @@ lógica</h2>
 <p><strong><code>FB_Valve</code></strong> (LAD)</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Sección</th>
 <th>Nombre</th>
 <th>Tipo</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Input</td>
 <td><code>interlockOk</code></td>
 <td>Bool</td>
 </tr>
-<tr class="even">
+<tr>
 <td>InOut</td>
 <td><code>valve</code></td>
 <td><code>"typeValve"</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Output</td>
 <td><code>openOut</code></td>
 <td>Bool</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Static</td>
 <td><code>statOpenReq</code></td>
 <td>Bool</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Static</td>
 <td><code>instOpenTimer</code></td>
 <td>TON_TIME</td>
@@ -599,7 +599,7 @@ lógica</h2>
 </table></div>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Red</th>
 <th>Contactos/condiciones</th>
 <th>Bobina/instrucción</th>
@@ -607,7 +607,7 @@ lógica</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>1</td>
 <td>(<code>valve.cmd.manMode</code> AND <code>valve.cmd.manOpen</code>)
 OR (NOT <code>valve.cmd.manMode</code> AND
@@ -615,38 +615,38 @@ OR (NOT <code>valve.cmd.manMode</code> AND
 <td><code>statOpenReq</code></td>
 <td>Selección de modo</td>
 </tr>
-<tr class="even">
+<tr>
 <td>2</td>
 <td><code>statOpenReq</code> AND <code>interlockOk</code></td>
 <td><code>instOpenTimer</code> (TON, PT :=
 <code>valve.par.maxOpenTime</code>)</td>
 <td>Supervisión de tiempo abierta</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>3</td>
 <td><code>instOpenTimer.Q</code></td>
 <td>S <code>valve.flt.openTooLong</code></td>
 <td>Enclava la falla</td>
 </tr>
-<tr class="even">
+<tr>
 <td>4</td>
 <td><code>valve.cmd.reset</code> AND NOT <code>statOpenReq</code></td>
 <td>R <code>valve.flt.openTooLong</code></td>
 <td>Reset solo sin pedido activo</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>5</td>
 <td><code>valve.flt.openTooLong</code></td>
 <td><code>valve.sts.fault</code></td>
 <td>Resumen de fallas</td>
 </tr>
-<tr class="even">
+<tr>
 <td>6</td>
 <td><code>valve.cmd.manMode</code></td>
 <td><code>valve.sts.manual</code></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>7</td>
 <td><code>statOpenReq</code> AND <code>interlockOk</code> AND NOT
 <code>valve.sts.fault</code></td>
@@ -663,7 +663,7 @@ Output <code>extendOut</code>; Static <code>statExtendReq</code>,
 (TON_TIME).</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Red</th>
 <th>Contactos/condiciones</th>
 <th>Bobina/instrucción</th>
@@ -671,14 +671,14 @@ Output <code>extendOut</code>; Static <code>statExtendReq</code>,
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>1</td>
 <td>Selección de modo igual que la válvula con
 <code>autoExtend</code>/<code>manExtend</code></td>
 <td><code>statExtendReq</code></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr>
 <td>2</td>
 <td><code>statExtendReq</code> AND NOT <code>atExtended</code></td>
 <td><code>instExtendTimer</code> (PT :=
@@ -686,7 +686,7 @@ Output <code>extendOut</code>; Static <code>statExtendReq</code>,
 <code>cyl.flt.extendTimeout</code></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>3</td>
 <td>NOT <code>statExtendReq</code> AND NOT <code>atRetracted</code></td>
 <td><code>instRetractTimer</code> (PT :=
@@ -694,26 +694,26 @@ Output <code>extendOut</code>; Static <code>statExtendReq</code>,
 <code>cyl.flt.retractTimeout</code></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr>
 <td>4</td>
 <td><code>atRetracted</code> AND <code>atExtended</code></td>
 <td>S <code>cyl.flt.sensorConflict</code></td>
 <td>Sensor pegado o mal ajustado</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>5</td>
 <td><code>cyl.cmd.reset</code></td>
 <td>R de los tres <code>flt</code> (se vuelven a activar si la causa
 sigue)</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr>
 <td>6</td>
 <td>OR de los tres <code>flt</code></td>
 <td><code>cyl.sts.fault</code></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>7</td>
 <td><code>atExtended</code> → <code>cyl.sts.extended</code>;
 <code>atRetracted</code> → <code>cyl.sts.retracted</code>; NOT ambos →
@@ -722,7 +722,7 @@ sigue)</td>
 <td>Asignaciones</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr>
 <td>8</td>
 <td><code>statExtendReq</code> AND <code>interlockOk</code> AND NOT
 <code>cyl.sts.fault</code></td>
@@ -734,9 +734,17 @@ sigue)</td>
 <p><strong><code>FB_Conveyor</code> refactorizado.</strong> Input
 <code>permit</code>, <code>jamSensor</code>; InOut
 <code>conv : "typeConveyor"</code>; Output <code>runOut</code>. Conserva
-el enclavamiento de L07 para el modo manual, toma <code>autoRun</code> o
-<code>manRun</code> según <code>manMode</code>, y agrega la falla
-<code>jam</code>: si <code>runOut</code> está activo y
+el retardo de arranque de L07 (<code>par.startDelay</code>) y toma
+<code>autoRun</code> o <code>manRun</code> según <code>manMode</code>,
+igual que la válvula. El enclavamiento de L07
+(<code>statRunLatch</code>) se elimina: <code>autoRun</code> y
+<code>manRun</code> son pedidos <strong>por nivel</strong> (la banda
+marcha mientras el pedido vale 1), y quien pide los mantiene: la
+secuencia de L10 escribe <code>autoRun</code> en cada ciclo según el
+estado, y en la HMI <code>manRun</code> será un interruptor, no un
+pulso. Así el objeto no necesita entrada de paro: quitar el pedido,
+perder <code>permit</code> o una falla lo detienen. Agrega además la
+falla <code>jam</code>: si <code>runOut</code> está activo y
 <code>jamSensor</code> permanece en 1 más de
 <code>conv.par.jamTime</code>, enclava <code>conv.flt.jam</code>. En la
 estación, <code>jamSensor</code> es <code>"bottleAtExit"</code>: una
@@ -756,7 +764,7 @@ ver: la salida bloqueada.</p>
 Llamadas desde <code>FB_Station</code>:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Multiinstancia</th>
 <th>Entradas físicas</th>
 <th>InOut</th>
@@ -764,20 +772,20 @@ Llamadas desde <code>FB_Station</code>:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>instConveyor</code></td>
 <td><code>permit := "eStopOk"</code>,
 <code>jamSensor := "bottleAtExit"</code></td>
 <td><code>"DB_Hmi".conveyor</code></td>
 <td><code>"conveyorRun"</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>instFillValve</code></td>
 <td><code>interlockOk := "eStopOk" AND "bottleAtFill"</code></td>
 <td><code>"DB_Hmi".valveFill</code></td>
 <td><code>"fillValveOpen"</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>instCapper</code></td>
 <td><code>atRetracted := "capperUp"</code>,
 <code>atExtended := "capperDown"</code>,
@@ -853,51 +861,51 @@ red de los FB lee tags globales.</p>
 <h2 id="errores-comunes">Errores comunes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Error</th>
 <th>Consecuencia</th>
 <th>Corrección</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>UDT gigante "por si acaso" (40 campos sin uso)</td>
 <td>Memoria y HMI llenas de basura; cada cambio es incompatible</td>
 <td>Solo lo que el objeto usa hoy; versiona después (L13)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cambiar un UDT usado en 30 lugares sin plan</td>
 <td>Recompilación masiva y DB reinicializados en la siguiente
 descarga</td>
 <td>Planear el cambio, snapshot antes, librería con versiones (L13)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Struct anónima en DB o interfaz</td>
 <td>Copias incompatibles, peor rendimiento</td>
 <td>UDT con prefijo <code>type</code> (S10, 4.2.4; S48)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>UDT por Input en un FB</td>
 <td>El FB trabaja sobre una copia; lo que escribe no regresa</td>
 <td>InOut (S45; S10, 4.1.5)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>La secuencia escribe <code>sts</code> o la salida física</td>
 <td>Dos dueños para el mismo dato</td>
 <td>La secuencia solo escribe <code>cmd</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Reset que borra la falla con la causa presente</td>
 <td>La máquina rearranca en falla</td>
 <td>Reset condicionado a que la causa desapareció</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Sin datos para la HMI</td>
 <td>En L18 hay que rehacer el UDT</td>
 <td><code>sts</code> y <code>flt</code> pensados desde hoy para el
 faceplate</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Pasar toda la estructura y perder la traza en referencias
 cruzadas</td>
 <td>No encuentras quién usa un campo</td>
@@ -920,60 +928,60 @@ ficha de diseño de un objeto estándar</h2>
 <code>docs/objetos/</code> de tu repositorio.</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Campo</th>
 <th>Contenido</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Objeto</td>
 <td><code>FB_&lt;Nombre&gt;</code> + <code>type&lt;Nombre&gt;</code>,
 versión</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Equipo físico</td>
 <td>Qué controla, entradas y salidas físicas (con estado eléctrico
 normal)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Entradas por Input</td>
 <td>Sensores, permisos/interbloqueos (lógica positiva: 1 = OK)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Salidas por Output</td>
 <td>Mandos físicos; estado seguro con falla</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>cmd</code></td>
 <td>Pedidos automáticos, manuales, modo, reset</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>sts</code></td>
 <td>Lo que la secuencia y la HMI necesitan saber</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>par</code></td>
 <td>Tiempos y límites, con valor por defecto y unidades</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>flt</code></td>
 <td>Una causa por Bool; condición de activación; condición de reset</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Modos</td>
 <td>Cómo decide entre automático y manual</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Supervisiones</td>
 <td>Timers y condiciones, con su parámetro</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Prueba</td>
 <td>Casos mínimos: operación normal, cada falla, reset con y sin
 causa</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Qué no hace</td>
 <td>Interbloqueos de máquina (van en la llamada), secuencia</td>
 </tr>
@@ -1041,7 +1049,8 @@ buenas prácticas, inconvenientes y abuso de UDT); cap. 6, págs. 184-211
 extensión). Es el mejor complemento de esta lección. Bee usa V17; el
 concepto es idéntico en V21. En el PDF, suma 17.</li>
 <li><strong>Hegamurl</strong>: H20 "Data Types and How to know what you
-need!" [sin minutos: el subtítulo automático del video no es legible] (V16).</li>
+need!" [sin minutos: el subtítulo automático del video no es legible]
+(V16).</li>
 <li><strong>Siemens</strong>: Programming Guideline (S09), 3.6.4-3.6.5;
 Programming Styleguide (S10), 4.1.5 y 4.2.4.</li>
 </ul>
@@ -1053,70 +1062,70 @@ significa que la ruta o el comportamiento se leyó en la documentación
 verificaron en la documentación del G2 indicada.</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Afirmación o ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Definición de UDT, actualización automática de usos, anidamiento de
 8 niveles (ARRAY de UDT = 3 niveles)</td>
 <td>Verificado en V21</td>
 <td>S48</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Desventajas de Struct anónimas (incompatibilidad, rendimiento,
 memoria); Struct dentro de UDT con más opciones</td>
 <td>Verificado en V21</td>
 <td>S48</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>"Add new data type" en la carpeta "PLC data types"</td>
 <td>Verificado en V21</td>
 <td>S48 ("Using PLC data types (UDT)")</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Estructuras en InOut por referencia</td>
 <td>Verificado en V21</td>
 <td>S45</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Retentividad de un tag estructurado aplica a toda la estructura</td>
 <td>Verificado en V21</td>
 <td>S44</td>
 </tr>
-<tr class="even">
+<tr>
 <td>G2: programación e instrucciones idénticas a S7-1500 salvo
 excepciones (recuadro)</td>
 <td>Verificado en V21</td>
 <td>S40</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Filtros de búsqueda global para código e interfaces en V21</td>
 <td>Novedad de V21 (What's new V21)</td>
 <td>S01</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Prefijo <code>type</code>, UDT en lugar de Struct, estructuras por
 InOut</td>
 <td>Guía de estilo 2015</td>
 <td>S10</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>División Cfg/Par/Sts/Cmd/Flt; Struct internas en lugar de UDT por
 sección; Rockwell requiere UDT por subestructura</td>
 <td>[fuente única] (K02)</td>
 <td>K02</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Referencias cruzadas que no muestran el uso interno al pasar
 estructuras completas</td>
 <td>[fuente única] (K04)</td>
 <td>K04</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Que una tabla de observación permita arrastrar y expandir una
 estructura completa</td>
 <td>No verificado (comportamiento habitual, sin página leída)</td>
@@ -1127,7 +1136,7 @@ estructura completa</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -1135,28 +1144,28 @@ estructura completa</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21 — SIMATIC STEP 7</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500, V1.6</td>
 <td><a
 href="https://support.industry.siemens.com/cs/ww/en/view/81318674">https://support.industry.siemens.com/cs/ww/en/view/81318674</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S10</td>
 <td>Siemens AG</td>
 <td>Programming Styleguide for S7-1200/S7-1500, V1.1</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S40</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and
@@ -1164,21 +1173,21 @@ S7-1500 (recuadro G2)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S44</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Setting retentivity in a global data block</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-data-blocks/setting-retentivity/setting-retentivity-in-a-global-data-block">https://docs.tia.siemens.cloud/r/en-us/v21/programming-data-blocks/setting-retentivity/setting-retentivity-in-a-global-data-block</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S45</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Transfer parameter as copy or as pointer</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/block-calls/parameter-transfer-at-block-call/transfer-parameter-as-copy-or-as-pointer">https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/block-calls/parameter-transfer-at-block-call/transfer-parameter-as-copy-or-as-pointer</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S48</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Basics of PLC data types (UDT); Basic information on
@@ -1190,7 +1199,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/data-types/struct-data-structur
 · <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-recommendations-s7-1200-s7-1500/using-plc-data-types-udt-s7-1200-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/programming-recommendations-s7-1200-s7-1500/using-plc-data-types-udt-s7-1200-s7-1500</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>K02</td>
 <td>Hans Schrynemakers</td>
 <td>Structuring PLC Applications: Rockwell Studio 5000 vs. Siemens TIA
@@ -1198,7 +1207,7 @@ Portal</td>
 <td><a
 href="https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal">https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>K04</td>
 <td>Hans Schrynemakers</td>
 <td>7 Strategies for Designing Troubleshooting-Friendly PLC
@@ -1206,14 +1215,14 @@ Applications</td>
 <td><a
 href="https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications">https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>H20</td>
 <td>Hegamurl</td>
 <td>Data Types and How to know what you need!</td>
 <td><a
 href="https://www.youtube.com/watch?v=QQIRjqPiDMU">https://www.youtube.com/watch?v=QQIRjqPiDMU</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17, 2022)</td>
