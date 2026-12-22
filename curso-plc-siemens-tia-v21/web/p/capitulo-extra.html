@@ -1,0 +1,306 @@
+<blockquote>
+<p>Capítulo opcional · Prerrequisitos: haber terminado el proyecto final
+(L22-L23) · Entorno: TIA Portal V21 + S7-1500 · Escrito el
+2026-12-22</p>
+</blockquote>
+<p>El curso te deja en un punto concreto: sabes programar, probar en
+PLCSIM, hacer HMI, configurar PROFINET y documentar un proyecto en
+GitHub. Este capítulo no enseña una técnica nueva paso a paso; señala
+cinco huecos entre lo que el curso cubre y lo que una integradora
+empieza a pedir, y cómo atacar cada uno con la estación de llenado que
+ya tienes. Es un mapa para tus siguientes meses, no una lección más.</p>
+<p>Cómo leer la confianza de cada sección:</p>
+<ul>
+<li><strong>Alta</strong>: documentación oficial de Siemens leída.</li>
+<li><strong>Media</strong>: documento oficial visto solo en extracto de
+buscador, o fuente técnica de terceros que coincide con Siemens.</li>
+<li><strong>Baja</strong>: una sola fuente no oficial; tómalo como
+pista, no como dato.</li>
+</ul>
+<h2 id="1-puesta-en-marcha-virtual-de-tu-propia-estación">1. Puesta en
+marcha virtual de tu propia estación</h2>
+<p><strong>Qué es.</strong> Conectar tu programa a un modelo simulado de
+la máquina (motores, sensores, válvulas) para probarlo como si estuviera
+cableado, antes de tener hardware. Siemens lo hace con SIMIT acoplado a
+S7-PLCSIM Advanced.</p>
+<p><strong>Por qué es un hueco.</strong> En el curso tú eres el
+"proceso": mueves las entradas a mano o con secuencias de PLCSIM (L14).
+Un modelo de planta responde solo: la botella avanza si la banda corre,
+el nivel baja si la válvula abre.</p>
+<p><strong>El dato que importa.</strong> Siemens publica un ejemplo de
+aplicación de puesta en marcha virtual con SIMIT, S7-PLCSIM Advanced y
+SIMOSIM Advanced cuya máquina demo es justamente una <strong>estación
+que llena y tapa botellas sobre una banda</strong> (ID 109827359, X01).
+Es casi tu proyecto final: puedes comparar tu arquitectura con la de
+Siemens.</p>
+<p><strong>Cómo empezar con lo que tienes.</strong></p>
+<ol type="1">
+<li>Descarga el ejemplo 109827359 y lee su documento antes de instalar
+nada.</li>
+<li>Compara su estructura de bloques con tu <code>FB_Station</code> y tu
+lista de E/S (L03, L22).</li>
+<li>Para correrlo necesitas SIMIT y S7-PLCSIM Advanced con licencia.
+Recuerda la regla del curso: PLCSIM Advanced <strong>no</strong> simula
+PROFINET IO ni I-device (S19, 2.7.1), así que la parte de L21 seguiría
+fuera.</li>
+</ol>
+<p><strong>Confianza:</strong> alta para la existencia y el tema del
+ejemplo (X01); media para los detalles del flujo de SIMIT, que vienen de
+terceros (X02).</p>
+<h2 id="2-pruebas-automáticas-en-lugar-de-la-matriz-a-mano">2. Pruebas
+automáticas en lugar de la matriz a mano</h2>
+<p><strong>Qué es.</strong> Escribir los casos T01-T17 de L22 como
+pruebas que se ejecutan solas y entregan un reporte, igual que las
+pruebas unitarias en software.</p>
+<p><strong>Por qué es un hueco.</strong> Tu matriz de pruebas es manual:
+tú disparas, observas y anotas. Funciona, pero no se repite sola cada
+vez que cambias un bloque.</p>
+<p><strong>Lo que existe.</strong> TIA Portal Test Suite tiene:</p>
+<ul>
+<li><strong>Application test</strong>: prueba bloques (FB/FC) o la
+aplicación completa usando S7-PLCSIM Advanced. Desde V16 puede crear la
+instancia de PLCSIM Advanced por cada caso de prueba (modo
+<em>SystemManagedPLCSIMInstance</em>) y desde V19 también usar una
+instancia que tú preparas (<em>ExternallyManagedPLCSIMInstance</em>)
+(X03).</li>
+<li><strong>System test</strong>: pruebas por la interfaz de servidor
+OPC UA de la S7-1200/S7-1500, como cliente; permite pruebas de caja
+negra, software-in-the-loop con PLCSIM Advanced y hardware-in-the-loop
+(X04).</li>
+<li><strong>Style guide</strong>: reglas de nombres para bloques y tipos
+(X04).</li>
+<li>En V21, según la ficha de SiePortal, se agregó el rol "Edit Test
+Suite Data" para proteger pruebas y reglas, y el soporte de S7-1200 G2
+en application test gracias a PLCSIM Advanced V8 (X05) [visto solo en
+extracto del buscador].</li>
+</ul>
+<p><strong>Cómo empezar con lo que tienes.</strong></p>
+<ol type="1">
+<li>Elige <code>FB_Valve</code> (L09): es pequeño y tiene interfaz
+clara.</li>
+<li>Escribe tres casos en papel con el formato de L14 (precondición,
+estímulo, criterio).</li>
+<li>Si tu licencia incluye Test Suite y PLCSIM Advanced, conviértelos en
+un application test. Si no, la versión manual ya es buena práctica: lo
+valioso es pensar en casos repetibles.</li>
+<li>Agrega a tu README (L23) una sección "Cómo probé esto" con el
+resultado.</li>
+</ol>
+<p><strong>Confianza:</strong> alta para application test, system test y
+style guide (X03, X04, documentos de Siemens); media para lo nuevo de
+V21 (X05, extracto).</p>
+<h2 id="3-sacar-datos-de-la-máquina-hacia-it-opc-ua-y-mqtt">3. Sacar
+datos de la máquina hacia IT: OPC UA y MQTT</h2>
+<p><strong>Qué es.</strong> Publicar datos de producción (botellas
+llenadas, fallas, nivel del tanque) hacia sistemas de planta o de
+nube.</p>
+<p><strong>Por qué es un hueco.</strong> El curso conecta PLC con HMI y
+PLC con PLC (L17-L21). Las plantas nuevas piden además datos para MES,
+tableros e indicadores.</p>
+<p><strong>Lo que existe.</strong></p>
+<ul>
+<li>La S7-1500 trae servidor OPC UA integrado, que es la vía estándar
+para que otro sistema lea tus variables (X06).</li>
+<li>Para MQTT, Siemens ofrece una librería gratuita (conocida como
+LMQTT) que implementa un cliente MQTT sobre las instrucciones de
+comunicación abierta (TCON, TSEND, TRCV); el PLC abre la conexión con el
+broker y publica (X06, X07). Los números de entrada de soporte y los
+firmwares mínimos que citan esas fuentes son de terceros: confírmalos en
+SiePortal antes de usarlos.</li>
+</ul>
+<p><strong>Cómo empezar con lo que tienes.</strong></p>
+<ol type="1">
+<li>Define tres datos para publicar: <code>bottleCount</code>, estado de
+la máquina (#statState) y alarma activa.</li>
+<li>Activa el servidor OPC UA en la CPU de tu proyecto y revisa en la
+ayuda de V21 cómo exponer solo esas variables [ruta no verificada en
+V21].</li>
+<li>Lee las variables con un cliente OPC UA gratuito en tu PC.</li>
+<li>Opcional: repite con MQTT hacia un broker local en tu PC.</li>
+</ol>
+<p><strong>Confianza:</strong> media (X06 y X07 son fuentes técnicas de
+terceros; coinciden entre sí y citan documentación de Siemens que no se
+leyó).</p>
+<h2
+id="4-control-de-versiones-de-verdad-revisar-cambios-no-solo-guardarlos">4.
+Control de versiones de verdad: revisar cambios, no solo guardarlos</h2>
+<p><strong>Qué es.</strong> Usar la exportación SIMATIC SD de L23 para
+que cada cambio del PLC sea un <em>commit</em> legible y revisable, como
+en un equipo de software.</p>
+<p><strong>Por qué es un hueco.</strong> En L23 exportas para tener el
+código en GitHub. El paso siguiente es trabajar así: una rama por
+cambio, comparar diferencias de bloques en texto y pedir revisión antes
+de cargar.</p>
+<p><strong>Lo que existe.</strong> Siemens publica el repositorio
+<code>siemens/tia-portal-ai-extensions</code>, con 32 habilidades
+basadas en TIA Portal Openness para V21 (S63). Junto con Openness,
+permite automatizar tareas de ingeniería: exportar, comparar y
+documentar.</p>
+<p><strong>Cómo empezar con lo que tienes.</strong></p>
+<ol type="1">
+<li>Haz un cambio pequeño en <code>FB_Conveyor</code> en una rama
+nueva.</li>
+<li>Exporta con SIMATIC SD y revisa en GitHub qué líneas cambiaron.</li>
+<li>Escribe el mensaje del <em>commit</em> como en L23 ("qué y por
+qué").</li>
+<li>Cuando domines esto, explora en S63 qué tareas de exportación se
+pueden automatizar, siempre sobre la "copia para IA" de L01.</li>
+</ol>
+<p><strong>Confianza:</strong> alta (S63 y L23).</p>
+<h2 id="5-ia-en-ingeniería-con-disciplina">5. IA en ingeniería, con
+disciplina</h2>
+<p><strong>Qué es.</strong> Usar asistentes que leen tu proyecto
+(Talk2Tia, el Eigen Engineering Agent de Siemens) para revisar,
+documentar o encontrar errores.</p>
+<p><strong>Por qué es un hueco.</strong> Pocas personas saben usar estas
+herramientas sin riesgo. Tu ventaja después de M09 no es "saber usar
+IA", sino saber <strong>acotarla</strong>: solo lectura, sobre una
+copia, sin cargar a un PLC real y validando cada respuesta.</p>
+<p><strong>Lo que existe.</strong> TIA Portal V21.1 se conecta al Eigen
+Engineering Agent (S02, S04); Talk2Tia declara V21 y ofrece un perfil de
+solo lectura (O02). Recuerda que en V21.1 las licencias y el manejo de
+proyectos cambian (S02, S04).</p>
+<p><strong>Cómo empezar con lo que tienes.</strong> Repite el
+laboratorio de L25 una vez al mes sobre tu proyecto final y lleva una
+bitácora de qué sugerencias aceptaste y cuáles rechazaste, con la razón.
+Esa bitácora vale más en una entrevista que decir que usas IA.</p>
+<p><strong>Confianza:</strong> alta para lo que ya cubre M09 (S02, S04,
+S63, O02); lo demás es criterio de este curso.</p>
+<h2 id="contexto-de-mercado-pista-no-dato">Contexto de mercado (pista,
+no dato)</h2>
+<p>Varias publicaciones de 2026 asocian el nearshoring en México con más
+demanda de automatización y de personas que programen PLC, sobre todo en
+el Bajío y el norte (X08, X09). Son fuentes no oficiales y sus cifras no
+se verificaron, así que no se repiten aquí. Lo útil es la dirección:
+puesta en marcha virtual, pruebas y datos hacia IT (secciones 1 a 3) son
+justo lo que diferencia a un integrador junior de uno que solo "programa
+escaleras".</p>
+<h2 id="plan-sugerido-para-los-siguientes-3-meses">Plan sugerido para
+los siguientes 3 meses</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Mes</th>
+<th>Oportunidad</th>
+<th>Entregable para tu portafolio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Pruebas repetibles (sección 2) y control de versiones (sección
+4)</td>
+<td>Tres casos de prueba de <code>FB_Valve</code> y un cambio revisado
+por rama en GitHub</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Datos hacia IT (sección 3)</td>
+<td>Variables de la estación leídas por OPC UA desde tu PC, con
+capturas</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Puesta en marcha virtual (sección 1), si consigues las licencias; si
+no, IA con disciplina (sección 5)</td>
+<td>Comparación de tu estación con el ejemplo 109827359, o bitácora de
+IA de tres meses</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="fuentes-de-este-capítulo">Fuentes de este capítulo</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Autor u organización</th>
+<th>Título</th>
+<th>Enlace</th>
+<th>Lectura</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>X01</td>
+<td>Siemens AG</td>
+<td>Virtual Commissioning with SIMIT, S7-PLCSIM Advanced and SIMOSIM
+Advanced (ID 109827359)</td>
+<td><a
+href="https://support.industry.siemens.com/cs/document/109827359/virtual-commissioning-with-simit-s7-plcsim-advanced-and-simosim-advanced">https://support.industry.siemens.com/cs/document/109827359/virtual-commissioning-with-simit-s7-plcsim-advanced-and-simosim-advanced</a></td>
+<td>Descripción de la entrada</td>
+</tr>
+<tr class="even">
+<td>X02</td>
+<td>Industrial Monitor Direct</td>
+<td>Connecting Siemens NX MCD to S7-1200: OPC UA, PLCSIM, SIMIT HIL</td>
+<td><a
+href="https://industrialmonitordirect.com/blogs/knowledgebase/connecting-siemens-nx-mcd-to-s7-1200-opc-ua-plcsim-simit-hil">https://industrialmonitordirect.com/blogs/knowledgebase/connecting-siemens-nx-mcd-to-s7-1200-opc-ua-plcsim-simit-hil</a></td>
+<td>Extracto</td>
+</tr>
+<tr class="odd">
+<td>X03</td>
+<td>Siemens AG</td>
+<td>TIA Portal Test Suite V19, Readme</td>
+<td><a
+href="https://support.industry.siemens.com/cs/attachments/109963843/Readme_TIAPortal_TestSuiteAdvanced.pdf">https://support.industry.siemens.com/cs/attachments/109963843/Readme_TIAPortal_TestSuiteAdvanced.pdf</a></td>
+<td>Extracto</td>
+</tr>
+<tr class="even">
+<td>X04</td>
+<td>Siemens AG</td>
+<td>TIA Portal Test Suite V18 Update 1, Readme</td>
+<td><a
+href="https://support.industry.siemens.com/cs/attachments/109820802/TIA_Portal_TestSuiteAdvanced_V18_Update_1.pdf">https://support.industry.siemens.com/cs/attachments/109820802/TIA_Portal_TestSuiteAdvanced_V18_Update_1.pdf</a></td>
+<td>Extracto</td>
+</tr>
+<tr class="odd">
+<td>X05</td>
+<td>Siemens AG</td>
+<td>TIA Portal Test Suite, ficha en SiePortal ("New with V21")</td>
+<td><a
+href="https://sieportal.siemens.com/en-ww/products-services/10370473?tree=CatalogTree">https://sieportal.siemens.com/en-ww/products-services/10370473?tree=CatalogTree</a></td>
+<td>Solo extracto del buscador [fuente única]</td>
+</tr>
+<tr class="even">
+<td>X06</td>
+<td>Industrial Monitor Direct</td>
+<td>Connecting Siemens S7 PLCs to Web Apps via OPC UA and MQTT</td>
+<td><a
+href="https://industrialmonitordirect.com/blogs/knowledgebase/connecting-siemens-s7-plcs-to-web-apps-via-opc-ua-and-mqtt">https://industrialmonitordirect.com/blogs/knowledgebase/connecting-siemens-s7-plcs-to-web-apps-via-opc-ua-and-mqtt</a></td>
+<td>Extracto</td>
+</tr>
+<tr class="odd">
+<td>X07</td>
+<td>ConnectMQ</td>
+<td>Siemens S7 MQTT: Publish S7-1200/1500 PLC Data</td>
+<td><a
+href="https://connectmq.com/blog/siemens-s7-mqtt">https://connectmq.com/blog/siemens-s7-mqtt</a></td>
+<td>Extracto</td>
+</tr>
+<tr class="even">
+<td>X08</td>
+<td>BorderlessCV</td>
+<td>From Assembly to Automation: A 2026 Skills Analysis of Mexico's
+Robotics Transition</td>
+<td><a
+href="https://www.borderlesscv.com/en/from-assembly-to-automation-a-2026-skills-analysis-of-mexicos-robotics-transition">https://www.borderlesscv.com/en/from-assembly-to-automation-a-2026-skills-analysis-of-mexicos-robotics-transition</a></td>
+<td>Extracto [baja]</td>
+</tr>
+<tr class="odd">
+<td>X09</td>
+<td>Capitalrobotia</td>
+<td>Nearshoring en México: oportunidades, desafíos y perspectivas en
+2026</td>
+<td><a
+href="https://capitalrobotia.com.mx/blog/blog-1/nearshoring-en-mexico-14">https://capitalrobotia.com.mx/blog/blog-1/nearshoring-en-mexico-14</a></td>
+<td>Extracto [baja]</td>
+</tr>
+<tr class="even">
+<td>S02, S04, S19, S63, O02</td>
+<td>Ver <code>fuentes.md</code></td>
+<td>Fuentes del curso ya inventariadas</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>

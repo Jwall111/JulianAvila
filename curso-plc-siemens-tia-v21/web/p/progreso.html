@@ -363,7 +363,56 @@ de fuentes.md.</li>
 cada lección.</li>
 <li>Capítulo extra (innovation-scout) y exportación a PDF.</li>
 </ol></li>
-<li><strong>Git</strong>: commits locales en la rama
-<code>claude/relaxed-johnson-jnb4vp</code>; el push falla (403: Claude
-no tiene acceso a Jwall111/JulianAvila).</li>
+<li><strong>Git</strong> (al 2026-12-21): push fallaba con 403; resuelto
+el 2026-12-22.</li>
+</ul>
+<h2 id="cierre-de-pendientes-2026-12-22">Cierre de pendientes
+(2026-12-22)</h2>
+<p>Hecho a mano, sin agentes:</p>
+<ol type="1">
+<li><strong>PLCSIM Advanced corregido</strong> en
+<code>syllabus.md</code> (D3, L21 y proyecto final),
+<code>fuentes.md</code> (fila S19, edición V6.0 Upd1 03/2024) y
+<code>convenciones.md</code>: no simula PROFINET IO ni I-device, no es
+alternativa para L21.</li>
+<li><strong>Revisión de coherencia L01-L25</strong> (dirigida, no
+relectura completa):
+<ul>
+<li>Orden de arranque HMI/PLCSIM: L17 y L22 ya coincidían (una PLC: HMI
+y luego PLCSIM, S06; varias PLC: PLC primero, S50 8.22). L14 no lo
+contradice. Sin cambios.</li>
+<li>Casos de prueba: L14-L19 usaban P-01..P-13 y L22 usa T01-T17. Se
+agregó en L22 la tabla de equivalencias P→T y se actualizó
+<code>convenciones.md</code>.</li>
+<li>Nombres: 23 nombres locales o de demostración de las lecciones se
+registraron en <code>convenciones.md</code>. <code>FB_Capper</code> del
+temario se cambió a <code>FB_Cylinder</code>, como en las
+lecciones.</li>
+<li>CPU, versión y edición: no quedan 1214C fuera de recuadros G2, ni
+V20 como entorno, ni STEP 7 Basic como base. IP 192.168.0.11
+(<code>HMI_Clasico</code>, L19A) registrada.</li>
+</ul></li>
+<li><strong>Fuentes consolidadas</strong>: 60 IDs nuevos (87 páginas) de
+las lecciones agregados al final de <code>fuentes.md</code>, con aviso
+de que S46 y S43 agrupan páginas de temas distintos.</li>
+<li><strong>Capítulo extra</strong>
+<code>capitulo-extra-oportunidades.md</code>: puesta en marcha virtual
+(ejemplo Siemens 109827359, estación de llenado y tapado), Test Suite,
+OPC UA/MQTT, control de versiones con revisión e IA con disciplina.
+Fuentes X01-X09 con nivel de confianza.</li>
+<li><strong>Hoja del proyecto final</strong>
+<code>proyecto-final.md</code>.</li>
+<li><strong>PDF</strong> <code>curso-plc-siemens-tia-v21.pdf</code> (247
+páginas, carta): temario, 26 lecciones, proyecto final, capítulo extra,
+convenciones y fuentes.</li>
+<li><strong>Web</strong>: proyecto final y capítulo extra en el índice;
+etiqueta de estado actualizada.</li>
+</ol>
+<p>Sigue pendiente:</p>
+<ul>
+<li>Relectura completa de L01-L19A frase por frase (la revisión de hoy
+fue de coherencia, no de contenido).</li>
+<li>Confirmar en tu V21 las rutas marcadas [ruta no verificada en V21]
+mientras estudias.</li>
+<li>Git: el push ya funciona (2026-12-22).</li>
 </ul>

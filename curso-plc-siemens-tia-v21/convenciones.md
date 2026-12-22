@@ -8,7 +8,7 @@ Este archivo fija los nombres y decisiones que todas las lecciones comparten. Si
 |---|---|
 | D1 | **CPU de referencia: S7-1500 (CPU 1511-1 PN)** — el usuario tiene todas las ediciones (STEP 7 Professional). Recuadros "> **Si usas S7-1200 G2:** …" donde haya diferencias (p. ej. GRAPH solo S7-1500, "Keep actual values" solo S7-1500 FW V4.1, sin E/S analógicas integradas en 1214C G2, sin OPC UA por ahora, "Enable outputs in STOP" no soportado en G2). |
 | D2 | HMI: **WinCC Unified con Unified Comfort Panel** como línea principal (el usuario tiene WinCC Comfort/Unified). L19A (puente a WinCC Comfort) se practica completa con un Comfort Panel. El MTP700 Unified Basic y los Basic Panels quedan como notas. |
-| D3 | Simulador: S7-PLCSIM estándar. PLCSIM Advanced solo donde el estándar no alcance (se dice explícitamente). |
+| D3 | Simulador: S7-PLCSIM estándar. PLCSIM Advanced solo donde el estándar no alcance (se dice explícitamente). Advanced **no** simula PROFINET IO ni I-device (S19, 2.7.1): no es alternativa para L21. |
 | D4 | **TIA Portal V21** (confirmado por el usuario en Help > Installed software, 2026-12-21; instalador del 18-dic con STEP 7 Professional + Safety, WinCC Unified y Startdrive). Rutas y comportamientos se verifican en documentación `/v21/`. Lo exclusivo de V21.1 se marca "disponible en V21.1, no en tu V21". Talk2Tia (V21) funciona sin instalar nada más: L25 sin condición de versión. |
 | D5 | El usuario tiene **todas las ediciones**: STEP 7 Professional, WinCC Comfort/Unified y S7-PLCSIM. El curso no se limita a Basic. |
 | D6 | 26 lecciones (L01-L25 más L19A) en 9 módulos, más el capítulo extra de oportunidades. |
@@ -124,7 +124,7 @@ Plan de IP de ejemplo: 192.168.0.1 `PLC_Estacion`, 192.168.0.2 `IO_Estacion`, 19
 - `DB_Diag`: además `ioFault`, `lastFaultLaddr`, `faultCount` (L16).
 - `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.levelLiters`, `sts.bottleCount` (L17); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19).
 - `typeValve` usa `sts.isOpen` en L18 (alinear con L09).
-- Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13.
+- Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13 en L14-L19; en el proyecto final (L22) se renumeran como T01-T17 con la tabla de equivalencias de L22.
 - Variable de estado en `FB_Station`: `#statState`; constantes de estado con los nombres de la tabla de estados (p. ej. `#FAULT`).
 
 ## Nombres agregados en Fase 2 (lote L01-L06)
@@ -139,3 +139,21 @@ Plan de IP de ejemplo: 192.168.0.1 `PLC_Estacion`, 192.168.0.2 `IO_Estacion`, 19
 | Static de `FB_Station` en L05: `statConveyorMem`, `statJam` (Bool); `instStartDelay`, `instJamTimer` (`TON_TIME`); `instFillPulse` (`TP_TIME`, demostración); `instBottleCounter` (`CTU_INT`) | Variables / multiinstancias | Marcha/paro, retardo de arranque 2 s, atasco en B2 10 s, conteo de botellas en B3 | L05 |
 | `Demo_L06` / `outByteDemo` (Byte) | Tabla de tags / tag | Solo demostración de acceso solapado; se borran | L06 |
 | Desviaciones documentadas de la guía de estilo (S10) | Convención | Prefijos de bloque con guion bajo (`FB_`, `FC_`, `DB_`) y nombre de tabla `IO_Estacion` en lugar de PascalCase | L06 |
+
+## Nombres locales y de demostración (registrados el 2026-12-22)
+
+Nombres que usan las lecciones dentro de un solo ejemplo. No forman parte del programa final de la estación salvo que se diga, y no deben reutilizarse con otro significado.
+
+| Nombre | Lección | Qué es |
+|---|---|---|
+| `DB_ScanDemo` | L02 | DB de demostración del ciclo; se borra al terminar |
+| `FC_LatchTemp`, `FB_LatchStatic`, `instConveyorTest` | L07 | Demostración Temp frente a Static |
+| `instStartEdge`, `instResetEdge`, `instOpenEdge` | L07, L10, L11, L13 | Multiinstancias de detección de flanco |
+| `instExtendTimer`, `instRetractTimer`, `instOpenTimer`, `instTestValve` | L09, L13 | Multiinstancias dentro de `FB_Cylinder` / `FB_Valve` y su prueba |
+| `typeValveSts` | L09 | Subtipo de estado de `typeValve` |
+| `instStateTimer`, `FB_StationOld`, `FB_StationGraph` | L10 | Temporizador de estado; versión previa y variante GRAPH (solo S7-1500) |
+| `FB_ModeDemo`, `instModeDemo`, `FC_Nombre` | L11 | Ejemplos de sintaxis SCL |
+| `DB_History`, `typeBottleRecord`, `instSampleTimer` | L12 | Historial de botellas con arreglos y muestreo |
+| `FB_ValveScl`, `FC_DemoLang` | L11, L13 | Comparación de lenguajes |
+| `instAlarmIoFault` | L19 | Instancia de alarma de falla de E/S |
+| `HMI_Clasico` (TP700 Comfort, IP 192.168.0.11) | L19A | Panel Comfort del puente |

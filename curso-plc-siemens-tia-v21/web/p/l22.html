@@ -223,6 +223,66 @@ precondición, estímulo, resultado esperado, criterio y evidencia.</p>
 <h2 id="plantilla-matriz-de-pruebas">Plantilla: matriz de pruebas</h2>
 <p>Cópiala en <code>docs/pruebas.md</code>. Mínimo 15 casos; estos
 cubren lo esencial.</p>
+<blockquote>
+<p><strong>De dónde vienen tus casos P-xx.</strong> En L14-L19 fuiste
+creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs
+T01-T17; al copiarla, pasa cada P-xx a su T correspondiente y anota el
+ID anterior en la columna Evidencia para no perder el rastro. Si en
+L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T18
+en adelante.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Caso de M05-M06</th>
+<th>Lección</th>
+<th>Pasa a</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P-01 Ciclo normal en automático</td>
+<td>L14</td>
+<td>T01</td>
+</tr>
+<tr class="even">
+<td>P-07 Falla de módulo durante <code>FILL</code></td>
+<td>L16</td>
+<td>T14 (agrega una fila T14b si quieres distinguir módulo y
+estación)</td>
+</tr>
+<tr class="odd">
+<td>P-08 Falla de estación en <code>IDLE</code></td>
+<td>L16</td>
+<td>T14</td>
+</tr>
+<tr class="even">
+<td>P-09 Marcha y paro desde HMI</td>
+<td>L17</td>
+<td>T01 y T03</td>
+</tr>
+<tr class="odd">
+<td>P-10 Operación manual de válvula desde faceplate</td>
+<td>L18</td>
+<td>T11</td>
+</tr>
+<tr class="even">
+<td>P-11 Alarma discreta</td>
+<td>L19</td>
+<td>T06 o T07</td>
+</tr>
+<tr class="odd">
+<td>P-12 Alarma analógica</td>
+<td>L19</td>
+<td>T16</td>
+</tr>
+<tr class="even">
+<td>P-13 Alarma de PLC por falla de E/S</td>
+<td>L19</td>
+<td>T14</td>
+</tr>
+</tbody>
+</table></div>
+</blockquote>
 <div class="scroll"><table>
 <thead>
 <tr class="header">

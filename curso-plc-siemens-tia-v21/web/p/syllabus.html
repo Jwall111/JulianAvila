@@ -1144,9 +1144,11 @@ solo a nivel de criterio.</li>
 <li><strong>Prerrequisitos</strong>: L20, L08.</li>
 <li><strong>Ejemplo en PLCSIM</strong>: dos instancias de PLCSIM
 (estación de llenado + línea/supervisor) intercambiando estado y receta.
-Pendiente verificar en V21 que funcione con PLCSIM estándar; si no, se
-usará PLCSIM Advanced o se limitará a configuración + exportación (ver
-decisión D3).</li>
+El intercambio I-device entre dos instancias de PLCSIM estándar no está
+confirmado en V21; si no funciona, la práctica se limita a
+configuración, compilación y validación de cada lado contra el contrato.
+PLCSIM Advanced <strong>no</strong> es alternativa: su manual indica que
+no simula PROFINET IO ni I-device (S19, V6.0 Upd1 03/2024, 2.7.1).</li>
 <li><strong>Práctica</strong>: el supervisor envía la receta y recibe
 conteo y estado de la estación; exportar el I-device como GSD.</li>
 <li><strong>Errores comunes previstos</strong>: áreas de transferencia
@@ -1347,13 +1349,16 @@ máquina real exige tecnología de seguridad, fuera de alcance).</li>
 <li><strong>Analógicas</strong>: nivel del tanque (escalado en SCL),
 tiempo o volumen de llenado por receta.</li>
 <li><strong>Estructura</strong>: <code>FB_Conveyor</code>,
-<code>FB_Valve</code>, <code>FB_Capper</code>, <code>FB_Tank</code> como
-objetos estándar con UDT; secuencia principal como máquina de estados
-con estados con nombre.</li>
+<code>FB_Valve</code>, <code>FB_Cylinder</code> (tapadora y stopper),
+<code>FB_Tank</code> como objetos estándar con UDT, coordinados por
+<code>FB_Station</code>; secuencia principal como máquina de estados con
+estados con nombre.</li>
 <li><strong>HMI Unified</strong>: pantallas Principal, Manual, Recetas,
 Alarmas y Diagnóstico; faceplates; alarmas con clases.</li>
 <li><strong>Red</strong>: E/S en una ET 200SP por PROFINET; I-device con
-un "supervisor de línea" (sujeto a la decisión D3).</li>
+un "supervisor de línea" (<code>PLC_Supervisor</code>); el intercambio
+entre dos instancias de PLCSIM no está confirmado en V21 y PLCSIM
+Advanced no simula I-device (D3, S19).</li>
 <li><strong>Diagnóstico</strong>: OB de error, buffer, alarmas por falla
 de módulo/estación simulada.</li>
 </ul>
@@ -1454,12 +1459,13 @@ runtime Unified instalado; sin licencia corre en modo demo (S06).</td>
 <td>Simulador</td>
 <td>(a) S7-PLCSIM (incluido con STEP 7 según Hegamurl) · (b) S7-PLCSIM
 Advanced</td>
-<td>(a) en todo el curso; (b) opcional solo para L21 (si I-device entre
-instancias no funciona en PLCSIM estándar) y para diagnóstico Web API en
-L25</td>
+<td>(a) en todo el curso; (b) no sirve para L21 porque no simula
+PROFINET IO ni I-device (S19, 2.7.1); solo se menciona como opción para
+servidor web, Web API (L25) y comunicación TCP/IP entre instancias</td>
 <td>No verificado: licencia de PLCSIM V21 (solo H02/H09) y comunicación
-I-device entre dos PLCSIM estándar. PLCSIM Advanced V8.0 con G2 es
-[fuente única] (S21).</td>
+I-device entre dos PLCSIM estándar. Corregido el 2026-12-22 con S19 V6.0
+Upd1 (antes decía que Advanced era opcional para L21). PLCSIM Advanced
+V8.0 con G2 es [fuente única] (S21).</td>
 </tr>
 <tr class="even">
 <td>D4</td>

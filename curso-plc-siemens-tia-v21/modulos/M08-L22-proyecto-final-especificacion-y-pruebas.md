@@ -152,6 +152,19 @@ Un **criterio de aceptación** es una condición observable que decide si la pru
 
 Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 
+> **De dónde vienen tus casos P-xx.** En L14-L19 fuiste creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs T01-T17; al copiarla, pasa cada P-xx a su T correspondiente y anota el ID anterior en la columna Evidencia para no perder el rastro. Si en L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T18 en adelante.
+>
+> | Caso de M05-M06 | Lección | Pasa a |
+> |---|---|---|
+> | P-01 Ciclo normal en automático | L14 | T01 |
+> | P-07 Falla de módulo durante `FILL` | L16 | T14 (agrega una fila T14b si quieres distinguir módulo y estación) |
+> | P-08 Falla de estación en `IDLE` | L16 | T14 |
+> | P-09 Marcha y paro desde HMI | L17 | T01 y T03 |
+> | P-10 Operación manual de válvula desde faceplate | L18 | T11 |
+> | P-11 Alarma discreta | L19 | T06 o T07 |
+> | P-12 Alarma analógica | L19 | T16 |
+> | P-13 Alarma de PLC por falla de E/S | L19 | T14 |
+
 | ID | Tipo | Precondición | Estímulo (secuencia o SIM table) | Resultado esperado | Criterio de aceptación | Evidencia | Resultado |
 |---|---|---|---|---|---|---|---|
 | T01 | Normal | IDLE, Auto, sin fallas, receta 1 | `startPb` pulso; secuencia de botellas | Ciclo completo | 5 botellas, `bottleCount` +5, sin alarmas | Trace + captura HMI | |

@@ -31,7 +31,9 @@ Unified Basic y los Basic Panels quedan como notas.</td>
 <tr class="odd">
 <td>D3</td>
 <td>Simulador: S7-PLCSIM estándar. PLCSIM Advanced solo donde el
-estándar no alcance (se dice explícitamente).</td>
+estándar no alcance (se dice explícitamente). Advanced
+<strong>no</strong> simula PROFINET IO ni I-device (S19, 2.7.1): no es
+alternativa para L21.</td>
 </tr>
 <tr class="even">
 <td>D4</td>
@@ -482,7 +484,9 @@ Unified Basic queda como alternativa económica. IP HMI:
 <li><code>typeValve</code> usa <code>sts.isOpen</code> en L18 (alinear
 con L09).</li>
 <li>Secuencias PLCSIM: <code>SEQ_00_Init</code>,
-<code>SEQ_01_CicloNormal</code>; casos de prueba P-01 a P-13.</li>
+<code>SEQ_01_CicloNormal</code>; casos de prueba P-01 a P-13 en L14-L19;
+en el proyecto final (L22) se renumeran como T01-T17 con la tabla de
+equivalencias de L22.</li>
 <li>Variable de estado en <code>FB_Station</code>:
 <code>#statState</code>; constantes de estado con los nombres de la
 tabla de estados (p. ej. <code>#FAULT</code>).</li>
@@ -560,6 +564,86 @@ botellas en B3</td>
 <code>FC_</code>, <code>DB_</code>) y nombre de tabla
 <code>IO_Estacion</code> en lugar de PascalCase</td>
 <td>L06</td>
+</tr>
+</tbody>
+</table></div>
+<h2
+id="nombres-locales-y-de-demostración-registrados-el-2026-12-22">Nombres
+locales y de demostración (registrados el 2026-12-22)</h2>
+<p>Nombres que usan las lecciones dentro de un solo ejemplo. No forman
+parte del programa final de la estación salvo que se diga, y no deben
+reutilizarse con otro significado.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Nombre</th>
+<th>Lección</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DB_ScanDemo</code></td>
+<td>L02</td>
+<td>DB de demostración del ciclo; se borra al terminar</td>
+</tr>
+<tr class="even">
+<td><code>FC_LatchTemp</code>, <code>FB_LatchStatic</code>,
+<code>instConveyorTest</code></td>
+<td>L07</td>
+<td>Demostración Temp frente a Static</td>
+</tr>
+<tr class="odd">
+<td><code>instStartEdge</code>, <code>instResetEdge</code>,
+<code>instOpenEdge</code></td>
+<td>L07, L10, L11, L13</td>
+<td>Multiinstancias de detección de flanco</td>
+</tr>
+<tr class="even">
+<td><code>instExtendTimer</code>, <code>instRetractTimer</code>,
+<code>instOpenTimer</code>, <code>instTestValve</code></td>
+<td>L09, L13</td>
+<td>Multiinstancias dentro de <code>FB_Cylinder</code> /
+<code>FB_Valve</code> y su prueba</td>
+</tr>
+<tr class="odd">
+<td><code>typeValveSts</code></td>
+<td>L09</td>
+<td>Subtipo de estado de <code>typeValve</code></td>
+</tr>
+<tr class="even">
+<td><code>instStateTimer</code>, <code>FB_StationOld</code>,
+<code>FB_StationGraph</code></td>
+<td>L10</td>
+<td>Temporizador de estado; versión previa y variante GRAPH (solo
+S7-1500)</td>
+</tr>
+<tr class="odd">
+<td><code>FB_ModeDemo</code>, <code>instModeDemo</code>,
+<code>FC_Nombre</code></td>
+<td>L11</td>
+<td>Ejemplos de sintaxis SCL</td>
+</tr>
+<tr class="even">
+<td><code>DB_History</code>, <code>typeBottleRecord</code>,
+<code>instSampleTimer</code></td>
+<td>L12</td>
+<td>Historial de botellas con arreglos y muestreo</td>
+</tr>
+<tr class="odd">
+<td><code>FB_ValveScl</code>, <code>FC_DemoLang</code></td>
+<td>L11, L13</td>
+<td>Comparación de lenguajes</td>
+</tr>
+<tr class="even">
+<td><code>instAlarmIoFault</code></td>
+<td>L19</td>
+<td>Instancia de alarma de falla de E/S</td>
+</tr>
+<tr class="odd">
+<td><code>HMI_Clasico</code> (TP700 Comfort, IP 192.168.0.11)</td>
+<td>L19A</td>
+<td>Panel Comfort del puente</td>
 </tr>
 </tbody>
 </table></div>
