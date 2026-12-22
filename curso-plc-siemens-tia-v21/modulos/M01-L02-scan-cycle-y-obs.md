@@ -156,7 +156,7 @@ Entregable: documento `L02-ciclo.md` en tu carpeta del proyecto con:
 
 1. La tabla de equivalencias Studio 5000 → TIA de esta lección, completada con un ejemplo de tu proyecto de semáforo de Udemy (qué rutina sería FC y cuál FB).
 2. Predicción escrita, antes de simular, del resultado de estos tres programas; después simúlalos y anota si acertaste:
-   - a) Red 1: `startPb` → bobina `conveyorRun`. Red 2: `stopPb` NC → bobina `conveyorRun`. ¿Qué hace la banda con `startPb` = 1 y `stopPb` = 1?
+   - a) Red 1: contacto NA de `startPb` → bobina `conveyorRun`. Red 2: contacto NA de `stopPb` (el botón físico es NC, así que la entrada vale 1 mientras nadie lo presiona) → bobina `conveyorRun`. ¿Qué hace la banda con `startPb` = 0 y `stopPb` = 1, es decir, sin tocar ningún botón?
    - b) Una entrada que en PLCSIM pones en 1 y regresas a 0 muy rápido. ¿Siempre la verá el programa? ¿De qué depende?
    - c) El OB cíclico de 100 ms escribe `lampFault` := 1 y OB1 escribe `lampFault` := 0 en cada ciclo. ¿Qué verías en la salida física?
 3. Para la estación: decide qué partes irán en OB1 y cuáles en un OB cíclico (pista: el escalamiento del nivel `tankLevelRaw` y un eventual PID son candidatos a periodo fijo).

@@ -45,35 +45,35 @@ licencias necesitas</h2>
 te dice para qué sirve cada uno aquí:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Producto</th>
 <th>¿Lo usa el curso?</th>
 <th>Para qué / nota</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>STEP 7 Professional</td>
 <td>Sí, en todo el curso</td>
 <td>Configura y programa S7-1500 (CPU base), S7-1200 (incluida la G2),
 S7-300/400 y CPU ET 200. STEP 7 Basic solo cubre S7-1200 (S38 [fuente
 única, tabla 2020], S39).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>S7-PLCSIM V21</td>
 <td>Sí, desde esta lección</td>
 <td>Simula S7-1500, S7-1200, S7-1200 G2, ET 200SP y otras familias
 (S50). Simular con <strong>Online &gt; Simulation</strong> no requiere
 licencia adicional de PLCSIM (S32).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>WinCC Unified</td>
 <td>Sí, M06 (L17-L19)</td>
 <td>HMI principal del curso: Unified Comfort Panel (decisión D2). La
 simulación de runtime Unified tiene sus propios requisitos; se ven en
 L17 (S06).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>WinCC Comfort (paneles clásicos)</td>
 <td>Sí, solo L19A</td>
 <td>Mantener Comfort Panels existentes. Comprueba en "Installed
@@ -81,25 +81,25 @@ software" que el soporte de Comfort Panels esté instalado; qué paquete
 del instalador lo agrega no se verificó en V21 [ruta no verificada en
 V21].</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>STEP 7 Safety</td>
 <td>No (decisión D8)</td>
 <td>El paro de emergencia se simula como entrada estándar. Una máquina
 real exige CPU F y E/S de seguridad.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Startdrive</td>
 <td>No</td>
 <td>Puesta en marcha de variadores SINAMICS; fuera del alcance.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>TIA Portal Openness</td>
 <td>Sí, M09</td>
 <td>API para automatizar TIA Portal; Talk2Tia (L24-L25) la usa. En V21.1
 Siemens la documenta como parte inherente de TIA Portal que se instala
 automáticamente (S69).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>S7-PLCSIM Advanced</td>
 <td>No por ahora (decisión D3)</td>
 <td>Opción aparte; solo si el simulador estándar no alcanza, y se dirá
@@ -119,29 +119,29 @@ versión exacta</h2>
 <p>Según la página de requisitos de V21 (S32):</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Concepto</th>
 <th>Mínimo</th>
 <th>Recomendado</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Procesador</td>
 <td>Intel Core i3-6100U, 2.30 GHz</td>
 <td>Intel Core i5-12600HE</td>
 </tr>
-<tr class="even">
+<tr>
 <td>RAM</td>
 <td>8 GB</td>
 <td>16 GB (32 GB en proyectos grandes)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Disco</td>
 <td>SATA con 20 GB libres</td>
 <td>SSD con 50 GB libres</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Pantalla</td>
 <td>1024 x 768</td>
 <td>15.6" Full HD</td>
@@ -152,11 +152,18 @@ versión exacta</h2>
 Enterprise 21H2/2021 LTSC; Windows 11 Professional 24H2, Enterprise
 24H2, Enterprise 24H2 LTSC, Enterprise 23H2 y Home 24H2, esta última
 <strong>solo para ediciones Basic</strong> (S32). Con STEP 7
-Professional, Windows 11 Home no está en la lista: si tu laptop lo trae,
-anótalo en <code>ENTORNO.md</code> como desviación y planea pasar a
-Professional. También se aceptan Windows Server 2022 y 2025 Standard.
-Siemens pide las actualizaciones de seguridad de Windows al día hasta el
-boletín de agosto de 2025 (S32).</p>
+Professional, Windows 11 Home no está en la lista, y eso incluye
+<strong>Home Single Language</strong>, la edición que traen muchas
+laptops vendidas en México (revísalo en Configuración &gt; Sistema &gt;
+Información). Si tu laptop la trae, TIA Portal normalmente instala y
+funciona, pero estás fuera de lo que Siemens soporta: anótalo en
+<code>ENTORNO.md</code> como desviación, no abras tickets de soporte sin
+decirlo y planea pasar a Windows 11 Pro antes de trabajar con proyectos
+de clientes. Siemens tampoco lista versiones de Windows más nuevas que
+las de esta tabla; si tu número de compilación es mayor que el de 24H2
+(26100), anótalo también. También se aceptan Windows Server 2022 y 2025
+Standard. Siemens pide las actualizaciones de seguridad de Windows al
+día hasta el boletín de agosto de 2025 (S32).</p>
 <p>Desde V21 no hay service packs, sino Updates periódicos y hotfixes.
 Numeración técnica: 21.0.0.0 es V21, 21.0.1.0 es V21 Update 1 y 21.0.1.1
 es un hotfix sobre el Update 1 (S34). Los Updates son acumulativos y
@@ -318,25 +325,25 @@ trae un proyecto de V14 a V20, TIA Portal te pide actualizarlo.</p>
 distintos.</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Copia</th>
 <th>Dónde</th>
 <th>Para qué</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Proyecto de trabajo</td>
 <td><code>D:\TIA\EstacionLlenado</code> (o similar, fuera de carpetas
 sincronizadas)</td>
 <td>Desarrollo diario</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Archivos fechados <code>.zap21</code></td>
 <td>Carpeta de respaldos + nube o USB</td>
 <td>Regresar a un punto conocido</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Copia para IA</td>
 <td>Carpeta separada, recuperada de un <code>.zap21</code></td>
 <td>Solo en M09; nunca se abre el original con herramientas de IA</td>
@@ -411,73 +418,76 @@ y corriendo en PLCSIM.</li>
 <li>Archivo <code>EstacionLlenado_&lt;fecha&gt;.zap21</code> creado con
 las opciones de la sección de archivo.</li>
 <li>Recupera ese <code>.zap21</code> en otra carpeta
-(<code>D:\TIA\Pruebas\Recuperado</code>), ábrelo, compílalo y comprueba
-que es idéntico. Cierra y borra la copia de prueba.</li>
+(<code>D:\TIA\Pruebas\Recuperado</code>), ábrelo y compílalo. Comprueba
+que tenga el mismo dispositivo (<code>PLC_Estacion</code>, mismo número
+de artículo y firmware) y los mismos bloques que el original, y que
+corra en PLCSIM igual que antes. Cierra y borra la copia de prueba.</li>
 <li><code>ENTORNO.md</code> va al repositorio de portafolio en L23.</li>
 </ol>
 <h2 id="errores-comunes">Errores comunes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Error</th>
 <th>Consecuencia</th>
 <th>Cómo evitarlo</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Descargar instaladores o "cracks" de sitios no oficiales</td>
 <td>Malware en la PC con la que te conectarás a máquinas de clientes;
 fin de tu credibilidad</td>
 <td>Solo medio oficial de Siemens o SiePortal. H25 lista enlaces a
-pruebas oficiales (00:46 sitio oficial de Siemens y versión de prueba de 21 días; 18:00 ejecutar como administrador y Automation License Manager); tú ya tienes licencia
-completa</td>
+pruebas oficiales (00:46 sitio oficial de Siemens y versión de prueba de
+21 días; 18:00 ejecutar como administrador y Automation License
+Manager); tú ya tienes licencia completa</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Abrir el proyecto de un cliente en una versión mayor</td>
 <td>Queda actualizado y ya no abre en su versión (S33)</td>
 <td>Preguntar versión; trabajar sobre una copia recuperada del
 <code>.zap</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Suponer que "si está instalado, está licenciado"</td>
 <td>TIA Portal abre en modo sin licencia el día menos oportuno
 (S32)</td>
 <td>Cruzar "Installed software" con las claves del ALM</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Usar Windows 11 Home con STEP 7 Professional</td>
 <td>Edición no soportada para Professional (S32)</td>
 <td>Windows 11 Professional o Enterprise de la lista</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Archivar sin guardar</td>
 <td>El <code>.zap21</code> no trae tus últimos cambios (S33)</td>
 <td>Guardar, luego archivar</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Formatear o restaurar Windows con las claves instaladas</td>
 <td>Pierdes la licencia (S32)</td>
 <td>Transferir claves con el ALM antes</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Atrasar la fecha de la PC "para probar algo"</td>
 <td>Invalida todas las licencias (S32)</td>
 <td>Nunca cambiar fecha; usar PLCSIM para pruebas de tiempo</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Aceptar cualquier aplicación Openness que pida acceso</td>
 <td>Una herramienta desconocida puede modificar tu proyecto con tu
 usuario (S08, S63)</td>
 <td>Hasta L24, negar todo lo que no instalaste a propósito</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Elegir en el catálogo un firmware distinto al del equipo real</td>
 <td>La carga falla o pierdes funciones como "Keep actual values"
 (S01)</td>
 <td>En planta, el firmware de la placa de la CPU; en el curso, V4.1</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Confundir V21.1 con un parche de V21</td>
 <td>Expectativas falsas sobre licencias y funciones (S02, S04)</td>
 <td>V21.1 es otra versión de la línea; tu curso es V21</td>
@@ -515,21 +525,21 @@ recuperado y probado.</label></li>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Entorno de desarrollo - EstacionLlenado</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>| Elemento | Valor |</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>|---|---|</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>| Windows (edición y versión) | |</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>| TIA Portal (versión técnica, p. ej. 21.0.x.x, y Update) | |</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>| STEP 7 (edición y versión) | Professional |</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>| WinCC Unified / soporte de Comfort Panels (versión) | |</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>| S7-PLCSIM (versión) | |</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>| Otros productos instalados (STEP 7 Safety, Startdrive) | |</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>| Licencias en el ALM (nombre, tipo, ubicación) | |</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>| Grupo &quot;Siemens TIA Openness&quot; existe / usuario agregado (fecha) | |</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>| CPU base | CPU 1511-1 PN, 6ES7511-1AL03-0AB0, FW ____ |</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>| Opciones elegidas en el asistente de seguridad | |</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>| Carpeta de trabajo / respaldos / copia para IA | |</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>| Desviaciones (p. ej. edición de Windows no listada) | |</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>| Fecha de la última revisión | |</span></code></pre></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Elemento <span class="pp">|</span> Valor <span class="pp">|</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Windows (edición y versión) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> TIA Portal (versión técnica, p. ej. 21.0.x.x, y Update) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> STEP 7 (edición y versión) <span class="pp">|</span> Professional <span class="pp">|</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WinCC Unified / soporte de Comfort Panels (versión) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> S7-PLCSIM (versión) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Otros productos instalados (STEP 7 Safety, Startdrive) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Licencias en el ALM (nombre, tipo, ubicación) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Grupo &quot;Siemens TIA Openness&quot; existe / usuario agregado (fecha) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CPU base <span class="pp">|</span> CPU 1511-1 PN, 6ES7511-1AL03-0AB0, FW ____ <span class="pp">|</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Opciones elegidas en el asistente de seguridad <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Carpeta de trabajo / respaldos / copia para IA <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Desviaciones (p. ej. edición de Windows no listada) <span class="pp">|</span> <span class="pp">|</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Fecha de la última revisión <span class="pp">|</span> <span class="pp">|</span></span></code></pre></div>
 <h2 id="puntos-clave">Puntos clave</h2>
 <ul>
 <li>STEP 7 Professional configura S7-1500 y S7-1200 (incluida la G2);
@@ -597,125 +607,126 @@ lección.</li>
 (V16), 01:25 (archivar) y 04:10 (recuperar); en V21 la extensión es
 <code>.zap21</code>. H02 (V15, S7-1500), 03:24 y 05:23, y H09 (V20,
 S7-1500) para ver el flujo de simulación. H25 "How to get SIEMENS TIA
-Portal V15..V20" (00:46 sitio oficial de Siemens y versión de prueba de 21 días; 18:00 ejecutar como administrador y Automation License Manager), solo como referencia de enlaces
-oficiales.</li>
+Portal V15..V20" (00:46 sitio oficial de Siemens y versión de prueba de
+21 días; 18:00 ejecutar como administrador y Automation License
+Manager), solo como referencia de enlaces oficiales.</li>
 </ul>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Afirmación o ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Requisitos de hardware y sistemas operativos de V21; Windows 11 Home
 solo para ediciones Basic</td>
 <td>Verificado en V21</td>
 <td>S32</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Help &gt; "Installed software"</td>
 <td>Verificado en V21</td>
 <td>S32</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>Start.exe</code> &gt; "Modify/Upgrade" &gt; "Modify"</td>
 <td>Verificado en V21</td>
 <td>S32</td>
 </tr>
-<tr class="even">
+<tr>
 <td>"Online &gt; Simulation" sin licencia adicional de PLCSIM</td>
 <td>Verificado en V21</td>
 <td>S32</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Familias que simula PLCSIM V21 (incluye S7-1500 y S7-1200 G2)</td>
 <td>Verificado (ayuda de PLCSIM V21)</td>
 <td>S50</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Comportamiento de claves de licencia y ALM</td>
 <td>Verificado en V21 (función); interfaz del ALM [ruta no verificada en
 V21]</td>
 <td>S32</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Updates y hotfixes; numeración técnica; Readme hasta Update 3</td>
 <td>Verificado (documentos Siemens V21)</td>
 <td>S34, S03</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Project &gt; "Archive ..." y sus opciones; <code>.zap21</code>;
 Options &gt; Settings &gt; General &gt; Archive settings</td>
 <td>Verificado en V21</td>
 <td>S33</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Project &gt; "Open" &gt; "Browse" &gt; "Select folder" para
 recuperar</td>
 <td>Verificado en V21</td>
 <td>S33</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Compatibilidad V14+ y proyectos V21 solo en V21+</td>
 <td>Verificado en V21</td>
 <td>S33, S01</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>STEP 7 Professional configura S7-1500; Basic solo S7-1200</td>
 <td>Verificado en hoja de datos V20 y folleto [fuente única, tabla
 2020]</td>
 <td>S38, S39</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Openness inherente, instalado automáticamente, crea el grupo
 "Siemens TIA Openness"</td>
 <td>[verificado en V21.1, pendiente confirmar en V21] (página V21
 devolvió 401)</td>
 <td>S69</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Procedimiento para agregar usuarios al grupo y cerrar sesión</td>
 <td>[verificado en V20, pendiente confirmar en V21]</td>
 <td>S08</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Firewall de Openness (pregunta por cada aplicación desconocida)</td>
 <td>Verificado en repositorio oficial de Siemens</td>
 <td>S63</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>CPU 1511-1 PN 6ES7511-1AL03-0AB0 con FW V4.1 desde TIA Portal
 V21</td>
 <td>Solo extracto del buscador de la hoja de datos [fuente única]; el
 alumno lo confirma en el catálogo</td>
 <td>S75</td>
 </tr>
-<tr class="even">
+<tr>
 <td>"Keep actual values" exige S7-1500 FW V4.1</td>
 <td>Verificado en V21</td>
 <td>S01</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Asistente de seguridad al insertar S7-1500 FW V2.9+</td>
 <td>[verificado en material de V17, pendiente confirmar en V21]</td>
 <td>S76</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Soporte de Comfort Panels: qué paquete del instalador lo agrega</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Menús de creación de proyecto, de carga a PLCSIM y de la interfaz
 del ALM</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Nombre exacto del componente Openness en el instalador</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
@@ -725,7 +736,7 @@ del ALM</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -733,7 +744,7 @@ del ALM</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21: SIMATIC STEP 7 ("Keep actual values", S7-1500 FW
@@ -741,14 +752,14 @@ V4.1)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S02</td>
 <td>Siemens AG</td>
 <td>What's new in TIA Portal V21.1</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21.1/what-s-new-in-tia-portal?contentId=XTbdzoW~ePq2u~BZAEtfvg">https://docs.tia.siemens.cloud/r/en-us/v21.1/what-s-new-in-tia-portal?contentId=XTbdzoW~ePq2u~BZAEtfvg</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S03</td>
 <td>Siemens AG</td>
 <td>Liesmich TIA Portal Updates (Readme de Updates V21: Update 1, 2,
@@ -756,7 +767,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21.1/what-s-new-in-tia-portal?cont
 <td><a
 href="https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates">https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S04</td>
 <td>Siemens AG</td>
 <td>Comunicado: fin de las actualizaciones de proyecto dentro de la
@@ -764,42 +775,42 @@ línea V21</td>
 <td><a
 href="https://press.siemens.com/global/en/node/7501">https://press.siemens.com/global/en/node/7501</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S05</td>
 <td>Siemens AG</td>
 <td>S7-PLCSIM Readme V21</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf">https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S06</td>
 <td>Siemens AG</td>
 <td>Simulating a project (RT Unified), V21</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S08</td>
 <td>Siemens AG</td>
 <td>Adding users to the "Siemens TIA Openness" user group (V20)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group">https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/adding-users-to-the-siemens-tia-openness-user-group</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S16</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Migration Guideline V1.3</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S30</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Technical Data and Applications (2026)</td>
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S31</td>
 <td>Siemens AG</td>
 <td>S7-1200 G2 Programmable Logic Controller, System Manual V1.0
@@ -807,7 +818,7 @@ href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-
 <td><a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/execution-of-the-user-program">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/execution-of-the-user-program</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S32</td>
 <td>Siemens AG</td>
 <td>TIA Portal V21, Installation: requirements, installed software,
@@ -815,7 +826,7 @@ modifying products, licensing, license keys</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/installation">https://docs.tia.siemens.cloud/r/en-us/v21/installation</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S33</td>
 <td>Siemens AG</td>
 <td>TIA Portal V21, Editing projects: project archives and compatibility
@@ -823,7 +834,7 @@ between versions</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-projects/archiving-and-retrieving-projects/creating-a-project-archive">https://docs.tia.siemens.cloud/r/en-us/v21/editing-projects/archiving-and-retrieving-projects/creating-a-project-archive</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S34</td>
 <td>Siemens AG</td>
 <td>TIA Portal V21 Updates: Version numbering and faster support through
@@ -831,7 +842,7 @@ hotfixes</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/775/109989775/att_1356675/v1/VersionNumbering_TIA_V21_Updates_enUS.pdf">https://cache.industry.siemens.com/dl/files/775/109989775/att_1356675/v1/VersionNumbering_TIA_V21_Updates_enUS.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S38</td>
 <td>Siemens K.K. (Japón)</td>
 <td>Folleto "TIAポータル SIMATIC STEP 7" (tabla Basic/Professional, mayo
@@ -839,7 +850,7 @@ href="https://cache.industry.siemens.com/dl/files/775/109989775/att_1356675/v1/V
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:cfbfc625-bf15-4a2a-8db2-176ec9dfc598/tia-portal-step7.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:cfbfc625-bf15-4a2a-8db2-176ec9dfc598/tia-portal-step7.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S39</td>
 <td>Siemens AG</td>
 <td>Hoja de datos 6ES7822-0AA24-0YA5, SIMATIC STEP 7 Basic V20 (copia en
@@ -847,7 +858,7 @@ RS)</td>
 <td><a
 href="https://docs.rs-online.com/220c/A700000015530276.pdf">https://docs.rs-online.com/220c/A700000015530276.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S50</td>
 <td>Siemens AG</td>
 <td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
@@ -855,7 +866,7 @@ href="https://docs.rs-online.com/220c/A700000015530276.pdf">https://docs.rs-onli
 <td><a
 href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S63</td>
 <td>Siemens AG</td>
 <td>tia-portal-ai-extensions (GitHub), skill
@@ -863,7 +874,7 @@ href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S
 <td><a
 href="https://github.com/siemens/tia-portal-ai-extensions">https://github.com/siemens/tia-portal-ai-extensions</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S69</td>
 <td>Siemens AG</td>
 <td>TIA Portal Openness V21.1: Requirements; Installing TIA Portal
@@ -871,7 +882,7 @@ Openness</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/installing-tia-portal-openness">https://docs.tia.siemens.cloud/r/en-us/v21.1/tia-portal-openness-api-for-automation-of-engineering-workflows/basics/installation/installing-tia-portal-openness</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S74</td>
 <td>Siemens AG</td>
 <td>Datenblatt 6AG1511-1AL03-2AB0, SIPLUS S7-1500 CPU 1511-1 PN basada
@@ -879,7 +890,7 @@ en 6ES7511-1AL03-0AB0 (13.02.2026; copia en RS)</td>
 <td><a
 href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S75</td>
 <td>Siemens AG</td>
 <td>Hoja de datos 6ES7511-1AL03-0AB0, CPU 1511-1 PN (inglés; copia
@@ -887,7 +898,7 @@ Mouser; leída solo como extracto de buscador)</td>
 <td><a
 href="https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf">https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S76</td>
 <td>Siemens AG (DI FA)</td>
 <td>TIA Portal V17 Launch Webinar: Technical Highlights (05/2021), pág.
@@ -895,35 +906,35 @@ href="https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pd
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:1dbdbf0e-eb1c-429b-b043-2e78e818d8b2/v17-launch-webinar-tia-portal-v17-technical-highlights.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:1dbdbf0e-eb1c-429b-b043-2e78e818d8b2/v17-launch-webinar-tia-portal-v17-technical-highlights.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>H02</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation (PLCSIM S7-1500)</td>
 <td><a
 href="https://www.youtube.com/watch?v=c6RNn3z00Fs">https://www.youtube.com/watch?v=c6RNn3z00Fs</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H09</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)</td>
 <td><a
 href="https://www.youtube.com/watch?v=tG7XShPeHG8">https://www.youtube.com/watch?v=tG7XShPeHG8</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>H15</td>
 <td>Hegamurl</td>
 <td>TIA Portal: Archive and Retrieve Projects</td>
 <td><a
 href="https://www.youtube.com/watch?v=hNMcCgKdKe0">https://www.youtube.com/watch?v=hNMcCgKdKe0</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H25</td>
 <td>Hegamurl</td>
 <td>How to get SIEMENS TIA Portal V15..V20</td>
 <td><a
 href="https://www.youtube.com/watch?v=xE25v2Y2_t4">https://www.youtube.com/watch?v=xE25v2Y2_t4</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal</td>

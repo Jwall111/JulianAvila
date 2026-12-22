@@ -127,7 +127,7 @@ Criterio de integrador para las tres columnas de HMI:
 |---|---|---|---|
 | Entradas físicas (`startPb`, sensores) | Sí (para mostrar estado) | Sí | **No**: la HMI nunca escribe una entrada |
 | Salidas físicas (`conveyorRun`, válvulas) | Sí | Sí | **No**: los comandos van por `DB_Hmi` (L08, L17) |
-| Analógica cruda (`tankLevelRaw`) | No (la HMI usa el valor escalado) | Sí | No |
+| Analógica cruda (`tankLevelRaw`) | No (la HMI usa el valor escalado) | No (actívalo solo si un sistema externo, como OPC UA, necesita el valor crudo) | No |
 
 Importar desde Excel (S37): con la tabla abierta, botón **Import**; eliges el archivo, si importas tags, constantes o ambos, y la sincronización **por nombre** o **por dirección** (los existentes con el mismo nombre o dirección se sobrescriben); errores y advertencias quedan en un registro. El archivo `.xlsx` debe tener una primera hoja `PLCTags` y una segunda `TagTableProperties`; los encabezados van en inglés y solo pueden ser: Name, Path, Data Type, Logical Address, Comment, Hmi Visible, Hmi Accessible, Hmi Writeable, Typeobject ID, Version ID (los dos últimos no se tocan a mano). Truco: exporta primero una tabla pequeña con el botón de exportar y úsala como plantilla. Si aparece el mensaje de "Missing version ID", Siemens indica poner la propiedad extendida `TIA_Version` = `1.0` en el archivo.
 
@@ -155,7 +155,7 @@ Entregable: hardware y tags de la estación listos para programar.
 
 1. Configuración: `PLC_Estacion` (CPU 1511-1 PN) + DI 16x24VDC HF + DQ 16x24VDC/0.5A HF + AI 8xU/I/RTD/TC ST, compilada sin errores, con el canal 0 del AI en 4-20 mA y los canales sin uso desactivados.
 2. Tabla `IO_Estacion` con los 17 tags, comentarios con número de equipo y columnas de HMI según el criterio de esta lección. Hazla en Excel con el formato de S37 e impórtala.
-3. Cambia la dirección de inicio del módulo DI 16 en el Device overview, compila y comprueba en la tabla de tags que las direcciones de los tags se actualizaron. Después regrésala. Anota en `L03-hardware.md` qué pasó y si el HW identifier cambió (no debe cambiar, S70).
+3. Cambia la dirección de inicio del módulo DI 16 en el Device overview y compila. Revisa en la tabla de tags si las direcciones de los tags se ajustaron solas a la nueva dirección o se quedaron en la anterior: este comportamiento no se verificó en la documentación de V21, así que tu observación es la respuesta [no verificado en V21]. Si se quedaron en la anterior, corrígelas en la tabla: es el único lugar que tocas, la lógica no cambia. Después regresa el módulo a su dirección original. Anota en `L03-hardware.md` qué pasó y si el HW identifier cambió (no debe cambiar, S70).
 4. Registra en `ENTORNO.md` las decisiones del asistente de seguridad, el estado de PUT/GET y si activaste marcas de sistema o de reloj (y en qué byte).
 5. Archiva `.zap21` fechado.
 
@@ -209,7 +209,7 @@ Entregable: hardware y tags de la estación listos para programar.
 <summary>Ver respuestas</summary>
 
 1. `%I0.6` es la posición en la imagen de entradas (la de tu ejemplo); `bottleAtFill` es el nombre simbólico ligado a esa dirección en la tabla de tags. En el programa se usa el símbolo, para que un cambio de dirección no obligue a tocar la lógica (S09).
-2. Las direcciones de los tags cambian a las nuevas y la lógica no necesita cambios: el programa referencia nombres, no direcciones. Solo compilas y cargas. El HW identifier no cambia: STEP 7 lo asigna al insertar el módulo y no se puede modificar (S70).
+2. La lógica no necesita cambios, porque el programa referencia nombres, no direcciones: lo único que debe apuntar a las direcciones nuevas es la tabla de tags (si TIA no las ajusta solas, las corriges ahí, en un solo lugar; la práctica 3 te dice qué hace tu V21). Luego compilas y cargas. El HW identifier no cambia: STEP 7 lo asigna al insertar el módulo y no se puede modificar (S70).
 3. El canal viene en tensión ±10 V; se cambia a Current 2WMT, 4 a 20 mA (S71). 12 mA es la mitad del rango: 13824 (0 = 4 mA, 27648 = 20 mA).
 4. Si HMI, OPC UA o Web API pueden acceder al tag en runtime, y si además pueden escribirlo (S37). En la estación, las E/S físicas son accesibles pero no escribibles.
 5. "Turn off" (el valor por defecto, S73): con la CPU en STOP la válvula de llenado debe cerrarse. Mantener el último valor podría dejarla abierta y derramar producto.
@@ -232,6 +232,7 @@ Entregable: hardware y tags de la estación listos para programar.
 | AI 8xU/I/RTD/TC ST 6ES7531-7KF00-0AB0: ±10 V por defecto, 4-20 mA 2WMT, tabla 0/27648/32511/32767/-4864 | Verificado (manual 07/2014) | S71 |
 | Asignación automática de direcciones, direcciones cambiables, HW identifier fijo, PIP0 por defecto | Verificado (manual de sistema S7-1500, 2014) | S70 |
 | Device overview como lugar para cambiar direcciones | [ruta no verificada en V21] | — |
+| Si los tags se ajustan solos al cambiar la dirección de un módulo | No verificado en V21 (la práctica 3 lo comprueba) | — |
 | Asistente de seguridad en S7-1500 FW V2.9+ | [verificado en material de V17, pendiente confirmar en V21] | S76 |
 | Cuatro niveles de acceso; desactivar PUT/GET como medida | Verificado (manual de sistema S7-1500, 2014) | S70 |
 | Valor por defecto de PUT/GET en S7-1500 con V21 | No verificado | — |

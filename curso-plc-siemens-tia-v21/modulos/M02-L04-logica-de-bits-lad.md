@@ -66,7 +66,7 @@ Un flanco positivo convierte "la señal está en 1" en "la señal acaba de pasar
 | `P_TRIG` / `N_TRIG` | Flanco del RLO, también con bit de memoria | |
 | `R_TRIG` / `F_TRIG` | En su propia instancia (datos de instancia) | Se vuelve multiinstancia dentro de un FB (L05, L07) |
 
-Un detalle de hardware que se suma al ciclo: el módulo DI 16x24VDC HF de la estación filtra cada entrada con un retardo configurable de 0.05 a 20 ms, 3.2 ms por defecto; una señal solo se reconoce si dura más que ese retardo (S72). Un pulso de sensor más corto que el retardo de entrada, o que un ciclo, no llega a la imagen y ningún flanco lo verá. En PLCSIM no hay filtro de entrada: esta limitación solo la descubrirías en la máquina real.
+Un detalle de hardware que se suma al ciclo: el módulo DI 16x24VDC HF de la estación filtra cada entrada con un retardo configurable de 0.05 a 20 ms, 3.2 ms por defecto; una señal solo se reconoce si dura más que ese retardo (S72). Un pulso de sensor más corto que el retardo de entrada, o que un ciclo, no llega a la imagen y ningún flanco lo verá. En PLCSIM tú escribes directamente el valor de la entrada, así que no verás este filtro: esta limitación la descubrirías en la máquina real [criterio del curso; no verificado en la ayuda de PLCSIM].
 
 Si dos contactos P comparten el mismo bit de memoria, cada uno sobrescribe el valor que el otro necesita y la detección se vuelve impredecible (S35). Por eso, en este curso cada flanco tiene un bit con nombre propio, por ejemplo `edgeBottleAtExit`, y cuando el código pase a un FB (L05) ese bit irá en Static.
 
@@ -131,7 +131,7 @@ Entregable: arranque/paro de la banda y conteo de botellas, más una tabla de de
 | Set sin reset alcanzable | Bit pegado en 1 | Escribir el reset junto con el set |
 | Misma memoria de flanco en dos contactos P | Flancos que se pierden o se duplican (S35) | Un bit de memoria por flanco, con nombre |
 | Memoria de flanco en una variable Temp | Se pierde al terminar el bloque | DB global ahora, Static en FB después |
-| Buscar en TIA una red con dos bobinas en paralelo distintas a lo que permite LAD o salidas "en medio" al estilo Rockwell | El editor no lo acepta o hace otra cosa | Bee explica qué redes son válidas en LAD de Siemens (cap. 4, págs. 112-114) |
+| Copiar escalones de Rockwell tal cual (por ejemplo, ramas con salidas intermedias o varias bobinas mezcladas con contactos) | El editor de LAD de Siemens tiene sus propias reglas de qué redes son válidas: no lo acepta o la red se comporta distinto | Dibuja la red a partir de la lógica, no del escalón original; Bee explica qué redes son válidas en LAD de Siemens (cap. 4, págs. 112-114) |
 
 ## Tabla de decisión: estado eléctrico → contacto
 

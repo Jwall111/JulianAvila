@@ -50,7 +50,7 @@ Según la página de requisitos de V21 (S32):
 | Disco | SATA con 20 GB libres | SSD con 50 GB libres |
 | Pantalla | 1024 x 768 | 15.6" Full HD |
 
-Sistemas operativos aceptados (64 bits): Windows 10 solo en Enterprise 21H2/2021 LTSC; Windows 11 Professional 24H2, Enterprise 24H2, Enterprise 24H2 LTSC, Enterprise 23H2 y Home 24H2, esta última **solo para ediciones Basic** (S32). Con STEP 7 Professional, Windows 11 Home no está en la lista: si tu laptop lo trae, anótalo en `ENTORNO.md` como desviación y planea pasar a Professional. También se aceptan Windows Server 2022 y 2025 Standard. Siemens pide las actualizaciones de seguridad de Windows al día hasta el boletín de agosto de 2025 (S32).
+Sistemas operativos aceptados (64 bits): Windows 10 solo en Enterprise 21H2/2021 LTSC; Windows 11 Professional 24H2, Enterprise 24H2, Enterprise 24H2 LTSC, Enterprise 23H2 y Home 24H2, esta última **solo para ediciones Basic** (S32). Con STEP 7 Professional, Windows 11 Home no está en la lista, y eso incluye **Home Single Language**, la edición que traen muchas laptops vendidas en México (revísalo en Configuración > Sistema > Información). Si tu laptop la trae, TIA Portal normalmente instala y funciona, pero estás fuera de lo que Siemens soporta: anótalo en `ENTORNO.md` como desviación, no abras tickets de soporte sin decirlo y planea pasar a Windows 11 Pro antes de trabajar con proyectos de clientes. Siemens tampoco lista versiones de Windows más nuevas que las de esta tabla; si tu número de compilación es mayor que el de 24H2 (26100), anótalo también. También se aceptan Windows Server 2022 y 2025 Standard. Siemens pide las actualizaciones de seguridad de Windows al día hasta el boletín de agosto de 2025 (S32).
 
 Desde V21 no hay service packs, sino Updates periódicos y hotfixes. Numeración técnica: 21.0.0.0 es V21, 21.0.1.0 es V21 Update 1 y 21.0.1.1 es un hotfix sobre el Update 1 (S34). Los Updates son acumulativos y pueden traer equipos nuevos; un proyecto que use esos equipos solo abre con la versión actualizada (S34). El Readme de Updates de V21 llegaba al Update 3 en su edición de octubre de 2026 (S03). Por eso:
 
@@ -161,7 +161,7 @@ Entregable: el entorno verificado y el proyecto base de la estación, respaldado
 1. `ENTORNO.md` lleno con la plantilla de esta lección: versiones de "Installed software", licencias del ALM, Openness y grupo, opciones del asistente de seguridad.
 2. Proyecto `EstacionLlenado` con `PLC_Estacion` (CPU 1511-1 PN, 6ES7511-1AL03-0AB0, FW V4.1 o el que tengas), compilado y corriendo en PLCSIM.
 3. Archivo `EstacionLlenado_<fecha>.zap21` creado con las opciones de la sección de archivo.
-4. Recupera ese `.zap21` en otra carpeta (`D:\TIA\Pruebas\Recuperado`), ábrelo, compílalo y comprueba que es idéntico. Cierra y borra la copia de prueba.
+4. Recupera ese `.zap21` en otra carpeta (`D:\TIA\Pruebas\Recuperado`), ábrelo y compílalo. Comprueba que tenga el mismo dispositivo (`PLC_Estacion`, mismo número de artículo y firmware) y los mismos bloques que el original, y que corra en PLCSIM igual que antes. Cierra y borra la copia de prueba.
 5. `ENTORNO.md` va al repositorio de portafolio en L23.
 
 ## Errores comunes
