@@ -134,11 +134,13 @@ Llamada desde `FB_Station` (red en LAD), resumida:
 
 | Parámetro | Conectado a |
 |---|---|
-| `start` | `"startPb"` |
-| `stop` | NOT `"stopPb"` (contacto NC en serie hacia una variable Temp `tempStopReq`, o SCL network en L13) |
+| `start` | `"startPb"` AND `"bottleAtInfeed"` (en una red previa hacia una Temp `tempStartReq`) |
+| `stop` | NOT `"stopPb"` OR `"bottleAtExit"` OR `#statJam` (en una red previa hacia una Temp `tempStopReq`: contacto NC de `stopPb` en paralelo con contactos NA de `bottleAtExit` y `#statJam`; o SCL network en L13) |
 | `permit` | `"eStopOk"` |
 | `startDelay` | `T#2S` |
 | `run` | `"conveyorRun"` |
+
+Las condiciones de la máquina (botella en B1, botella en B3, atasco) se arman en `FB_Station` y entran por `start` y `stop`: `FB_Conveyor` no sabe nada de botellas, solo de "arrancar" y "parar". Así la refactorización conserva exactamente las condiciones de marcha y paro que tenía L05.
 
 ### Refactorización: lo que sale de `FB_Station`
 
@@ -148,7 +150,7 @@ En L05 creaste `FB_Station` (instancia única `instStation`) y metiste en sus St
 |---|---|---|
 | `statConveyorMem` | `statRunLatch` dentro de `FB_Conveyor` | Es estado de la banda, no de la máquina |
 | `instStartDelay` | `instStartDelay` dentro de `FB_Conveyor` | El retardo es parte del objeto banda |
-| `statJam`, `instJamTimer` | Se quedan en `FB_Station` por ahora | En L09 la detección de atasco pasa a `FB_Conveyor` como falla del objeto |
+| `statJam`, `instJamTimer` | Se quedan en `FB_Station` por ahora; en la red del atasco, `#statConveyorMem` se reemplaza por `#instConveyor.run` (la salida de la multiinstancia) | En L09 la detección de atasco pasa a `FB_Conveyor` como falla del objeto |
 | `instFillPulse`, `instBottleCounter` | Se quedan por ahora | La máquina de estados de L10 los sustituye |
 
 Criterio de éxito de una refactorización: la máquina se comporta **igual** que antes. Por eso la prueba de aceptación de la práctica es la misma de L05: pulso de marcha, 2 s de retardo, paro inmediato.
@@ -185,7 +187,9 @@ Entregable que hace crecer `EstacionLlenado`:
 5. Revisa en las propiedades de `FB_Conveyor`, sección "Attributes", que "Optimized block access" esté activado; en S7-1200/1500 es el valor por defecto (S45, "Setting up block access").
 6. Exporta una captura de la interfaz y de las tres redes para tu bitácora del proyecto.
 
-Criterio de aceptación (el mismo comportamiento que en L05): con `autoSel` sin usar todavía, un pulso en `startPb` arranca la banda tras 2 s; soltar `stopPb` (ir a 0) la detiene de inmediato; `eStopOk` = 0 la detiene y no permite rearranque hasta que regrese a 1 y haya un nuevo pulso de marcha.
+Criterio de aceptación (el mismo comportamiento que en L05): con `autoSel` sin usar todavía, un pulso en `startPb` con botella en B1 arranca la banda tras 2 s, y sin botella en B1 no arranca; presionar `stopPb` (la entrada va a 0) la detiene de inmediato; una botella en B3 la detiene; un atasco (B2 ocupado 10 s con la banda en marcha) la detiene y enciende `lampFault` hasta `resetPb`; `eStopOk` = 0 la detiene y no permite rearranque hasta que regrese a 1 y haya un nuevo pulso de marcha.
+
+Nota sobre el atasco: en L05 el temporizador de atasco empezaba a contar con la orden de marcha; ahora cuenta con `#instConveyor.run`, que sube 2 s después. Con la botella quieta en B2 la diferencia es de esos 2 s, y es más correcta: solo hay atasco si la banda realmente se mueve.
 
 ## Errores comunes
 

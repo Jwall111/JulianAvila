@@ -111,7 +111,7 @@ Parte B, la forma correcta:
 | 4 | `#statConveyorMem` AND `bottleAtFill` (IN) | `#instJamTimer` (`TON`, PT := `T#10s`) | B2 ocupado demasiado tiempo con la banda en marcha |
 | 5 | S: `#instJamTimer.Q`. R1: `resetPb` | `SR` sobre `#statJam` | Falla enclavada hasta reset |
 | 6 | `stopPb` AND `bottleAtFill` (IN) | `#instFillPulse` (`TP`, PT := `T#3s`); Q → `fillValveOpen` | Demostración: en L10 el llenado lo manda el estado `FILL` |
-| 7 | CU: `bottleAtExit`; R: `resetPb`; PV: 1000 | `#instBottleCounter` (`CTU`) | Conteo de botellas; sin contacto `P`: CTU ya detecta el flanco |
+| 7 | CU: `bottleAtExit`; R: `resetPb`; PV: 1000 | `#instBottleCounter` (`CTU`) | Conteo de botellas; sin contacto `P`: CTU ya detecta el flanco. Provisional: aquí el mismo `resetPb` que quita la falla borra el conteo; en una máquina real eso pierde el dato de producción, así que el reinicio del conteo debe ser un comando aparte (por ejemplo, desde la HMI) |
 | 8 | `eStopOk` NC OR `#statJam` | `lampFault` (asignación) | Única escritura de H2 con sus dos causas |
 
 Pasos y qué observar (SIM table de PLCSIM, `stopPb` = 1 y `eStopOk` = 1):
@@ -207,7 +207,7 @@ Entregable: `FB_Station` con supervisión de atasco, retardo de arranque y conta
 | Diálogo "Call options" con Single/Multi/Parameter instance y "Change instance" | [verificado en V20, pendiente confirmar en V21] | S36 |
 | Regla de multiinstancias y prefijo `inst` | Verificado (guía de estilo V1.1) | S10 |
 | Multiinstancias para timers, contadores y flancos | Verificado (guía de programación V1.6) | S09 |
-| Creación de `FB_Station` en L05 y migración de `DB_Ladder` a Static | Decisión de esta lección (ver nota para el líder: L07 también crea `FB_Station`) | — |
+| Creación de `FB_Station` en L05 y migración de `DB_Ladder` a Static | Decisión del curso: `FB_Station` nace aquí y L07 le agrega su interfaz (`convenciones.md`) | — |
 
 ## Fuentes
 

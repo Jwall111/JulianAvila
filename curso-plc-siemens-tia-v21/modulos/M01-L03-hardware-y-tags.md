@@ -30,7 +30,7 @@ Datos de la hoja de datos de la CPU (S74, variante SIPLUS basada en 6ES7511-1AL0
 | Módulos por rack | 32 como máximo (CPU + 31 módulos), en una sola fila | S70: el sistema S7-1500 tiene hasta 32 módulos que ocupan slots |
 | Potencia al bus de fondo | La CPU alimenta 10 W | Si los módulos piden más, hace falta una fuente de sistema (PS) (S70, S74). TIA muestra el balance; en simulación no te detiene |
 | Memoria de trabajo | 300 KB programa, 1.5 MB datos | Requiere SIMATIC Memory Card |
-| Memoria retentiva | Hasta 256 KB en total | Para marcas, tiempos, contadores, DB y datos tecnológicos |
+| Memoria retentiva | Hasta 216 KB en total (1.5 MB con la fuente PS 60W 24/48/60 V DC HF) | Para marcas, tiempos, contadores, DB y datos tecnológicos (S49, colección de manuales S7-1500 V21) |
 | Imagen de proceso | 32 KB de entradas / 32 KB de salidas; 32 imágenes parciales | Todas las E/S están dentro de la imagen de proceso |
 | PROFINET | 1 interfaz, 2 puertos con switch; IO-Controller e IO-Device | Se usa en L20 y L21 |
 | Marcas de reloj | 8 bits en un byte | Ver propiedades de la CPU |
@@ -225,7 +225,8 @@ Entregable: hardware y tags de la estación listos para programar.
 
 | Afirmación o ruta | Estado | Fuente |
 |---|---|---|
-| CPU 1511-1 PN: sin E/S integradas, memoria, retentiva, imagen de proceso, PROFINET, 10 W al bus, OPC UA y web server | Verificado (hoja de datos 02/2026, variante SIPLUS basada en 6ES7511-1AL03-0AB0) | S74 |
+| CPU 1511-1 PN: sin E/S integradas, memoria, imagen de proceso, PROFINET, 10 W al bus, OPC UA y web server | Verificado (hoja de datos 02/2026, variante SIPLUS basada en 6ES7511-1AL03-0AB0) | S74 |
+| CPU 1511-1 PN: memoria de trabajo 300 KB / 1.5 MB y área retentiva de 216 KB (1.5 MB con PS 60W HF) | Verificado en la colección de manuales S7-1500 V21 (corregido: antes decía 256 KB) | S49 |
 | Hasta 32 módulos por rack; fuente de sistema si la potencia de la CPU no alcanza | Verificado (manual de sistema S7-1500, 2014) | S70 |
 | DI 16x24VDC HF 6ES7521-1BH00-0AB0: 16 canales, retardo 0.05-20 ms (3.2 ms por defecto), 2 bytes (+2 con QI) | Verificado (manual de equipo 11/2026) | S72 |
 | DQ 16x24VDC/0.5A HF 6ES7522-1BH01-0AB0: reacción a STOP (Turn off por defecto, último valor, sustituto) | Verificado (manual 11/2015) | S73 |
@@ -254,6 +255,7 @@ Entregable: hardware y tags de la estación listos para programar.
 | S30 | Siemens AG | SIMATIC S7-1200 G2 Technical Data and Applications (2026) | https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf |
 | S31 | Siemens AG | S7-1200 G2 Programmable Logic Controller, System Manual V1.0 01/2025 | https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/general-technical-specifications |
 | S37 | Siemens AG | STEP 7 V21, Declaring PLC tags: tag tables, import, formato `.xlsx` | https://docs.tia.siemens.cloud/r/en-us/v21/declaring-plc-tags/structure-of-the-plc-tag-tables |
+| S49 | Siemens AG | Manual Collection S7-1500/ET 200MP (V21): CPU 1511-1 PN (6ES7511-1AL03-0AB0) Technical specifications | https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications |
 | S70 | Siemens AG | SIMATIC S7-1500, ET 200MP Automation System, System Manual 12/2014 (A5E03461182-AC): 3.x configuración, 6.1 direccionamiento, 8 protección | https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71500_et200mp_system_manual_en-US_en-US.pdf |
 | S71 | Siemens AG | Analog input module AI 8xU/I/RTD/TC ST (6ES7531-7KF00-0AB0), Manual 07/2014 (A5E03484864-AC) | https://cache.industry.siemens.com/dl/files/205/59193205/att_112065/v1/s71500_ai_8xu_i_rtd_tc_st_manual_en-US_en-US.pdf |
 | S72 | Siemens AG | DI 16x24VDC HF Digital Input Module (6ES7521-1BH00-0AB0), Equipment Manual 11/2026 (A5E03485952-AJ) | https://support.industry.siemens.com/cs/attachments/59193001/s71500_di_16x24vdc_hf_manual_en-US_en-US.pdf |
