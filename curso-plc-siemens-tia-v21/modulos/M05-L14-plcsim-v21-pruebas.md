@@ -118,7 +118,7 @@ Tres casos de prueba sobre `FB_Station`. Usa los nombres de `convenciones.md`.
 
 1. Compila `PLC_Estacion` (hardware y software) y arranca la simulación (Online > Simulation > Start). Pon la instancia en RUN.
 2. En PLCSIM, en la SIM view por defecto, crea la SIM table `ST_Estacion` y carga las entradas y salidas con "Load Selected Tags".
-3. Pon `stopPb` = 1 (botón NC sin presionar) y `eStopOk` = 1. **Qué observar:** si olvidas esto, la máquina nunca arranca; es el error NC de L04 visto desde la prueba.
+3. Pon el estado de reposo: `stopPb` = 1 (botón NC sin presionar), `eStopOk` = 1, `capperUp` = 1 (el tapador en reposo está arriba) y `tankLevelRaw` = 13824 (tanque a la mitad, para que L12 permita llenar). **Qué observar:** si olvidas `stopPb` o `eStopOk`, la máquina nunca arranca (es el error NC de L04 visto desde la prueba); si olvidas `capperUp`, `FB_Cylinder` cree que el tapador no regresó y la máquina va a FAULT a los 3 s.
 
 **Caso 1: ciclo normal** (secuencia `SEQ_01_CicloNormal`)
 
@@ -129,14 +129,15 @@ Tres casos de prueba sobre `FB_Station`. Usa los nombres de `convenciones.md`.
 | 3 | Set to value | `startPb` | 1 | Pulso de marcha |
 | 4 | Set to value | `startPb` | 0 | Soltar botón |
 | 5 | Set to value | `bottleAtFill` | 1 | Llega botella a B2 |
-| 6 | Set to value | `capperDown` | 1 (tras el tiempo de llenado de la receta) | Cilindro abajo |
-| 7 | Set to value | `capperUp` | 1 / `capperDown` 0 | Cilindro arriba |
-| 8 | Set to value | `bottleAtFill` 0, `bottleAtExit` 1 | — | Sale la botella |
-| 9 | Stop | — | — | Fin |
+| 6 | Set to value | `capperUp` 0, `capperDown` 1 | (tras `settleTime` + `fillTime` de la receta) | Cilindro abajo |
+| 7 | Set to value | `capperDown` 0, `capperUp` 1 | — | Cilindro arriba otra vez |
+| 8 | Set to value | `bottleAtFill` 0, `bottleAtExit` 1 | (más de 2 s después: retardo de arranque de la banda) | Sale la botella |
+| 9 | Set to value | `bottleAtExit` | 0 | El operador retira la botella (si se queda más de 10 s, `FB_Conveyor` marca atasco) |
+| 10 | Stop | — | — | Fin |
 
-Ajusta el tiempo de cada fila a tu receta. **Resultado esperado:** en una tabla de observación (L15) ves `FB_Station` recorrer `WAIT_BOTTLE` (10), `POSITION` (20), `FILL` (30), `CAP` (40), `RELEASE` (50) y volver a esperar botella; `fillValveOpen` solo está en 1 durante `FILL`.
+Ajusta el tiempo de cada fila a tu receta. Las filas 6, 7 y 8 cambian dos tags a la vez: hazlo con dos filas "Set to value" seguidas con poco tiempo entre ellas. **Resultado esperado:** en una tabla de observación (L15) ves `FB_Station` recorrer `WAIT_BOTTLE` (10), `POSITION` (20), `FILL` (30), `CAP` (40), `RELEASE` (50) y volver a esperar botella; `fillValveOpen` solo está en 1 durante `FILL`.
 
-**Caso 2: botella faltante.** Igual que el caso 1, pero sin la fila 5. **Esperado:** la banda sigue en `WAIT_BOTTLE`; si programaste supervisión de atasco (L05), al vencer el tiempo pasa a `FAULT` (900) y `lampFault` = 1.
+**Caso 2: botella faltante.** Igual que el caso 1, pero sin la fila 5. **Esperado:** la estación se queda en `WAIT_BOTTLE` (10) con la banda corriendo y sin falla: en el diseño de L10, esperar botella es operación normal (la supervisión de atasco de L09 vigila la salida B3, no la espera). Si un cliente pidiera una alarma por falta de botellas, sería un requisito nuevo: un tiempo máximo en `WAIT_BOTTLE` que lleve a una advertencia. Anótalo como hallazgo de especificación.
 
 **Caso 3: sensor de nivel congelado.** Fija `tankLevelRaw` a un valor constante con "Set to value" al inicio y no lo cambies durante el llenado. **Esperado:** si `FB_Tank` (L12) supervisa que el nivel baje al abrir la válvula, la máquina debe ir a `FAULT`; si no lo detecta, encontraste un hueco en la especificación, que también es un buen resultado de prueba.
 
@@ -147,7 +148,7 @@ Al terminar, abre el Activity Log y ubica la hora de cada ejecución.
 Entregable que hace crecer `EstacionLlenado`:
 
 1. Workspace de PLCSIM guardado con el nombre `EstacionLlenado_pruebas` (Workspace > Save as). Guárdalo con la instancia en STOP o apagada (ver Errores comunes).
-2. Secuencia `SEQ_00_Init` que ponga todas las entradas en su estado de reposo (`stopPb` = 1, `eStopOk` = 1, sensores en 0).
+2. Secuencia `SEQ_00_Init` que ponga todas las entradas en su estado de reposo: `stopPb` = 1, `eStopOk` = 1, `autoSel` = 1, `capperUp` = 1, `tankLevelRaw` = 13824 y los demás sensores y botones en 0.
 3. Al menos 6 secuencias: ciclo normal, botella faltante, nivel congelado, paro a mitad de `FILL`, paro de emergencia (`eStopOk` = 0) durante `CAP`, y reinicio desde `FAULT` con `resetPb`.
 4. Archivo `pruebas/plan-pruebas.md` en tu repositorio con la plantilla de abajo, llenada con resultado y fecha. Lo retomas en L22.
 

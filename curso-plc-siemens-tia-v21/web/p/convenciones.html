@@ -6,13 +6,13 @@ verificación".</p>
 1, D1-D12)</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>#</th>
 <th>Decisión</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>D1</td>
 <td><strong>CPU de referencia: S7-1500 (CPU 1511-1 PN)</strong> — el
 usuario tiene todas las ediciones (STEP 7 Professional). Recuadros "&gt;
@@ -21,21 +21,21 @@ GRAPH solo S7-1500, "Keep actual values" solo S7-1500 FW V4.1, sin E/S
 analógicas integradas en 1214C G2, sin OPC UA por ahora, "Enable outputs
 in STOP" no soportado en G2).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>D2</td>
 <td>HMI: <strong>WinCC Unified con Unified Comfort Panel</strong> como
 línea principal (el usuario tiene WinCC Comfort/Unified). L19A (puente a
 WinCC Comfort) se practica completa con un Comfort Panel. El MTP700
 Unified Basic y los Basic Panels quedan como notas.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>D3</td>
 <td>Simulador: S7-PLCSIM estándar. PLCSIM Advanced solo donde el
 estándar no alcance (se dice explícitamente). Advanced
 <strong>no</strong> simula PROFINET IO ni I-device (S19, 2.7.1): no es
 alternativa para L21.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>D4</td>
 <td><strong>TIA Portal V21</strong> (confirmado por el usuario en Help
 &gt; Installed software, 2026-12-21; instalador del 18-dic con STEP 7
@@ -45,41 +45,41 @@ exclusivo de V21.1 se marca "disponible en V21.1, no en tu V21".
 Talk2Tia (V21) funciona sin instalar nada más: L25 sin condición de
 versión.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>D5</td>
 <td>El usuario tiene <strong>todas las ediciones</strong>: STEP 7
 Professional, WinCC Comfort/Unified y S7-PLCSIM. El curso no se limita a
 Basic.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>D6</td>
 <td>26 lecciones (L01-L25 más L19A) en 9 módulos, más el capítulo extra
 de oportunidades.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>D7</td>
 <td>Interfaz de TIA Portal en inglés; el texto del curso en español de
 México con el término en inglés entre paréntesis.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>D8</td>
 <td>Safety solo se menciona: el paro de emergencia se simula como
 entrada estándar y se advierte que una máquina real exige tecnología de
 seguridad.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>D9</td>
 <td>GRAPH solo como demostración en L10.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>D10</td>
 <td>Sin simulación 3D.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>D11</td>
 <td>Proyecto: estación de llenado y tapado de botellas.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>D12</td>
 <td>PC con Windows 10/11 x64; requisitos exactos de V21 se verifican en
 L01.</td>
@@ -105,7 +105,7 @@ la de su ejemplo.</li>
 tags <code>IO_Estacion</code>)</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Tag</th>
 <th>Tipo</th>
 <th>Equipo</th>
@@ -114,119 +114,119 @@ tags <code>IO_Estacion</code>)</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>startPb</code></td>
 <td>Bool</td>
 <td>S1</td>
 <td>Botón de marcha</td>
 <td>NA: 1 = presionado</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>stopPb</code></td>
 <td>Bool</td>
 <td>S2</td>
 <td>Botón de paro</td>
 <td>NC: 1 = NO presionado (0 = paro o cable roto)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>resetPb</code></td>
 <td>Bool</td>
 <td>S3</td>
 <td>Botón de reset de fallas</td>
 <td>NA</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>autoSel</code></td>
 <td>Bool</td>
 <td>S4</td>
 <td>Selector Auto (1) / Manual (0)</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>eStopOk</code></td>
 <td>Bool</td>
 <td>S0</td>
 <td>Cadena de paro de emergencia OK (simulada, ver D8)</td>
 <td>1 = cadena cerrada</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>bottleAtInfeed</code></td>
 <td>Bool</td>
 <td>B1</td>
 <td>Botella en la entrada</td>
 <td>1 = hay botella</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>bottleAtFill</code></td>
 <td>Bool</td>
 <td>B2</td>
 <td>Botella en posición de llenado</td>
 <td>1 = hay botella</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>bottleAtExit</code></td>
 <td>Bool</td>
 <td>B3</td>
 <td>Botella en la salida</td>
 <td>1 = hay botella</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>capperUp</code></td>
 <td>Bool</td>
 <td>B4</td>
 <td>Cilindro de tapado arriba</td>
 <td>1 = en posición</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>capperDown</code></td>
 <td>Bool</td>
 <td>B5</td>
 <td>Cilindro de tapado abajo</td>
 <td>1 = en posición</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>tankLevelRaw</code></td>
 <td>Int</td>
 <td>LT1</td>
 <td>Nivel del tanque, valor crudo del módulo analógico</td>
 <td>escala nominal del módulo</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>conveyorRun</code></td>
 <td>Bool</td>
 <td>M1</td>
 <td>Motor de la banda</td>
 <td>1 = marcha</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>stopperExtend</code></td>
 <td>Bool</td>
 <td>Y1</td>
 <td>Stopper en la estación de llenado</td>
 <td>1 = extendido (detiene botella)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>fillValveOpen</code></td>
 <td>Bool</td>
 <td>Y2</td>
 <td>Válvula de llenado</td>
 <td>1 = abierta</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>capperExtend</code></td>
 <td>Bool</td>
 <td>Y3</td>
 <td>Cilindro de tapado</td>
 <td>1 = baja</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>lampRun</code></td>
 <td>Bool</td>
 <td>H1</td>
 <td>Lámpara de máquina en marcha</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>lampFault</code></td>
 <td>Bool</td>
 <td>H2</td>
@@ -238,7 +238,7 @@ tags <code>IO_Estacion</code>)</h2>
 <h2 id="bloques-y-tipos">Bloques y tipos</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Objeto</th>
 <th>Tipo</th>
 <th>Función</th>
@@ -246,50 +246,50 @@ tags <code>IO_Estacion</code>)</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>Main</code> (OB1)</td>
 <td>OB</td>
 <td>Llama a <code>FB_Station</code></td>
 <td>L02</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>FB_Station</code></td>
 <td>FB</td>
 <td>Secuencia/máquina de estados y modos; contiene las
 multiinstancias</td>
 <td>L07, L10</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>FB_Conveyor</code></td>
 <td>FB</td>
 <td>Objeto estándar banda</td>
 <td>L07, L09</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>FB_Valve</code></td>
 <td>FB</td>
 <td>Objeto estándar válvula</td>
 <td>L09</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>FB_Cylinder</code></td>
 <td>FB</td>
 <td>Objeto estándar cilindro con dos finales de carrera (tapado)</td>
 <td>L09</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>FB_Tank</code></td>
 <td>FB</td>
 <td>Nivel escalado, alarmas de nivel</td>
 <td>L12</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>FC_ScaleAnalog</code></td>
 <td>FC</td>
 <td>Escalamiento analógico reutilizable</td>
 <td>L12</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>typeConveyor</code>, <code>typeValve</code>,
 <code>typeCylinder</code>, <code>typeTank</code></td>
 <td>PLC data type (UDT)</td>
@@ -297,25 +297,25 @@ multiinstancias</td>
 <code>flt</code></td>
 <td>L09</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>typeRecipe</code></td>
 <td>UDT</td>
 <td>Receta (tiempo/volumen de llenado, etc.)</td>
 <td>L08</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>DB_Hmi</code></td>
 <td>DB global</td>
 <td>Interfaz con la HMI (comandos y estados)</td>
 <td>L08, L17</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>DB_Recipe</code></td>
 <td>DB global, retentivo</td>
 <td>Recetas</td>
 <td>L08</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>instStation</code></td>
 <td>DB de instancia</td>
 <td>Instancia de <code>FB_Station</code></td>
@@ -333,49 +333,49 @@ comillas, como las muestra TIA Portal.</p>
 (<code>FB_Station</code>)</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Nombre</th>
 <th>Valor</th>
 <th>Significado</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>IDLE</code></td>
 <td>0</td>
 <td>Máquina detenida, esperando marcha</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>WAIT_BOTTLE</code></td>
 <td>10</td>
 <td>Banda en marcha, esperando botella en B2</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>POSITION</code></td>
 <td>20</td>
 <td>Stopper extendido, banda detenida, botella en posición</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>FILL</code></td>
 <td>30</td>
 <td>Válvula abierta por tiempo/volumen de receta</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>CAP</code></td>
 <td>40</td>
 <td>Cilindro baja y sube</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>RELEASE</code></td>
 <td>50</td>
 <td>Stopper retraído, banda en marcha hasta B3</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>MANUAL</code></td>
 <td>800</td>
 <td>Modo manual (selector en 0)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>FAULT</code></td>
 <td>900</td>
 <td>Falla: salidas a estado seguro, espera reset</td>
@@ -409,7 +409,7 @@ cada lección</h2>
 Fase 2 (lote L20-L25)</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Objeto</th>
 <th>Tipo</th>
 <th>Función</th>
@@ -417,27 +417,27 @@ Fase 2 (lote L20-L25)</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>DB_Diag</code></td>
 <td>DB global</td>
 <td>Estado de diagnóstico (<code>ioStationOk</code> Bool, arranque
 TRUE)</td>
 <td>L20</td>
 </tr>
-<tr class="even">
+<tr>
 <td>OB86 "Rack or Station Failure"</td>
 <td>OB</td>
 <td>Reacción a falla de estación PROFINET</td>
 <td>L20</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>FB_LineLink</code> / <code>instLineLink</code></td>
 <td>FB / multiinstancia en <code>FB_Station</code></td>
 <td>Intercambio con <code>PLC_Supervisor</code>, con
 <code>instWatchdog : TON_TIME</code></td>
 <td>L21</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Tabla de tags <code>IO_Linea</code></td>
 <td>Tags</td>
 <td>Entradas desde supervisor: <code>lineHeartbeat</code>,
@@ -447,14 +447,14 @@ TRUE)</td>
 <code>staFaultCode</code></td>
 <td>L21</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>TA_LineToStation</code> (8 bytes),
 <code>TA_StationToLine</code> (12 bytes)</td>
 <td>Áreas de transferencia I-device</td>
 <td></td>
 <td>L21</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Multiinstancias de <code>FB_Station</code></td>
 <td></td>
 <td><code>instConveyor</code>, <code>instFillValve</code>,
@@ -495,7 +495,7 @@ tabla de estados (p. ej. <code>#FAULT</code>).</li>
 Fase 2 (lote L01-L06)</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Objeto</th>
 <th>Tipo</th>
 <th>Función</th>
@@ -503,7 +503,7 @@ Fase 2 (lote L01-L06)</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Hardware: CPU 1214C G2 DC/DC/DC <code>6ES7214-1AH50-0XB0</code>, FW
 V4.1</td>
 <td>Dispositivo</td>
@@ -511,20 +511,20 @@ V4.1</td>
 analógicas</strong>)</td>
 <td>L01, L03</td>
 </tr>
-<tr class="even">
+<tr>
 <td>SM 1231 AI 8x14 bit <code>6ES7231-4HF50-0XB0</code></td>
 <td>Módulo</td>
 <td>Entrada analógica de <code>tankLevelRaw</code> (canal 0); la G2 no
 tiene AI integradas</td>
 <td>L03</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>DB_ScanDemo</code> y OB de interrupción cíclica de 100 ms</td>
 <td>DB global / OB</td>
 <td>Solo demostración del ciclo; se borran al terminar L02</td>
 <td>L02</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>DB_Ladder</code> (<code>conveyorMem</code>,
 <code>edgeBottleAtExit</code>, <code>bottleExitPulse</code>,
 <code>pieceCount</code>)</td>
@@ -532,14 +532,14 @@ tiene AI integradas</td>
 <td>Memorias de L04; se elimina en L05</td>
 <td>L04</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>FB_Station</code> / <code>instStation</code> (creados en L05,
 sin interfaz todavía)</td>
 <td>FB / DB de instancia</td>
 <td>Casa de las multiinstancias desde L05; L07 lo formaliza</td>
 <td>L05</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Static de <code>FB_Station</code> en L05:
 <code>statConveyorMem</code>, <code>statJam</code> (Bool);
 <code>instStartDelay</code>, <code>instJamTimer</code>
@@ -551,13 +551,13 @@ sin interfaz todavía)</td>
 botellas en B3</td>
 <td>L05</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>Demo_L06</code> / <code>outByteDemo</code> (Byte)</td>
 <td>Tabla de tags / tag</td>
 <td>Solo demostración de acceso solapado; se borran</td>
 <td>L06</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Desviaciones documentadas de la guía de estilo (S10)</td>
 <td>Convención</td>
 <td>Prefijos de bloque con guion bajo (<code>FB_</code>,
@@ -575,72 +575,84 @@ parte del programa final de la estación salvo que se diga, y no deben
 reutilizarse con otro significado.</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Nombre</th>
 <th>Lección</th>
 <th>Qué es</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>DB_ScanDemo</code></td>
 <td>L02</td>
 <td>DB de demostración del ciclo; se borra al terminar</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>FC_LatchTemp</code>, <code>FB_LatchStatic</code>,
 <code>instConveyorTest</code></td>
 <td>L07</td>
 <td>Demostración Temp frente a Static</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>instStartEdge</code>, <code>instResetEdge</code>,
 <code>instOpenEdge</code></td>
 <td>L07, L10, L11, L13</td>
 <td>Multiinstancias de detección de flanco</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>instExtendTimer</code>, <code>instRetractTimer</code>,
 <code>instOpenTimer</code>, <code>instTestValve</code></td>
 <td>L09, L13</td>
 <td>Multiinstancias dentro de <code>FB_Cylinder</code> /
 <code>FB_Valve</code> y su prueba</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>typeValveSts</code></td>
 <td>L09</td>
 <td>Subtipo de estado de <code>typeValve</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>instStateTimer</code>, <code>FB_StationOld</code>,
 <code>FB_StationGraph</code></td>
 <td>L10</td>
 <td>Temporizador de estado; versión previa y variante GRAPH (solo
 S7-1500)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>FB_ModeDemo</code>, <code>instModeDemo</code>,
 <code>FC_Nombre</code></td>
 <td>L11</td>
 <td>Ejemplos de sintaxis SCL</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>DB_History</code>, <code>typeBottleRecord</code>,
 <code>instSampleTimer</code></td>
 <td>L12</td>
 <td>Historial de botellas con arreglos y muestreo</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>FB_ValveScl</code>, <code>FC_DemoLang</code></td>
 <td>L11, L13</td>
 <td>Comparación de lenguajes</td>
 </tr>
-<tr class="even">
+<tr>
+<td><code>statOpenCount</code> (DInt), <code>instOpenEdge</code>
+(R_TRIG)</td>
+<td>L13</td>
+<td>Static nuevas de <code>FB_Valve</code> 1.1: contador de aperturas
+para mantenimiento</td>
+</tr>
+<tr>
+<td><code>LCurso</code></td>
+<td>L13</td>
+<td>Librería global del curso (prefijo L, máximo 8 caracteres)</td>
+</tr>
+<tr>
 <td><code>instAlarmIoFault</code></td>
 <td>L19</td>
 <td>Instancia de alarma de falla de E/S</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>HMI_Clasico</code> (TP700 Comfort, IP 192.168.0.11)</td>
 <td>L19A</td>
 <td>Panel Comfort del puente</td>

@@ -46,8 +46,8 @@ S7-1500 with the latest firmware V4.1" (S01). Para la CPU 1511-1 PN, la
 hoja de datos de Siemens del número de artículo
 <strong>6ES7511-1AL03-0AB0</strong> indica firmware
 <strong>V4.1</strong> y "configurable/integrated from version V21 (FW
-V4.1) / V18 (FW V3.0)" (S88) [solo leí el extracto del buscador, no la
-hoja completa]. Es decir: tu V21 puede configurar la 1511-1 PN con FW
+V4.1) / V18 (FW V3.0)" (S88) [solo se leyó el extracto del buscador, no
+la hoja completa]. Es decir: tu V21 puede configurar la 1511-1 PN con FW
 V4.1, y versiones anteriores de TIA no.</p>
 <p>Qué hacer en tu proyecto: en las propiedades de
 <code>PLC_Estacion</code> (vista de dispositivos) revisa el número de
@@ -71,13 +71,13 @@ buffer"</strong>. Es un registro de eventos de la CPU y de sus módulos,
 con la entrada más reciente arriba. Tiene dos áreas:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Área</th>
 <th>Qué ofrece (S53)</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Events</td>
 <td>Tabla con número, fecha y hora, y nombre del evento; filtro de
 texto; casilla "CPU time stamp takes into account local PG/PC time";
@@ -87,7 +87,7 @@ entrante o saliente); "Open in editor" (abre el bloque en la instrucción
 que causó el evento, o la vista de dispositivos si fue un módulo); "Save
 as..." para exportar a .txt</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Settings</td>
 <td>Casillas por clase de evento; "Apply settings as default"; "Output
 event information in hexadecimal format"</td>
@@ -115,14 +115,14 @@ correspondiente y STEP 7 actualiza el estado de diagnóstico, visible en
 PLCSIM y en STEP 7.</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Evento en PLCSIM</th>
 <th>OB que se llama</th>
 <th>Parámetros que configuras (S50, 6.4)</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Diagnostic interrupt</td>
 <td>OB 82</td>
 <td>LADDR; IO State (Good, Maintenance required, Maintenance demanded,
@@ -130,19 +130,19 @@ Error); hasta 4 canales por evento (número 0-63, tipo de error como Wire
 break, Short-circuit, Overload, High/Low limit violated; severidad;
 dirección Incoming/Outgoing)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Hardware interrupt</td>
 <td>OB 4x</td>
 <td>LADDR; canal y tipo (para instancias S7-1200: Rising/Falling edge y
 opciones de HSC)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Pull or plug</td>
 <td>OB 83</td>
 <td>LADDR; causa (IO module removed, IO submodule removed, plugged in,
 wrong submodule, plugged in with error)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Rack or station error</td>
 <td>OB 86</td>
 <td>LADDR; causa (Rack or station error occurred / resolved)</td>
@@ -169,7 +169,7 @@ verificados en V21 [no verificado].</p>
 <p><strong>Si usas S7-1200 G2:</strong> el manual de PLCSIM lista
 opciones de interrupción de proceso para "instancias S7-1200" y
 "S7-1500", sin una fila específica para la G2 [no verificado para G2].
-Tampoco verifiqué qué OB de error ofrece la 1214C G2: compruébalo en
+Tampoco se verificó qué OB de error ofrece la 1214C G2: compruébalo en
 "Add new block &gt; Organization block", donde TIA solo muestra los OB
 que tu CPU soporta.</p>
 </blockquote>
@@ -191,25 +191,25 @@ de <code>convenciones.md</code> (L20 le agrega
 <code>ioStationOk</code>). Son una extensión de esta lección:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Tag</th>
 <th>Tipo</th>
 <th>Uso</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>DB_Diag.ioFault</code></td>
 <td>Bool</td>
 <td>1 = hay falla de E/S pendiente</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>DB_Diag.lastFaultLaddr</code></td>
 <td>El mismo tipo que muestre <code>LADDR</code> en la interfaz de tu
 OB82</td>
 <td>Identificador de hardware del último módulo con falla</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>DB_Diag.faultCount</code></td>
 <td>UInt</td>
 <td>Contador de eventos de E/S</td>
@@ -221,29 +221,40 @@ nombres de la sección Input los genera TIA al crear el OB; verifica en
 tu OB que exista <code>LADDR</code> con ese nombre antes de copiar:</p>
 <pre class="scl"><code>// OB82 Diagnostic error interrupt - PLC_Estacion
 // Solo registra y avisa; la reaccion de la maquina la decide FB_Station.
+// Version minima: marca la falla en cada evento. Para borrarla con el evento
+// saliente, agrega la condicion con el parametro de tu OB que indique
+// entrante/saliente (ver el parrafo de abajo).
 &quot;DB_Diag&quot;.ioFault := TRUE;
 &quot;DB_Diag&quot;.lastFaultLaddr := #LADDR;
 &quot;DB_Diag&quot;.faultCount := &quot;DB_Diag&quot;.faultCount + 1;</code></pre>
-<p>Y en <code>FB_Station</code>, dentro del CASE de L10, una transición
-global antes del CASE:</p>
-<pre class="scl"><code>REGION Fallas globales
-    // Cualquier falla de E/S lleva a FAULT desde cualquier estado
-    IF &quot;DB_Diag&quot;.ioFault AND #statState &lt;&gt; #FAULT THEN
-        #statState := #FAULT;
-    END_IF;
-END_REGION</code></pre>
-<p>(<code>#statState</code> y la constante <code>#FAULT</code> son los
-nombres que usaste en L10; ajústalos si los declaraste distinto.) El
-reset de <code>DB_Diag.ioFault</code> lo hace la lógica de reset de
-fallas con <code>resetPb</code>, solo si el evento saliente ya llegó;
-para eso puedes usar el mismo OB82 con IO State "Good" o el evento "Rack
-or station error resolved" en OB86.</p>
+<p>En <code>FB_Station</code> <strong>no</strong> agregas otra región
+que cambie el estado: L10 estableció que <code>#statState</code> cambia
+en un solo lugar. La falla de E/S entra como una causa más de
+<code>#tempFaultCond</code>, en la región "Entradas y condiciones
+globales" de L10:</p>
+<pre class="scl"><code>  #tempFaultCond := NOT &quot;eStopOk&quot;
+    OR &quot;DB_Hmi&quot;.conveyor.sts.fault
+    OR &quot;DB_Hmi&quot;.valveFill.sts.fault
+    OR &quot;DB_Hmi&quot;.capper.sts.fault
+    OR &quot;DB_Hmi&quot;.tank.sts.fault      // L12
+    OR &quot;DB_Diag&quot;.ioFault            // L16: falla de E/S registrada por OB82/83/86
+    OR #statStepTimeout;</code></pre>
+<p>Con eso la falla de E/S usa la misma mecánica que las demás: la
+prioridad global lleva a FAULT desde cualquier estado, y para salir hace
+falta que la causa haya desaparecido <strong>y</strong> un reset (L10).
+<code>DB_Diag.ioFault</code> se borra cuando llega el evento saliente:
+en OB82 cuando el diagnóstico pasa a "Good" o "Outgoing", en OB86 con
+"Rack or station error resolved" y en OB83 al insertar el módulo. Los
+nombres de los parámetros de entrada que indican si el evento es
+entrante o saliente los genera TIA en cada OB; revísalos en la interfaz
+de tu OB antes de programar esa condición [no verificado en V21].</p>
 <p><strong>Sobre el STOP por falta de OB:</strong> la guía de
 programación de Siemens (S09, 2.14) trata el comportamiento ante errores
-de S7-1200/1500, pero no verifiqué en una página V21 qué hace tu 1511-1
-PN si llega un evento de diagnóstico sin OB82 cargado. No lo supongas
-(ni copies lo que pasaba en una S7-300): es el primer experimento del
-ejemplo.</p>
+de S7-1200/1500, y L02 resume la tabla del manual de sistema de 2014
+(sin OB82, el evento se ignora), pero no se verificó en una página V21
+qué hace tu 1511-1 PN si llega un evento de diagnóstico sin OB82
+cargado. No lo supongas (ni copies lo que pasaba en una S7-300): es el
+primer experimento del ejemplo.</p>
 <h2 id="tipos-de-descarga-y-cómo-no-perder-datos">Tipos de descarga y
 cómo no perder datos</h2>
 <h3 id="keep-actual-values-v21-tu-herramienta-principal">"Keep actual
@@ -255,40 +266,40 @@ new STEP 7) [fuente única, oficial]. Con tu 1511-1 PN con FW V4.1
 aplica. Requisitos y límites según Siemens:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Tema</th>
 <th>Qué dice V21 (S01)</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Hardware</td>
 <td>SIMATIC S7-1500 con firmware V4.1</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Datos</td>
 <td>DB con acceso optimizado. La opción solo aparece si
 <strong>todos</strong> los DB modificados estructuralmente cumplen; si
 la eliges, aplica a todos los DB de la carga</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Tipos admitidos</td>
 <td>Tipos elementales y estructuras (arreglos multidimensionales,
 estructuras anidadas, multiinstancias, UDT, tipos con valores con
 nombre)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>No se ofrece si cambias</td>
 <td>Dimensión de un arreglo, longitud de un String, tipo de dato o
 retentividad</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Tampoco se ofrece si</td>
 <td>La reserva de memoria (memory reserve) está activa; el DB contiene
 referencias o tipos de parámetro; hay tags con retentividad "Set in
 IDB"</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Efectos</td>
 <td>Si cambias el nombre de un tag, su valor actual no se conserva; el
 tiempo de ciclo puede subir durante la carga; quizá debas recargar la
@@ -300,40 +311,40 @@ HMI, el servidor web o el servidor OPC UA</td>
 <code>DB_Recipe</code> para ampliar sin reinicializar, "Keep actual
 values" no se ofrecerá para ese DB. Son dos caminos distintos; elige uno
 por DB y documéntalo.</p>
-<p>Lo que no verifiqué es si S7-PLCSIM V21 ofrece "Keep actual values"
+<p>Lo que no se verificó es si S7-PLCSIM V21 ofrece "Keep actual values"
 al cargar a una instancia simulada de S7-1500 FW V4.1 [no verificado en
 PLCSIM]. El paso 6 del ejemplo es el experimento.</p>
 <h3 id="cuando-keep-actual-values-no-se-ofrece">Cuando "Keep actual
 values" no se ofrece</h3>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Situación</th>
 <th>Estrategia</th>
 <th>Respaldo</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Cambias solo código (FB/FC) sin tocar la interfaz de DB</td>
 <td>Descarga normal; los valores actuales de los DB no cambiados no se
 tocan</td>
 <td>Compara antes (L15)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cambias el valor de arranque de un tag</td>
 <td>Recuerda: el valor de arranque no reemplaza el actual hasta una
 reinicialización</td>
 <td>L08</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Cambio estructural excluido (tipo, longitud de String, dimensión de
 arreglo, retentividad) o reserva de memoria activa</td>
 <td>Asume reinicialización del DB: (1) guarda los valores actuales, (2)
 descarga, (3) restaura y verifica</td>
 <td>Snapshot o tabla de observación con los valores</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Necesitas conservar valores como nuevos valores de arranque</td>
 <td>Snapshot de los valores actuales y copiarlos como valores de
 arranque [ruta no verificada en V21]</td>
@@ -449,7 +460,7 @@ congelarse (H11, 09:31).</li>
 falla de E/S</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Evento</th>
 <th>OB</th>
 <th>Qué registra</th>
@@ -460,7 +471,7 @@ falla de E/S</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Diagnóstico de módulo (entrante)</td>
 <td>OB82</td>
 <td><code>DB_Diag.ioFault</code>, <code>lastFaultLaddr</code>,
@@ -470,7 +481,7 @@ contador</td>
 <td>Evento saliente + <code>resetPb</code></td>
 <td>"Falla en módulo de E/S. Revise cableado del módulo indicado."</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Falla de estación</td>
 <td>OB86</td>
 <td>Igual</td>
@@ -479,7 +490,7 @@ contador</td>
 <td>Estación recuperada + <code>resetPb</code></td>
 <td>"Se perdió la periferia descentralizada."</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Módulo retirado</td>
 <td>OB83</td>
 <td>Igual</td>
@@ -561,96 +572,98 @@ memoria y los snapshots que sigues necesitando.</li>
 de eventos), 05:47-06:42 (provocar falla), 07:39 (reparar), 09:31
 (PLCSIM se cuelga: guarda antes), 11:25 (OB de error).</li>
 <li><strong>Hegamurl</strong>, H18 "DB's (Data Blocks)... why and how?!"
-(aprox. 03:09-03:50 DB global frente a DB de instancia; 13:29-15:22 snapshots de valores actuales; 16:06 valores de arranque) [minutos aproximados: el subtítulo automático del video está mal reconocido] (valores de arranque, retentividad,
-snapshots).</li>
+(aprox. 03:09-03:50 DB global frente a DB de instancia; 13:29-15:22
+snapshots de valores actuales; 16:06 valores de arranque) [minutos
+aproximados: el subtítulo automático del video está mal reconocido]
+(valores de arranque, retentividad, snapshots).</li>
 </ul>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Afirmación / ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Online &amp; diagnostics &gt; Diagnostics &gt; Diagnostics buffer;
 áreas, "Open in editor", "Save as..."</td>
 <td>Verificado en V21</td>
 <td>S53</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Eventos de PLCSIM (OB82, OB4x, OB83, OB86), parámetros, LADDR =
 Hardware Identifier</td>
 <td>Verificado en V21</td>
 <td>S50 6.4</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>"Keep actual values" en "Load preview": requisitos y
 exclusiones</td>
 <td>Verificado en V21 [fuente única, oficial]</td>
 <td>S01</td>
 </tr>
-<tr class="even">
+<tr>
 <td>"Keep actual values" en S7-1200 G2</td>
 <td>No documentado: se trata como solo S7-1500</td>
 <td>S01</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>CPU 1511-1 PN 6ES7511-1AL03-0AB0 con FW V4.1, configurable desde
 V21</td>
 <td>Extracto de hoja de datos (no leída completa) + S01 ("latest
 firmware V4.1")</td>
 <td>S88, S01</td>
 </tr>
-<tr class="even">
+<tr>
 <td>"Keep actual values" con una instancia de PLCSIM</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>OB122 como evento simulable</td>
 <td>No: S50 6.4 no lo lista; comportamiento de OB122 en V21 no
 verificado</td>
 <td>S50</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Comportamiento de la 1511-1 PN sin OB82 cargado</td>
 <td>No verificado (experimento del ejemplo)</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>OB de error disponibles en la 1214C G2</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Opciones de evento específicas para instancias S7-1200 G2</td>
 <td>No verificado</td>
 <td>S50 lista S7-1200 y S7-1500</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Snapshot de valores actuales y copia a valores de arranque</td>
 <td>[ruta no verificada en V21] (Bee, V17)</td>
 <td>B01</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Borrado de snapshots</td>
 <td>Disponible en V21.1, no en tu V21</td>
 <td>S02</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Descarga sin reinicialización con reserva de memoria en G2</td>
 <td>No verificado</td>
 <td>S09 (V15)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Firmware 4.1.X recomendado para G2 con V21</td>
 <td>Verificado [fuente única, oficial]</td>
 <td>S16</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Nombre <code>LADDR</code> en la interfaz de OB82</td>
 <td>Verifícalo en tu OB</td>
 <td>—</td>
@@ -660,7 +673,7 @@ verificado</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -668,7 +681,7 @@ verificado</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>S53</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21 Help: Reading out the diagnostics buffer of a CPU;
@@ -678,21 +691,21 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/device-and-network-diagnostics/
 ; <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S50</td>
 <td>Siemens AG</td>
 <td>S7-PLCSIM online help V21 (cap. 6.4 Event simulation)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21 – SIMATIC STEP 7 (Keep actual values)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S88</td>
 <td>Siemens AG (hoja de datos generada por Siemens, copia de
 distribuidor)</td>
@@ -702,42 +715,42 @@ solo extracto del buscador</td>
 <td><a
 href="https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf">https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S16</td>
 <td>Siemens AG (SIOS 109986503)</td>
 <td>SIMATIC S7-1200 G2 Migration Guideline V1.3 (05/2026)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S02</td>
 <td>Siemens AG</td>
 <td>What's new in TIA Portal V21.1</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21.1/what-s-new-in-tia-portal?contentId=XTbdzoW~ePq2u~BZAEtfvg">https://docs.tia.siemens.cloud/r/en-us/v21.1/what-s-new-in-tia-portal?contentId=XTbdzoW~ePq2u~BZAEtfvg</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500 V1.6</td>
 <td><a
 href="https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf">https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>H11</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation Hardware Events (PLCSIM S7-1500 V20)</td>
 <td><a
 href="https://www.youtube.com/watch?v=UWGL6ilusJs">https://www.youtube.com/watch?v=UWGL6ilusJs</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H18</td>
 <td>Hegamurl</td>
 <td>TIA Portal: DB's (Data Blocks)... why and how?!</td>
 <td><a
 href="https://www.youtube.com/watch?v=osuiU0Rn4OM">https://www.youtube.com/watch?v=osuiU0Rn4OM</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17), cap. 13</td>

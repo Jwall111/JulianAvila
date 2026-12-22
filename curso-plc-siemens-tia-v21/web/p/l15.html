@@ -46,34 +46,34 @@ escribes el tag; en "Display format" eliges el formato.</p>
 "Introduction to modifying tags"):</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Comando</th>
 <th>Qué hace</th>
 <th>Detalle importante</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Modify to "0" / Modify to "1"</td>
 <td>Pone el operando seleccionado en 0 o 1</td>
 <td>Para bits</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Modify now</td>
 <td>Modifica de inmediato todos los operandos activados de la tabla</td>
 <td>Una sola vez</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Modify selection now</td>
 <td>Modifica de inmediato solo lo seleccionado</td>
 <td>Una sola vez</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Modify with trigger</td>
 <td>Modifica en un punto definido del ciclo</td>
 <td>Solo en modo ampliado; no confirma si se ejecutó</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Enable peripheral outputs</td>
 <td>Quita el bloqueo de salidas de periferia para modificarlas en
 STOP</td>
@@ -168,48 +168,48 @@ la titula "Testing with breakpoints (S7-300, S7-400, S7-1500)" (S83). Lo
 que documenta Siemens:</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Aspecto</th>
 <th>Qué dice V21 (S83)</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Qué hace</td>
 <td>Ejecuta un bloque instrucción por instrucción. Activas los puntos de
 parada, la CPU corre hasta el primero y luego continúas con "Run" o "Run
 to cursor" (los modos de paso "Step over/into/out" son solo de
 S7-300/400)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Lenguajes</td>
 <td><strong>STL y SCL</strong>. LAD/FBD no se prueban directamente; sí
 el código SCL o STL insertado dentro de un bloque LAD/FBD</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>CPU y firmware</td>
 <td>S7-1500 con firmware <strong>V2.5 o superior</strong> (tu 1511-1 PN
 con FW V4.1 cumple); los bloques compilados con versiones anteriores
 deben recompilarse</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cuántos</td>
 <td>Puedes poner los que quieras en el código, pero cuántos se pueden
 <strong>activar</strong> a la vez depende de la CPU</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Persistencia</td>
 <td>Se pierden al cortar la conexión online y <strong>no se
 guardan</strong> en el proyecto</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Validez en S7-1500</td>
 <td>El compilador optimiza el código; un punto de parada en código
 optimizado puede quedar marcado como "invalid". En SCL no se admiten al
 inicio o al final de estructuras de control (<code>END_IF</code>,
 <code>END_CASE</code>, <code>END_FOR</code>, etc.)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Tags</td>
 <td>Hay una sección "Monitoring tags when the breakpoint is reached
 (S7-1500)" para ver valores en ese instante</td>
@@ -217,20 +217,21 @@ inicio o al final de estructuras de control (<code>END_IF</code>,
 </tbody>
 </table></div>
 <p>Siemens advierte que con puntos de parada <strong>interfieres con el
-proceso en marcha</strong> (S83). La ayuda que leí no describe en qué
-estado queda la CPU ni qué pasa con las salidas mientras está detenida
-en un punto de parada [no verificado]; por eso, en este curso,
+proceso en marcha</strong> (S83). Su página de seguridad (la misma que
+cita L11) es concreta: al llegar a un punto de parada la CPU pasa a
+<strong>HOLD</strong>, las salidas <strong>conservan su último estado
+sin ir a valores seguros</strong>, el tiempo de ciclo puede crecer y no
+se deben usar con la planta en operación (S46). Por eso, en este curso,
 <strong>solo contra PLCSIM</strong>. En una máquina real, un programa
-detenido a la mitad puede dejar salidas en un estado que nadie
-planeó.</p>
-<p>Tampoco encontré en el manual de PLCSIM V21 una mención explícita de
-puntos de parada con instancias simuladas [no verificado en PLCSIM]: el
-ejemplo de abajo es el experimento que lo confirma en tu instalación.
-Los comandos para poner, activar y borrar puntos de parada están en el
-editor de programa; sus nombres de sección en la ayuda son "Setting
-breakpoints", "Enabling breakpoints", "Deleting breakpoints" y "'Run to
-cursor' function" (S83), pero no copio la ruta exacta de menú porque no
-la leí [ruta no verificada en V21].</p>
+detenido a la mitad deja salidas en un estado que nadie planeó.</p>
+<p>El manual de PLCSIM V21 no menciona explícitamente puntos de parada
+con instancias simuladas [no verificado en PLCSIM]: el ejemplo de abajo
+es el experimento que lo confirma en tu instalación. Los comandos para
+poner, activar y borrar puntos de parada están en el editor de programa;
+sus secciones en la ayuda se llaman "Setting breakpoints", "Enabling
+breakpoints", "Deleting breakpoints" y "'Run to cursor' function" (S83),
+pero la ruta exacta de menú no se verificó [ruta no verificada en
+V21].</p>
 <blockquote>
 <p><strong>Si usas S7-1200 G2:</strong> la sección de V21 nombra solo
 S7-300, S7-400 y S7-1500 (S83); no cuentes con puntos de parada en la
@@ -247,47 +248,47 @@ una gráfica. Datos de V21 para tu familia S7-1500 (S55, "Quantity
 structure" y páginas relacionadas):</p>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Aspecto</th>
 <th>S7-1500 (tu 1511-1 PN, FW V4.1)</th>
 <th>Nota</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Traces instalados (máx.)</td>
 <td>Al menos 42, según el tipo de CPU</td>
 <td>El valor exacto de tu CPU lo marca TIA</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Señales por configuración (máx.)</td>
 <td><strong>64</strong> desde firmware V3.0 (16 con firmware
 anterior)</td>
 <td>Si copias una configuración a una CPU con menor límite, no se carga
 hasta borrar señales</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Trace de largo plazo</td>
 <td>Sí; desde STEP 7 V18, hasta dos grabaciones de largo plazo
 simultáneas</td>
 <td>Útil para fallas intermitentes</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Project trace</td>
 <td>Sí (sección "Project trace (S7-1500)")</td>
 <td>Usa la misma estructura de cantidades que el dispositivo</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Áreas grabables</td>
 <td>Imagen de proceso de entradas y salidas, marcas, DB, periferia</td>
 <td>No se graban tags del área InOut de un FB</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Momento de grabación</td>
 <td>Al final del OB elegido, después del programa de usuario</td>
 <td>"Recording levels"</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Persistencia</td>
 <td>La configuración se conserva al apagar; los valores grabados se
 pierden al reiniciar</td>
@@ -537,92 +538,97 @@ base</strong> (en V21 la sección se titula "Testing with breakpoints
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Afirmación / ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>"Watch and force tables" &gt; "Add new watch table"</td>
 <td>Verificado en V21</td>
 <td>S53</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Comandos de modificación y opciones de "Modify with trigger"; Online
 &gt; Modify &gt; Modify with trigger</td>
 <td>Verificado en V21</td>
 <td>S53</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Solo periferia <code>:P</code> en forzado; Online &gt; Force &gt;
 Force all / Stop forcing; F roja; persistencia al cerrar tabla o
 desconectar</td>
 <td>Verificado en V21</td>
 <td>S53</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Forzados de STEP 7 prevalecen sobre PLCSIM</td>
 <td>Verificado en V21</td>
 <td>S50 6.2.3</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>NVT controlables en tablas de observación</td>
 <td>Verificado en V21 [fuente única, oficial]</td>
 <td>S01</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cantidades del Trace para S7-1500 (≥42 traces, 64 señales desde FW
 V3.0, 2 de largo plazo desde V18) y para S7-1200</td>
 <td>Verificado en V21</td>
 <td>S55 (Quantity structure)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Trace en PLCSIM</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Trace en S7-1200 G2</td>
 <td>Indicio: la guía de migración G2 transfiere Trace Tables; cantidades
 G2 no verificadas</td>
 <td>S16</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Breakpoints: S7-300/400/1500, FW ≥ V2.5, STL/SCL, no se guardan, se
 pierden al desconectar, reglas de validez en SCL</td>
 <td>Verificado en V21</td>
 <td>S83</td>
 </tr>
-<tr class="even">
-<td>Breakpoints con PLCSIM; estado de la CPU y salidas durante la
-parada; ruta de menú</td>
+<tr>
+<td>Estado de la CPU durante la parada (HOLD, salidas con su último
+valor, sin valores seguros)</td>
+<td>Verificado en V21 (página de seguridad de breakpoints)</td>
+<td>S46</td>
+</tr>
+<tr>
+<td>Breakpoints con PLCSIM; ruta de menú</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>"Enable peripheral outputs" solo S7-300/400 y S7-1200 (no
 S7-1500)</td>
 <td>Verificado en V21</td>
 <td>S84</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Crear Trace y botones de transferencia/activación</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>"Comparar &gt; offline/online" y editor de comparación</td>
 <td>Verificado en V21 (página es-ES); etiqueta inglesa inferida</td>
 <td>S56</td>
 </tr>
-<tr class="even">
+<tr>
 <td>"Enable peripheral outputs" en S7-1200 G2</td>
 <td>No verificado (la página dice "S7-1200 family" sin nombrar G2)</td>
 <td>S84</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Indicador de forzado en la CPU física (LED)</td>
 <td>No verificado; no se afirma</td>
 <td>—</td>
@@ -632,7 +638,7 @@ S7-1500)</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -640,7 +646,7 @@ S7-1500)</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>S53</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21 Help: Testing the user program (watch table, force
@@ -648,7 +654,7 @@ table)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S55</td>
 <td>Siemens AG</td>
 <td>Trace V21: S7-1200/1500 CPUs (recordable variables, quantity
@@ -658,7 +664,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-15
 ; <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500/quantity-structure-s7-1200-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500/quantity-structure-s7-1200-s7-1500</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S83</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21 Help: Testing with breakpoints (S7-300, S7-400, S7-1500):
@@ -668,14 +674,21 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testin
 ; <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/rules-for-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/rules-for-testing-with-breakpoints-s7-300-s7-400-s7-1500</a></td>
 </tr>
-<tr class="even">
+<tr>
+<td>S46</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Testing with breakpoints, Safety information</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500</a></td>
+</tr>
+<tr>
 <td>S84</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21 Help: Enable peripheral outputs (watch table)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-the-watch-table/modifying-tags-in-the-watch-table/enable-peripheral-outputs">https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-the-watch-table/modifying-tags-in-the-watch-table/enable-peripheral-outputs</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S16</td>
 <td>Siemens AG (SIOS 109986503)</td>
 <td>SIMATIC S7-1200 G2 Migration Guideline V1.3 (05/2026), 4.6 Transfer
@@ -683,7 +696,7 @@ Watch, Force and Trace Tables</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S56</td>
 <td>Siemens AG</td>
 <td>TIA Portal V21: Realización de una comparación offline/online;
@@ -691,35 +704,35 @@ Resumen del editor de comparación (es-ES)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/es-es/v21/edicion-de-los-datos-de-proyecto/comparar-datos-de-proyecto/realizacion-de-una-comparacion-offline/online">https://docs.tia.siemens.cloud/r/es-es/v21/edicion-de-los-datos-de-proyecto/comparar-datos-de-proyecto/realizacion-de-una-comparacion-offline/online</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>S50</td>
 <td>Siemens AG</td>
 <td>S7-PLCSIM online help V21</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21 – SIMATIC STEP 7</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>H02</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation (PLCSIM S7-1500)</td>
 <td><a
 href="https://www.youtube.com/watch?v=c6RNn3z00Fs">https://www.youtube.com/watch?v=c6RNn3z00Fs</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>H14</td>
 <td>Hegamurl</td>
 <td>TIA Portal: Overlapping Access (Advanced Cross References)</td>
 <td><a
 href="https://www.youtube.com/watch?v=jj4vnTIWLak">https://www.youtube.com/watch?v=jj4vnTIWLak</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17), caps. 1 y

@@ -155,5 +155,7 @@ Nombres que usan las lecciones dentro de un solo ejemplo. No forman parte del pr
 | `FB_ModeDemo`, `instModeDemo`, `FC_Nombre` | L11 | Ejemplos de sintaxis SCL |
 | `DB_History`, `typeBottleRecord`, `instSampleTimer` | L12 | Historial de botellas con arreglos y muestreo |
 | `FB_ValveScl`, `FC_DemoLang` | L11, L13 | Comparación de lenguajes |
+| `statOpenCount` (DInt), `instOpenEdge` (R_TRIG) | L13 | Static nuevas de `FB_Valve` 1.1: contador de aperturas para mantenimiento |
+| `LCurso` | L13 | Librería global del curso (prefijo L, máximo 8 caracteres) |
 | `instAlarmIoFault` | L19 | Instancia de alarma de falla de E/S |
 | `HMI_Clasico` (TP700 Comfort, IP 192.168.0.11) | L19A | Panel Comfort del puente |

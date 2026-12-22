@@ -27,7 +27,7 @@ La otra mitad del diagnóstico es diseño: ¿qué hace tu máquina cuando se cae
 
 ## Tu CPU y su firmware en V21
 
-Varias funciones de esta lección dependen del firmware, así que primero fíjalo. La acción "Keep actual values" de V21 exige "SIMATIC S7-1500 with the latest firmware V4.1" (S01). Para la CPU 1511-1 PN, la hoja de datos de Siemens del número de artículo **6ES7511-1AL03-0AB0** indica firmware **V4.1** y "configurable/integrated from version V21 (FW V4.1) / V18 (FW V3.0)" (S88) [solo leí el extracto del buscador, no la hoja completa]. Es decir: tu V21 puede configurar la 1511-1 PN con FW V4.1, y versiones anteriores de TIA no.
+Varias funciones de esta lección dependen del firmware, así que primero fíjalo. La acción "Keep actual values" de V21 exige "SIMATIC S7-1500 with the latest firmware V4.1" (S01). Para la CPU 1511-1 PN, la hoja de datos de Siemens del número de artículo **6ES7511-1AL03-0AB0** indica firmware **V4.1** y "configurable/integrated from version V21 (FW V4.1) / V18 (FW V3.0)" (S88) [solo se leyó el extracto del buscador, no la hoja completa]. Es decir: tu V21 puede configurar la 1511-1 PN con FW V4.1, y versiones anteriores de TIA no.
 
 Qué hacer en tu proyecto: en las propiedades de `PLC_Estacion` (vista de dispositivos) revisa el número de artículo y la versión de firmware. Si al agregar la CPU en L03 elegiste otro artículo o un firmware anterior, el catálogo de tu V21 te dirá qué versiones ofrece; con un firmware menor que V4.1, "Keep actual values" no aparecerá. Si cambias el firmware del dispositivo en el proyecto, hazlo antes de empezar esta lección y vuelve a compilar.
 
@@ -63,7 +63,7 @@ PLCSIM V21 permite crear eventos en una SIM view (pestaña Library > "+" junto a
 
 Para tu S7-1500 estos son los OB de error que vas a programar en la estación: **OB82** (diagnóstico), **OB83** (retirar/insertar módulo) y **OB86** (falla de rack o estación), los tres simulables con eventos de PLCSIM (S50, 6.4). En foros y otros materiales verás también **OB122** (error de acceso a periferia); el manual de PLCSIM V21 **no** lo incluye entre los eventos simulables: S50 6.4 solo lista OB82, OB4x, OB83 y OB86. Si en "Add new block > Organization block" tu CPU ofrece un OB de error de acceso a periferia, puedes agregarlo, pero ni su comportamiento sin cargar ni la forma de provocarlo en PLCSIM quedaron verificados en V21 [no verificado].
 
-> **Si usas S7-1200 G2:** el manual de PLCSIM lista opciones de interrupción de proceso para "instancias S7-1200" y "S7-1500", sin una fila específica para la G2 [no verificado para G2]. Tampoco verifiqué qué OB de error ofrece la 1214C G2: compruébalo en "Add new block > Organization block", donde TIA solo muestra los OB que tu CPU soporta.
+> **Si usas S7-1200 G2:** el manual de PLCSIM lista opciones de interrupción de proceso para "instancias S7-1200" y "S7-1500", sin una fila específica para la G2 [no verificado para G2]. Tampoco se verificó qué OB de error ofrece la 1214C G2: compruébalo en "Add new block > Organization block", donde TIA solo muestra los OB que tu CPU soporta.
 
 Hegamurl muestra estos eventos con PLCSIM V20 en una S7-1500, la misma familia que tu CPU base: tipos de evento (H11, 00:57-01:55), provocar la falla de un módulo (05:47-06:42), "repararla" (07:39) y el OB de error de diagnóstico (11:25). Advierte que PLCSIM se le congeló durante la grabación (09:31): guarda tu proyecto y tu workspace antes de jugar con eventos.
 
@@ -84,25 +84,29 @@ Código de ejemplo para el OB de diagnóstico (OB82) en SCL. Los nombres de la s
 ```scl
 // OB82 Diagnostic error interrupt - PLC_Estacion
 // Solo registra y avisa; la reaccion de la maquina la decide FB_Station.
+// Version minima: marca la falla en cada evento. Para borrarla con el evento
+// saliente, agrega la condicion con el parametro de tu OB que indique
+// entrante/saliente (ver el parrafo de abajo).
 "DB_Diag".ioFault := TRUE;
 "DB_Diag".lastFaultLaddr := #LADDR;
 "DB_Diag".faultCount := "DB_Diag".faultCount + 1;
 ```
 
-Y en `FB_Station`, dentro del CASE de L10, una transición global antes del CASE:
+En `FB_Station` **no** agregas otra región que cambie el estado: L10 estableció que `#statState` cambia en un solo lugar. La falla de E/S entra como una causa más de `#tempFaultCond`, en la región "Entradas y condiciones globales" de L10:
 
 ```scl
-REGION Fallas globales
-    // Cualquier falla de E/S lleva a FAULT desde cualquier estado
-    IF "DB_Diag".ioFault AND #statState <> #FAULT THEN
-        #statState := #FAULT;
-    END_IF;
-END_REGION
+  #tempFaultCond := NOT "eStopOk"
+    OR "DB_Hmi".conveyor.sts.fault
+    OR "DB_Hmi".valveFill.sts.fault
+    OR "DB_Hmi".capper.sts.fault
+    OR "DB_Hmi".tank.sts.fault      // L12
+    OR "DB_Diag".ioFault            // L16: falla de E/S registrada por OB82/83/86
+    OR #statStepTimeout;
 ```
 
-(`#statState` y la constante `#FAULT` son los nombres que usaste en L10; ajústalos si los declaraste distinto.) El reset de `DB_Diag.ioFault` lo hace la lógica de reset de fallas con `resetPb`, solo si el evento saliente ya llegó; para eso puedes usar el mismo OB82 con IO State "Good" o el evento "Rack or station error resolved" en OB86.
+Con eso la falla de E/S usa la misma mecánica que las demás: la prioridad global lleva a FAULT desde cualquier estado, y para salir hace falta que la causa haya desaparecido **y** un reset (L10). `DB_Diag.ioFault` se borra cuando llega el evento saliente: en OB82 cuando el diagnóstico pasa a "Good" o "Outgoing", en OB86 con "Rack or station error resolved" y en OB83 al insertar el módulo. Los nombres de los parámetros de entrada que indican si el evento es entrante o saliente los genera TIA en cada OB; revísalos en la interfaz de tu OB antes de programar esa condición [no verificado en V21].
 
-**Sobre el STOP por falta de OB:** la guía de programación de Siemens (S09, 2.14) trata el comportamiento ante errores de S7-1200/1500, pero no verifiqué en una página V21 qué hace tu 1511-1 PN si llega un evento de diagnóstico sin OB82 cargado. No lo supongas (ni copies lo que pasaba en una S7-300): es el primer experimento del ejemplo.
+**Sobre el STOP por falta de OB:** la guía de programación de Siemens (S09, 2.14) trata el comportamiento ante errores de S7-1200/1500, y L02 resume la tabla del manual de sistema de 2014 (sin OB82, el evento se ignora), pero no se verificó en una página V21 qué hace tu 1511-1 PN si llega un evento de diagnóstico sin OB82 cargado. No lo supongas (ni copies lo que pasaba en una S7-300): es el primer experimento del ejemplo.
 
 ## Tipos de descarga y cómo no perder datos
 
@@ -121,7 +125,7 @@ V21 agrega en el diálogo **"Load preview"** la acción **"Keep actual values"**
 
 Ojo con la reserva de memoria: si en L08 la activaste en `DB_Recipe` para ampliar sin reinicializar, "Keep actual values" no se ofrecerá para ese DB. Son dos caminos distintos; elige uno por DB y documéntalo.
 
-Lo que no verifiqué es si S7-PLCSIM V21 ofrece "Keep actual values" al cargar a una instancia simulada de S7-1500 FW V4.1 [no verificado en PLCSIM]. El paso 6 del ejemplo es el experimento.
+Lo que no se verificó es si S7-PLCSIM V21 ofrece "Keep actual values" al cargar a una instancia simulada de S7-1500 FW V4.1 [no verificado en PLCSIM]. El paso 6 del ejemplo es el experimento.
 
 ### Cuando "Keep actual values" no se ofrece
 

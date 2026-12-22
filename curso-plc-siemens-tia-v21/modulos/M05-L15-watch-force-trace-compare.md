@@ -79,9 +79,9 @@ Esta herramienta es una de las ventajas de tu CPU base. La ayuda V21 la titula "
 | Validez en S7-1500 | El compilador optimiza el código; un punto de parada en código optimizado puede quedar marcado como "invalid". En SCL no se admiten al inicio o al final de estructuras de control (`END_IF`, `END_CASE`, `END_FOR`, etc.) |
 | Tags | Hay una sección "Monitoring tags when the breakpoint is reached (S7-1500)" para ver valores en ese instante |
 
-Siemens advierte que con puntos de parada **interfieres con el proceso en marcha** (S83). La ayuda que leí no describe en qué estado queda la CPU ni qué pasa con las salidas mientras está detenida en un punto de parada [no verificado]; por eso, en este curso, **solo contra PLCSIM**. En una máquina real, un programa detenido a la mitad puede dejar salidas en un estado que nadie planeó.
+Siemens advierte que con puntos de parada **interfieres con el proceso en marcha** (S83). Su página de seguridad (la misma que cita L11) es concreta: al llegar a un punto de parada la CPU pasa a **HOLD**, las salidas **conservan su último estado sin ir a valores seguros**, el tiempo de ciclo puede crecer y no se deben usar con la planta en operación (S46). Por eso, en este curso, **solo contra PLCSIM**. En una máquina real, un programa detenido a la mitad deja salidas en un estado que nadie planeó.
 
-Tampoco encontré en el manual de PLCSIM V21 una mención explícita de puntos de parada con instancias simuladas [no verificado en PLCSIM]: el ejemplo de abajo es el experimento que lo confirma en tu instalación. Los comandos para poner, activar y borrar puntos de parada están en el editor de programa; sus nombres de sección en la ayuda son "Setting breakpoints", "Enabling breakpoints", "Deleting breakpoints" y "'Run to cursor' function" (S83), pero no copio la ruta exacta de menú porque no la leí [ruta no verificada en V21].
+El manual de PLCSIM V21 no menciona explícitamente puntos de parada con instancias simuladas [no verificado en PLCSIM]: el ejemplo de abajo es el experimento que lo confirma en tu instalación. Los comandos para poner, activar y borrar puntos de parada están en el editor de programa; sus secciones en la ayuda se llaman "Setting breakpoints", "Enabling breakpoints", "Deleting breakpoints" y "'Run to cursor' function" (S83), pero la ruta exacta de menú no se verificó [ruta no verificada en V21].
 
 > **Si usas S7-1200 G2:** la sección de V21 nombra solo S7-300, S7-400 y S7-1500 (S83); no cuentes con puntos de parada en la G2. Tu herramienta será la tabla de observación con "Modify with trigger" y el Trace.
 
@@ -213,7 +213,8 @@ Regla de integrador: **comparar antes de descargar, y guardar la evidencia.** Si
 | Trace en PLCSIM | No verificado | — |
 | Trace en S7-1200 G2 | Indicio: la guía de migración G2 transfiere Trace Tables; cantidades G2 no verificadas | S16 |
 | Breakpoints: S7-300/400/1500, FW ≥ V2.5, STL/SCL, no se guardan, se pierden al desconectar, reglas de validez en SCL | Verificado en V21 | S83 |
-| Breakpoints con PLCSIM; estado de la CPU y salidas durante la parada; ruta de menú | No verificado | — |
+| Estado de la CPU durante la parada (HOLD, salidas con su último valor, sin valores seguros) | Verificado en V21 (página de seguridad de breakpoints) | S46 |
+| Breakpoints con PLCSIM; ruta de menú | No verificado | — |
 | "Enable peripheral outputs" solo S7-300/400 y S7-1200 (no S7-1500) | Verificado en V21 | S84 |
 | Crear Trace y botones de transferencia/activación | [ruta no verificada en V21] | — |
 | "Comparar > offline/online" y editor de comparación | Verificado en V21 (página es-ES); etiqueta inglesa inferida | S56 |
@@ -227,6 +228,7 @@ Regla de integrador: **comparar antes de descargar, y guardar la evidencia.** Si
 | S53 | Siemens AG | STEP 7 V21 Help: Testing the user program (watch table, force table) | https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program |
 | S55 | Siemens AG | Trace V21: S7-1200/1500 CPUs (recordable variables, quantity structure, recording levels, trigger event) | https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500 ; https://docs.tia.siemens.cloud/r/en-us/v21/s7-1200/1500-cpus-s7-1200-s7-1500/quantity-structure-s7-1200-s7-1500 |
 | S83 | Siemens AG | STEP 7 V21 Help: Testing with breakpoints (S7-300, S7-400, S7-1500): Introduction; Rules for testing with breakpoints | https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/introduction-to-testing-with-breakpoints-s7-300-s7-400-s7-1500 ; https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/rules-for-testing-with-breakpoints-s7-300-s7-400-s7-1500 |
+| S46 | Siemens AG | STEP 7 V21: Testing with breakpoints, Safety information | https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-breakpoints-s7-300-s7-400-s7-1500/safety-information-for-testing-with-breakpoints-s7-300-s7-400-s7-1500 |
 | S84 | Siemens AG | STEP 7 V21 Help: Enable peripheral outputs (watch table) | https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program/testing-with-the-watch-table/modifying-tags-in-the-watch-table/enable-peripheral-outputs |
 | S16 | Siemens AG (SIOS 109986503) | SIMATIC S7-1200 G2 Migration Guideline V1.3 (05/2026), 4.6 Transfer Watch, Force and Trace Tables | https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf |
 | S56 | Siemens AG | TIA Portal V21: Realización de una comparación offline/online; Resumen del editor de comparación (es-ES) | https://docs.tia.siemens.cloud/r/es-es/v21/edicion-de-los-datos-de-proyecto/comparar-datos-de-proyecto/realizacion-de-una-comparacion-offline/online |

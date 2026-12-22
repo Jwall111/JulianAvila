@@ -245,7 +245,7 @@ Criterio de aceptación: los cuatro FB aparecen como tipos liberados con sus UDT
 | STL obsoleto en IEC 61131-3 ed. 3 | [fuente única] | B01 |
 | Prefijo L y 8 caracteres para librerías; versión 1.0.0; FC/FB/UDT como tipos | Guía de estilo 2015 | S10 |
 | Nombre de la tarjeta "Libraries" y paleta "Global libraries" | Verificado en V21 (textos de procedimiento) | S42 |
-| Nombres nuevos introducidos: librería global `LCurso`, `FC_DemoLang` (temporal), Static `statOpenCount` e `instOpenEdge` en `FB_Valve` 1.1, `docs/lenguajes.md`, `docs/librerias.md` | Por agregar a `convenciones.md` | — |
+| Nombres nuevos introducidos: librería global `LCurso`, `FC_DemoLang` (temporal), Static `statOpenCount` e `instOpenEdge` en `FB_Valve` 1.1, `docs/lenguajes.md`, `docs/librerias.md` | Registrados en `convenciones.md` | — |
 
 ## Fuentes
 
