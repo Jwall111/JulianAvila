@@ -331,9 +331,11 @@ referencias de <code>DB_Ladder</code> por las Static
 <td>6</td>
 <td><code>stopPb</code> AND <code>bottleAtFill</code> (IN)</td>
 <td><code>#instFillPulse</code> (<code>TP</code>, PT :=
-<code>T#3s</code>); Q → <code>fillValveOpen</code></td>
+<code>T#3s</code>); Q AND <code>stopPb</code> AND <code>eStopOk</code> →
+<code>fillValveOpen</code></td>
 <td>Demostración: en L10 el llenado lo manda el estado
-<code>FILL</code></td>
+<code>FILL</code>. Un <code>TP</code> termina su pulso aunque IN caiga;
+por eso el paro y la emergencia se ponen también en la bobina</td>
 </tr>
 <tr>
 <td>7</td>

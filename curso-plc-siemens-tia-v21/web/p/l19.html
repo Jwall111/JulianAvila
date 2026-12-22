@@ -227,13 +227,20 @@ con criterio</h2>
 &quot;DB_Hmi&quot;.alarms.word1.%X2 := NOT &quot;eStopOk&quot;;                // A03 paro de emergencia
 &quot;DB_Hmi&quot;.alarms.word1.%X3 := &quot;DB_Hmi&quot;.capper.flt.extendTimeout
                              OR &quot;DB_Hmi&quot;.capper.flt.retractTimeout;  // A04 tapador no llega
-&quot;DB_Hmi&quot;.alarms.word1.%X4 := #statStepTimeout;             // A05 la botella no llego a B3 en RELEASE</code></pre>
+&quot;DB_Hmi&quot;.alarms.word1.%X4 := #statStepTimeout;             // A05 la botella no llego a B3 en RELEASE
+&quot;DB_Hmi&quot;.alarms.word1.%X5 := #statBottleLost;              // A07 botella retirada en FILL o CAP
+&quot;DB_Hmi&quot;.alarms.word1.%X6 := &quot;DB_Hmi&quot;.tank.flt.sensorRange;     // A08 senal de nivel en falla
+&quot;DB_Hmi&quot;.alarms.word1.%X7 := &quot;DB_Hmi&quot;.valveFill.flt.openTooLong; // A09 valvula abierta de mas
+&quot;DB_Hmi&quot;.alarms.word1.%X8 := &quot;DB_Hmi&quot;.capper.flt.sensorConflict; // A10 B4 y B5 activos a la vez</code></pre>
 <p>(<code>alarms.word1</code> es un <code>Word</code> nuevo en
 <code>DB_Hmi</code>. Las causas son las fallas que ya existen:
-<code>flt</code> de los objetos de L09 y la falla de tiempo de paso de
-L10.) Un bit por alarma, nunca reutilizado, y el texto de la alarma
-documenta el número. Un bit reservado se queda reservado: no lo
-reasignes a otra alarma.</p>
+<code>flt</code> de los objetos de L09 y las fallas de tiempo de paso y
+de botella perdida de L10. A06 es la alarma analógica de nivel alto, por
+eso no tiene bit.) Revisa que cada causa de <code>tempFaultCond</code>
+tenga su alarma: si la máquina puede parar por algo que la HMI no
+muestra, el operador se queda sin saber qué hacer. Un bit por alarma,
+nunca reutilizado, y el texto de la alarma documenta el número. Un bit
+reservado se queda reservado: no lo reasignes a otra alarma.</p>
 <h2 id="alarmas-desde-el-plc-program_alarm-y-gestión-central">Alarmas
 desde el PLC: Program_Alarm y gestión central</h2>
 <p>Con una S7-1500 la alarma puede nacer en el programa, no en la HMI.
@@ -378,8 +385,8 @@ es solo S7-1500 (S87).</p>
 </blockquote>
 <h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
 <ol type="1">
-<li>Configura en "HMI alarms": A01 y A03-A05 discretas sobre
-<code>alarms.word1</code> (bits 0, 2, 3 y 4), clase <code>Alarm</code>;
+<li>Configura en "HMI alarms": A01, A03-A05 y A07-A10 discretas sobre
+<code>alarms.word1</code> (bits 0 y 2 a 8), clase <code>Alarm</code>;
 analógica W01 "Nivel bajo del tanque"
 (<code>tank.sts.levelLiters</code>, Less, clase <code>Warning</code>) y
 analógica A06 "Nivel alto del tanque" (Greater, clase
@@ -420,12 +427,12 @@ esperado:</strong> no se puede; está documentado como solo visualización
 </ol>
 <h2 id="práctica">Práctica</h2>
 <p>Entregable: catálogo <code>docs/alarmas.md</code> con la plantilla de
-abajo (mínimo 8 alarmas: A01-A06 y dos advertencias) y su configuración
-en el proyecto. Agrega al plan de pruebas los casos P-11 a P-13 (una
-alarma discreta, una analógica y la alarma de PLC por falla de E/S) con
-llegada, acuse y salida como criterio de aceptación. En el catálogo,
-agrega la columna "Origen" (HMI o PLC). Este catálogo es la base del
-manual de operador de L23.</p>
+abajo (A01-A10 y dos advertencias) y su configuración en el proyecto.
+Agrega al plan de pruebas los casos P-11 a P-13 (una alarma discreta,
+una analógica y la alarma de PLC por falla de E/S) con llegada, acuse y
+salida como criterio de aceptación. En el catálogo, agrega la columna
+"Origen" (HMI o PLC). Este catálogo es la base del manual de operador de
+L23.</p>
 <h2 id="errores-comunes">Errores comunes</h2>
 <ul>
 <li><strong>Textos inútiles</strong> ("Error 3", "Falla general").</li>
@@ -497,13 +504,32 @@ bit 1 de <code>alarms.word1</code> reservado</td>
 <td>Salidas en estado seguro</td>
 </tr>
 <tr>
+<td>A07</td>
+<td>Botella retirada durante el llenado o tapado</td>
+<td>Alarm</td>
+<td>Discreta, bit 5 (<code>statBottleLost</code>)</td>
+<td>Botella caída o retirada, sensor B2 sucio</td>
+<td>Retirar la botella incompleta, revisar B2, Reset</td>
+<td><code>FAULT</code>, válvula cerrada</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Señal del sensor de nivel LT1 en falla</td>
+<td>Alarm</td>
+<td>Discreta, bit 6 (<code>tank.flt.sensorRange</code>)</td>
+<td>Cable roto o transmisor dañado</td>
+<td>Llamar a mantenimiento; Reset con la señal normal</td>
+<td><code>FAULT</code></td>
+</tr>
+<tr>
 <td>W01</td>
 <td>Nivel bajo del tanque</td>
 <td>Warning</td>
 <td>Analógica, <code>tank.sts.levelLiters</code> Less</td>
 <td>Falta producto</td>
 <td>Rellenar tanque</td>
-<td>Termina la botella en curso</td>
+<td>Termina la botella en curso; la siguiente espera en
+<code>POSITION</code></td>
 </tr>
 <tr>
 <td>…</td>

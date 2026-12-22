@@ -110,7 +110,7 @@ Parte B, la forma correcta:
 | 3 | `#instStartDelay.Q` | `conveyorRun` (asignación) | Única escritura de M1 |
 | 4 | `#statConveyorMem` AND `bottleAtFill` (IN) | `#instJamTimer` (`TON`, PT := `T#10s`) | B2 ocupado demasiado tiempo con la banda en marcha |
 | 5 | S: `#instJamTimer.Q`. R1: `resetPb` | `SR` sobre `#statJam` | Falla enclavada hasta reset |
-| 6 | `stopPb` AND `bottleAtFill` (IN) | `#instFillPulse` (`TP`, PT := `T#3s`); Q → `fillValveOpen` | Demostración: en L10 el llenado lo manda el estado `FILL` |
+| 6 | `stopPb` AND `bottleAtFill` (IN) | `#instFillPulse` (`TP`, PT := `T#3s`); Q AND `stopPb` AND `eStopOk` → `fillValveOpen` | Demostración: en L10 el llenado lo manda el estado `FILL`. Un `TP` termina su pulso aunque IN caiga; por eso el paro y la emergencia se ponen también en la bobina |
 | 7 | CU: `bottleAtExit`; R: `resetPb`; PV: 1000 | `#instBottleCounter` (`CTU`) | Conteo de botellas; sin contacto `P`: CTU ya detecta el flanco. Provisional: aquí el mismo `resetPb` que quita la falla borra el conteo; en una máquina real eso pierde el dato de producción, así que el reinicio del conteo debe ser un comando aparte (por ejemplo, desde la HMI) |
 | 8 | `eStopOk` NC OR `#statJam` | `lampFault` (asignación) | Única escritura de H2 con sus dos causas |
 

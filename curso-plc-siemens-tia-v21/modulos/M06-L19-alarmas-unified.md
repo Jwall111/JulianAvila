@@ -95,9 +95,13 @@ Diseño recomendado: alarm indicator y alarm line en la barra común (`FP_NavBar
 "DB_Hmi".alarms.word1.%X3 := "DB_Hmi".capper.flt.extendTimeout
                              OR "DB_Hmi".capper.flt.retractTimeout;  // A04 tapador no llega
 "DB_Hmi".alarms.word1.%X4 := #statStepTimeout;             // A05 la botella no llego a B3 en RELEASE
+"DB_Hmi".alarms.word1.%X5 := #statBottleLost;              // A07 botella retirada en FILL o CAP
+"DB_Hmi".alarms.word1.%X6 := "DB_Hmi".tank.flt.sensorRange;     // A08 senal de nivel en falla
+"DB_Hmi".alarms.word1.%X7 := "DB_Hmi".valveFill.flt.openTooLong; // A09 valvula abierta de mas
+"DB_Hmi".alarms.word1.%X8 := "DB_Hmi".capper.flt.sensorConflict; // A10 B4 y B5 activos a la vez
 ```
 
-(`alarms.word1` es un `Word` nuevo en `DB_Hmi`. Las causas son las fallas que ya existen: `flt` de los objetos de L09 y la falla de tiempo de paso de L10.) Un bit por alarma, nunca reutilizado, y el texto de la alarma documenta el número. Un bit reservado se queda reservado: no lo reasignes a otra alarma.
+(`alarms.word1` es un `Word` nuevo en `DB_Hmi`. Las causas son las fallas que ya existen: `flt` de los objetos de L09 y las fallas de tiempo de paso y de botella perdida de L10. A06 es la alarma analógica de nivel alto, por eso no tiene bit.) Revisa que cada causa de `tempFaultCond` tenga su alarma: si la máquina puede parar por algo que la HMI no muestra, el operador se queda sin saber qué hacer. Un bit por alarma, nunca reutilizado, y el texto de la alarma documenta el número. Un bit reservado se queda reservado: no lo reasignes a otra alarma.
 
 ## Alarmas desde el PLC: Program_Alarm y gestión central
 
@@ -146,7 +150,7 @@ Decisión de diseño para la estación: las alarmas de proceso que ya calculas e
 
 ## Ejemplo en PLCSIM
 
-1. Configura en "HMI alarms": A01 y A03-A05 discretas sobre `alarms.word1` (bits 0, 2, 3 y 4), clase `Alarm`; analógica W01 "Nivel bajo del tanque" (`tank.sts.levelLiters`, Less, clase `Warning`) y analógica A06 "Nivel alto del tanque" (Greater, clase `Alarm`).
+1. Configura en "HMI alarms": A01, A03-A05 y A07-A10 discretas sobre `alarms.word1` (bits 0 y 2 a 8), clase `Alarm`; analógica W01 "Nivel bajo del tanque" (`tank.sts.levelLiters`, Less, clase `Warning`) y analógica A06 "Nivel alto del tanque" (Greater, clase `Alarm`).
 2. En `Alarms` coloca el alarm control; en `Main`, el alarm indicator y la alarm line.
 3. Arranca la simulación (HMI primero, luego PLCSIM). Ejecuta `SEQ_00_Init`.
 4. **Atasco:** corre `SEQ_01_CicloNormal` sin la fila 9 (no retires la botella de la salida: `bottleAtExit` se queda en 1 con la banda en marcha). **Resultado esperado:** a los 10 s `FB_Conveyor` enclava `flt.jam`, la máquina va a `FAULT`, A01 llega (Incoming), el indicador cuenta 1 y la alarm line la muestra. Acúsala en el alarm control: pasa a Incoming/acknowledged. Retira la condición y presiona Reset: pasa a saliente.
@@ -157,7 +161,7 @@ Decisión de diseño para la estación: las alarmas de proceso que ya calculas e
 
 ## Práctica
 
-Entregable: catálogo `docs/alarmas.md` con la plantilla de abajo (mínimo 8 alarmas: A01-A06 y dos advertencias) y su configuración en el proyecto. Agrega al plan de pruebas los casos P-11 a P-13 (una alarma discreta, una analógica y la alarma de PLC por falla de E/S) con llegada, acuse y salida como criterio de aceptación. En el catálogo, agrega la columna "Origen" (HMI o PLC). Este catálogo es la base del manual de operador de L23.
+Entregable: catálogo `docs/alarmas.md` con la plantilla de abajo (A01-A10 y dos advertencias) y su configuración en el proyecto. Agrega al plan de pruebas los casos P-11 a P-13 (una alarma discreta, una analógica y la alarma de PLC por falla de E/S) con llegada, acuse y salida como criterio de aceptación. En el catálogo, agrega la columna "Origen" (HMI o PLC). Este catálogo es la base del manual de operador de L23.
 
 ## Errores comunes
 
@@ -179,7 +183,9 @@ Entregable: catálogo `docs/alarmas.md` con la plantilla de abajo (mínimo 8 ala
 | A01 | Atasco en la salida: hay una botella en B3 desde hace más de 10 s con la banda en marcha | Alarm | Discreta, `alarms.word1` bit 0 (`conveyor.flt.jam`) | Botella no retirada, caída en la salida o sensor B3 sucio | Retirar la botella, limpiar B3, Reset | `FAULT`, banda parada |
 | A02 | Falla en módulo de E/S | Alarm (clase del PLC) | Alarma de PLC, `instAlarmIoFault` (`Program_Alarm`) disparada por `DB_Diag.ioFault`; bit 1 de `alarms.word1` reservado | Cableado o módulo dañado | Llamar a mantenimiento | `FAULT` |
 | A03 | Paro de emergencia activado | Alarm | Discreta, bit 2 | Botón de emergencia o cadena abierta | Verificar causa, liberar, Reset | Salidas en estado seguro |
-| W01 | Nivel bajo del tanque | Warning | Analógica, `tank.sts.levelLiters` Less | Falta producto | Rellenar tanque | Termina la botella en curso |
+| A07 | Botella retirada durante el llenado o tapado | Alarm | Discreta, bit 5 (`statBottleLost`) | Botella caída o retirada, sensor B2 sucio | Retirar la botella incompleta, revisar B2, Reset | `FAULT`, válvula cerrada |
+| A08 | Señal del sensor de nivel LT1 en falla | Alarm | Discreta, bit 6 (`tank.flt.sensorRange`) | Cable roto o transmisor dañado | Llamar a mantenimiento; Reset con la señal normal | `FAULT` |
+| W01 | Nivel bajo del tanque | Warning | Analógica, `tank.sts.levelLiters` Less | Falta producto | Rellenar tanque | Termina la botella en curso; la siguiente espera en `POSITION` |
 | … | | | | | | |
 
 Reglas del catálogo: texto que diga qué, dónde y qué hacer; un bit por alarma; clase según si para la máquina; acción ejecutable por el operador; origen único (HMI o PLC).

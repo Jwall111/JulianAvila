@@ -238,7 +238,8 @@ globales" de L10:</p>
     OR &quot;DB_Hmi&quot;.capper.sts.fault
     OR &quot;DB_Hmi&quot;.tank.sts.fault      // L12
     OR &quot;DB_Diag&quot;.ioFault            // L16: falla de E/S registrada por OB82/83/86
-    OR #statStepTimeout;</code></pre>
+    OR #statStepTimeout
+    OR #statBottleLost;</code></pre>
 <p>Con eso la falla de E/S usa la misma mecánica que las demás: la
 prioridad global lleva a FAULT desde cualquier estado, y para salir hace
 falta que la causa haya desaparecido <strong>y</strong> un reset (L10).

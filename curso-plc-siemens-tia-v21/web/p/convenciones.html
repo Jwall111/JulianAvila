@@ -488,7 +488,7 @@ nivel está en <code>tank.sts.levelLiters</code>);
 con L09).</li>
 <li>Secuencias PLCSIM: <code>SEQ_00_Init</code>,
 <code>SEQ_01_CicloNormal</code>; casos de prueba P-01 a P-13 en L14-L19;
-en el proyecto final (L22) se renumeran como T01-T17 con la tabla de
+en el proyecto final (L22) se renumeran como T01-T19 con la tabla de
 equivalencias de L22.</li>
 <li>Variable de estado en <code>FB_Station</code>:
 <code>#statState</code>; constantes de estado con los nombres de la
@@ -649,6 +649,18 @@ para mantenimiento</td>
 <td><code>LCurso</code></td>
 <td>L13</td>
 <td>Librería global del curso (prefijo L, máximo 8 caracteres)</td>
+</tr>
+<tr>
+<td><code>statBottleLost</code></td>
+<td>L10</td>
+<td>Static de <code>FB_Station</code>: botella retirada en FILL o CAP;
+lleva a FAULT (alarma A07, L19)</td>
+</tr>
+<tr>
+<td><code>rawFaultLow</code>, <code>rawFaultHigh</code></td>
+<td>L09, L12</td>
+<td>Parámetros de <code>typeTank</code>: límites de falla de la señal
+4-20 mA (−691 y 29376)</td>
 </tr>
 <tr>
 <td><code>instAlarmIoFault</code></td>

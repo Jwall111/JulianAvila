@@ -101,7 +101,8 @@ En `FB_Station` **no** agregas otra región que cambie el estado: L10 estableci�
     OR "DB_Hmi".capper.sts.fault
     OR "DB_Hmi".tank.sts.fault      // L12
     OR "DB_Diag".ioFault            // L16: falla de E/S registrada por OB82/83/86
-    OR #statStepTimeout;
+    OR #statStepTimeout
+    OR #statBottleLost;
 ```
 
 Con eso la falla de E/S usa la misma mecánica que las demás: la prioridad global lleva a FAULT desde cualquier estado, y para salir hace falta que la causa haya desaparecido **y** un reset (L10). `DB_Diag.ioFault` se borra cuando llega el evento saliente: en OB82 cuando el diagnóstico pasa a "Good" o "Outgoing", en OB86 con "Rack or station error resolved" y en OB83 al insertar el módulo. Los nombres de los parámetros de entrada que indican si el evento es entrante o saliente los genera TIA en cada OB; revísalos en la interfaz de tu OB antes de programar esa condición [no verificado en V21].

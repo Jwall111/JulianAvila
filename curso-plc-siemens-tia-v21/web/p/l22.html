@@ -130,45 +130,48 @@ class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Modo <span class="pp">|</span> Cómo se entra <span class="pp">|</span> Qué permite <span class="pp">|</span> Cómo se sale <span class="pp">|</span></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Auto <span class="pp">|</span> autoSel = 1, sin fallas, startPb <span class="pp">|</span> Ciclo completo <span class="pp">|</span> stopPb, falla, autoSel = 0 <span class="pp">|</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Manual <span class="pp">|</span> autoSel = 0 en IDLE <span class="pp">|</span> Mover cada actuador desde la HMI con interbloqueos <span class="pp">|</span> autoSel = 1 <span class="pp">|</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Manual <span class="pp">|</span> autoSel = 0 en cualquier estado salvo FAULT <span class="pp">|</span> Mover cada actuador desde la HMI con interbloqueos <span class="pp">|</span> autoSel = 1 <span class="pp">|</span></span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Falla <span class="pp">|</span> Cualquier condición de la sección 6 <span class="pp">|</span> Nada; salidas a estado seguro <span class="pp">|</span> resetPb con la causa eliminada <span class="pp">|</span></span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Secuencia (FB_Station)</span></span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>(Diagrama mermaid de L10 + tabla de transiciones.)</span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Estado <span class="pp">|</span> Salidas activas <span class="pp">|</span> Condición de transición <span class="pp">|</span> Siguiente <span class="pp">|</span> Tiempo máximo <span class="pp">|</span></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> IDLE <span class="pp">|</span> — <span class="pp">|</span> startPb y autoSel y sin fallas <span class="pp">|</span> WAIT_BOTTLE <span class="pp">|</span> — <span class="pp">|</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> IDLE <span class="pp">|</span> — <span class="pp">|</span> startPb, autoSel, stopPb sin presionar y sin fallas <span class="pp">|</span> WAIT_BOTTLE <span class="pp">|</span> — <span class="pp">|</span></span>
 <span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WAIT_BOTTLE <span class="pp">|</span> conveyorRun, stopperExtend <span class="pp">|</span> bottleAtFill <span class="pp">|</span> POSITION <span class="pp">|</span> Sin tiempo máximo: esperar botella es operación normal (L10, L14 caso 2). El atasco lo vigila <span class="in">`FB_Conveyor`</span> en la salida B3 (<span class="in">`par.jamTime`</span>) <span class="pp">|</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> POSITION <span class="pp">|</span> stopperExtend <span class="pp">|</span> botella estable __ ms <span class="pp">|</span> FILL <span class="pp">|</span> — <span class="pp">|</span></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> FILL <span class="pp">|</span> stopperExtend, fillValveOpen <span class="pp">|</span> tiempo de receta cumplido <span class="pp">|</span> CAP <span class="pp">|</span> — <span class="pp">|</span></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CAP <span class="pp">|</span> stopperExtend, capperExtend <span class="pp">|</span> capperDown y luego capperUp <span class="pp">|</span> RELEASE <span class="pp">|</span> __ s <span class="pp">|</span></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> RELEASE <span class="pp">|</span> conveyorRun <span class="pp">|</span> bottleAtExit <span class="pp">|</span> WAIT_BOTTLE o IDLE <span class="pp">|</span> __ s <span class="pp">|</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> POSITION <span class="pp">|</span> stopperExtend <span class="pp">|</span> botella estable __ ms y nivel suficiente <span class="pp">|</span> FILL (botella retirada: WAIT_BOTTLE; paro: IDLE) <span class="pp">|</span> Sin tiempo máximo: con nivel bajo espera aquí (L12) <span class="pp">|</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> FILL <span class="pp">|</span> stopperExtend, fillValveOpen <span class="pp">|</span> tiempo de receta cumplido <span class="pp">|</span> CAP (botella retirada: FAULT) <span class="pp">|</span> — <span class="pp">|</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CAP <span class="pp">|</span> stopperExtend, capperExtend <span class="pp">|</span> capperDown y luego capperUp <span class="pp">|</span> RELEASE (botella retirada: FAULT) <span class="pp">|</span> __ s <span class="pp">|</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> RELEASE <span class="pp">|</span> conveyorRun <span class="pp">|</span> bottleAtExit <span class="pp">|</span> WAIT_BOTTLE (con paro pedido, de ahí a IDLE) <span class="pp">|</span> __ s <span class="pp">|</span></span>
 <span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> FAULT <span class="pp">|</span> lampFault <span class="pp">|</span> resetPb y causa eliminada <span class="pp">|</span> IDLE <span class="pp">|</span> — <span class="pp">|</span></span>
 <span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Interbloqueos y estado seguro</span></span>
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>fillValveOpen solo con bottleAtFill = 1 y stopperExtend = 1.</span>
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>capperExtend nunca con conveyorRun = 1.</span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Estado seguro: conveyorRun, fillValveOpen y capperExtend en 0; stopperExtend ___ (decide y justifica).</span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>stopPb = 0 (NC: botón presionado o cable roto) lleva a paro controlado.</span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Fallas y alarmas</span></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Código <span class="pp">|</span> Condición <span class="pp">|</span> Clase <span class="pp">|</span> Reacción <span class="pp">|</span> Acción del operador <span class="pp">|</span></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> Sin botella en B2 después de __ s en WAIT_BOTTLE <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar banda y sensor B2 <span class="pp">|</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Cilindro no llega a capperDown en __ s <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar aire y B5 <span class="pp">|</span></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> Nivel de tanque bajo <span class="pp">|</span> Advertencia <span class="pp">|</span> No inicia ciclo nuevo <span class="pp">|</span> Rellenar tanque <span class="pp">|</span></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> Falla de estación IO_Estacion (DB_Diag.ioStationOk = 0) <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar red y alimentación <span class="pp">|</span></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> Enlace con supervisor caído (instLineLink.linkOk = 0) <span class="pp">|</span> Advertencia <span class="pp">|</span> Termina ciclo y queda en IDLE <span class="pp">|</span> Revisar supervisor <span class="pp">|</span></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Interfaces</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>HMI (HMI_Estacion, Unified Comfort Panel): DB_Hmi (comandos y estados), DB_Recipe.</span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Supervisor (PLC_Supervisor, CPU 1511-1 PN): áreas TA_LineToStation y</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>  TA_StationToLine (ver docs/intercambio-plc.md).</span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Periferia: IO_Estacion (ET 200SP), falla de estación vigilada por OB 86 y DB_Diag.</span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="fu">## 8. Limitaciones y supuestos</span></span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Todo se probó en S7-PLCSIM y en la simulación de la HMI; nada en hardware real.</span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>(Agrega lo que no pudiste probar, p. ej. el intercambio I-device entre instancias.)</span></code></pre></div>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>stopPb = 0 (NC: botón presionado o cable roto) lleva a paro controlado: termina la</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  botella en curso y queda en IDLE. Solo eStopOk = 0 o una falla cortan el llenado.</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Fallas y alarmas</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Código <span class="pp">|</span> Condición <span class="pp">|</span> Clase <span class="pp">|</span> Reacción <span class="pp">|</span> Acción del operador <span class="pp">|</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> Botella en B3 más de __ s con la banda en marcha <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Retirar la botella y revisar B3 <span class="pp">|</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Cilindro no llega a capperDown en __ s <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar aire y B5 <span class="pp">|</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> Nivel de tanque bajo <span class="pp">|</span> Advertencia <span class="pp">|</span> No llena: espera en POSITION <span class="pp">|</span> Rellenar tanque <span class="pp">|</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> Falla de estación IO_Estacion (DB_Diag.ioStationOk = 0) <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar red y alimentación <span class="pp">|</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> Enlace con supervisor caído (instLineLink.linkOk = 0) <span class="pp">|</span> Advertencia <span class="pp">|</span> Termina ciclo y queda en IDLE <span class="pp">|</span> Revisar supervisor <span class="pp">|</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6 <span class="pp">|</span> Botella retirada en FILL o CAP <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Retirar la botella incompleta y revisar B2 <span class="pp">|</span></span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 7 <span class="pp">|</span> Señal de nivel en zona de falla <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar LT1 y su cableado <span class="pp">|</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Interfaces</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>HMI (HMI_Estacion, Unified Comfort Panel): DB_Hmi (comandos y estados), DB_Recipe.</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Supervisor (PLC_Supervisor, CPU 1511-1 PN): áreas TA_LineToStation y</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>  TA_StationToLine (ver docs/intercambio-plc.md).</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Periferia: IO_Estacion (ET 200SP), falla de estación vigilada por OB 86 y DB_Diag.</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="fu">## 8. Limitaciones y supuestos</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Todo se probó en S7-PLCSIM y en la simulación de la HMI; nada en hardware real.</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>(Agrega lo que no pudiste probar, p. ej. el intercambio I-device entre instancias.)</span></code></pre></div>
 <h2 id="arquitectura-de-software">Arquitectura de software</h2>
 <p>Con los nombres de <code>convenciones.md</code>, la arquitectura
 queda así. El diagrama va en <code>docs/arquitectura.md</code>.</p>
@@ -218,7 +221,7 @@ aceptación y matriz de pruebas</h2>
 <p>Un <strong>criterio de aceptación</strong> es una condición
 observable que decide si la prueba pasa: "la válvula se cierra" no lo
 es; "<code>fillValveOpen</code> pasa a 0 en el mismo ciclo en que
-<code>stopPb</code> = 0, visible en el Trace" sí lo es. Cada caso tiene
+<code>eStopOk</code> = 0, visible en el Trace" sí lo es. Cada caso tiene
 precondición, estímulo, resultado esperado, criterio y evidencia.</p>
 <h2 id="plantilla-matriz-de-pruebas">Plantilla: matriz de pruebas</h2>
 <p>Cópiala en <code>docs/pruebas.md</code>. Mínimo 15 casos; estos
@@ -226,9 +229,9 @@ cubren lo esencial.</p>
 <blockquote>
 <p><strong>De dónde vienen tus casos P-xx.</strong> En L14-L19 fuiste
 creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs
-T01-T17; al copiarla, pasa cada P-xx a su T correspondiente y anota el
+T01-T19; al copiarla, pasa cada P-xx a su T correspondiente y anota el
 ID anterior en la columna Evidencia para no perder el rastro. Si en
-L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T18
+L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T20
 en adelante.</p>
 <div class="scroll"><table>
 <thead>
@@ -322,8 +325,9 @@ estación)</td>
 <td>Paro</td>
 <td>Ciclo en FILL</td>
 <td><code>stopPb</code> = 0</td>
-<td>Paro controlado</td>
-<td><code>fillValveOpen</code> = 0 en el siguiente ciclo</td>
+<td>Paro a fin de ciclo (L10)</td>
+<td>Termina la botella, <code>bottleCount</code> +1 y estado IDLE; no
+toma otra</td>
 <td>Trace</td>
 <td></td>
 </tr>
@@ -332,8 +336,8 @@ estación)</td>
 <td>Paro</td>
 <td>Ciclo en CAP</td>
 <td><code>stopPb</code> = 0</td>
-<td>Cilindro a posición segura</td>
-<td>Estado definido en especificación 5</td>
+<td>Paro a fin de ciclo</td>
+<td>El tapador completa la carrera, sale la botella y queda en IDLE</td>
 <td>Trace</td>
 <td></td>
 </tr>
@@ -342,8 +346,10 @@ estación)</td>
 <td>Seguridad simulada</td>
 <td>Ciclo en marcha</td>
 <td><code>eStopOk</code> = 0</td>
-<td>Todas las salidas a 0</td>
-<td>Salidas = 0 en el mismo ciclo</td>
+<td>Estado seguro</td>
+<td><code>conveyorRun</code>, <code>fillValveOpen</code> y
+<code>capperExtend</code> = 0 en el mismo ciclo;
+<code>stopperExtend</code> y <code>lampFault</code> = 1</td>
 <td>Tabla de observación</td>
 <td></td>
 </tr>
@@ -424,7 +430,8 @@ marcha</td>
 <td>Instancia de PLCSIM apagada a mitad de ciclo</td>
 <td>Encender y RUN</td>
 <td>Arranque seguro</td>
-<td>Estado inicial IDLE, salidas = 0</td>
+<td>Estado inicial IDLE; solo <code>stopperExtend</code> = 1, las demás
+salidas en 0</td>
 <td>Buffer + captura</td>
 <td></td>
 </tr>
@@ -452,10 +459,12 @@ marcha</td>
 <tr>
 <td>T16</td>
 <td>Analógica</td>
-<td>Tanque en nivel normal</td>
-<td><code>tankLevelRaw</code> a valor de nivel bajo</td>
-<td>Advertencia</td>
-<td>No inicia ciclo nuevo</td>
+<td>Auto, WAIT_BOTTLE, tanque en nivel normal</td>
+<td><code>tankLevelRaw</code> a valor de nivel bajo y llega una
+botella</td>
+<td>Advertencia; no llena</td>
+<td>Estado se queda en POSITION con <code>fillValveOpen</code> = 0; al
+subir el nivel, llena</td>
 <td>Alarma HMI</td>
 <td></td>
 </tr>
@@ -466,6 +475,27 @@ marcha</td>
 <td>Cambiar receta en HMI</td>
 <td>Nuevo tiempo de llenado</td>
 <td>Medido en Trace</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr>
+<td>T18</td>
+<td>Falla</td>
+<td>Ciclo en FILL</td>
+<td><code>bottleAtFill</code> = 0</td>
+<td>A07 botella retirada</td>
+<td><code>fillValveOpen</code> = 0 en el mismo ciclo, FAULT en el
+siguiente; <code>capperExtend</code> nunca pasa a 1</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr>
+<td>T19</td>
+<td>Paro</td>
+<td>POSITION en espera por nivel bajo</td>
+<td><code>stopPb</code> = 0</td>
+<td>Paro inmediato</td>
+<td>Estado IDLE sin abrir la válvula</td>
 <td>Trace</td>
 <td></td>
 </tr>
@@ -604,8 +634,8 @@ simulación.</li>
 <h2 id="quiz">Quiz</h2>
 <ol type="1">
 <li>Menciona cinco secciones de una especificación funcional.</li>
-<li>Reescribe como criterio de aceptación: "la válvula se cierra cuando
-se presiona paro".</li>
+<li>Reescribe como criterio de aceptación: "la válvula se cierra con el
+paro de emergencia".</li>
 <li>¿Por qué incluir un caso de reset con la causa de falla todavía
 activa?</li>
 <li>¿Qué debe decir la especificación sobre <code>eStopOk</code> y por
@@ -624,8 +654,8 @@ cambió?</li>
 <li>Alcance y exclusiones, lista de E/S, modos de operación, secuencia,
 interbloqueos y estado seguro, alarmas, interfaces y limitaciones
 (cualquiera cinco).</li>
-<li>Por ejemplo: "<code>fillValveOpen</code> pasa a 0 en el ciclo
-siguiente a <code>stopPb</code> = 0, verificado en el Trace". Debe ser
+<li>Por ejemplo: "<code>fillValveOpen</code> pasa a 0 en el mismo ciclo
+en que <code>eStopOk</code> = 0, verificado en el Trace". Debe ser
 observable y tener un límite.</li>
 <li>Porque un reset que regresa a IDLE con la falla presente permite
 rearrancar una máquina en condición insegura; la prueba demuestra que el

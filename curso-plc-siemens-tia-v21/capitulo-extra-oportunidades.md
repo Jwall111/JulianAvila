@@ -28,7 +28,7 @@ Cómo leer la confianza de cada sección:
 
 ## 2. Pruebas automáticas en lugar de la matriz a mano
 
-**Qué es.** Escribir los casos T01-T17 de L22 como pruebas que se ejecutan solas y entregan un reporte, igual que las pruebas unitarias en software.
+**Qué es.** Escribir los casos T01-T19 de L22 como pruebas que se ejecutan solas y entregan un reporte, igual que las pruebas unitarias en software.
 
 **Por qué es un hueco.** Tu matriz de pruebas es manual: tú disparas, observas y anotas. Funciona, pero no se repite sola cada vez que cambias un bloque.
 

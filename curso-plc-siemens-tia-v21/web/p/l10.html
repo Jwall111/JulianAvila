@@ -91,14 +91,18 @@ espaciado de 10 en 10 deja lugar para insertar estados sin
 renumerar.</p>
 <pre class="mermaid"><code>stateDiagram-v2
   [*] --&gt; IDLE
-  IDLE --&gt; WAIT_BOTTLE: flanco de marcha y autoSel = 1
+  IDLE --&gt; WAIT_BOTTLE: flanco de marcha, autoSel = 1 y paro sin presionar
   WAIT_BOTTLE --&gt; POSITION: bottleAtFill
   WAIT_BOTTLE --&gt; IDLE: paro pedido (fin de ciclo)
   POSITION --&gt; FILL: tiempo &gt;= settleTime
+  POSITION --&gt; WAIT_BOTTLE: botella retirada
+  POSITION --&gt; IDLE: paro pedido
   FILL --&gt; CAP: tiempo &gt;= fillTime
   CAP --&gt; RELEASE: tapador bajó y regresó arriba
   RELEASE --&gt; WAIT_BOTTLE: bottleAtExit y no bottleAtFill
   RELEASE --&gt; FAULT: tiempo &gt;= RELEASE_TIMEOUT
+  FILL --&gt; FAULT: botella retirada
+  CAP --&gt; FAULT: botella retirada
   MANUAL --&gt; IDLE: autoSel = 1
   FAULT --&gt; IDLE: reset y causa eliminada
   note right of FAULT: desde cualquier estado si hay falla o eStopOk = 0
@@ -116,8 +120,8 @@ lo sobrescriben):</p>
 <tbody>
 <tr>
 <td>1</td>
-<td><code>eStopOk</code> = 0, falla de cualquier equipo o tiempo de paso
-excedido</td>
+<td><code>eStopOk</code> = 0, falla de cualquier equipo, tiempo de paso
+excedido o botella perdida en FILL o CAP</td>
 <td><code>FAULT</code></td>
 </tr>
 <tr>
@@ -128,17 +132,21 @@ excedido</td>
 <tr>
 <td>3</td>
 <td>Paro pedido</td>
-<td>Se enclava y se atiende en <code>WAIT_BOTTLE</code> (paro a fin de
+<td>Se enclava y se atiende en <code>WAIT_BOTTLE</code> o
+<code>POSITION</code>, donde todavía no se dosifica nada (paro a fin de
 ciclo)</td>
 </tr>
 </tbody>
 </table></div>
 <p>Decisión de diseño: el botón de paro <strong>no</strong> aborta un
 llenado a la mitad; termina la botella y se detiene en el límite del
-ciclo. Lo que aborta de inmediato es la falla o el paro de emergencia.
-Recuerda (D8): aquí <code>eStopOk</code> es una entrada estándar
-simulada; en una máquina real el paro de emergencia exige tecnología de
-seguridad (F-CPU, F-I/O) y no se resuelve con esta lógica.</p>
+ciclo. En <code>POSITION</code> sí se atiende enseguida, porque la
+botella sigue vacía; además, desde L12 la estación puede quedarse
+esperando nivel en ese estado y el operador tiene que poder pararla. Lo
+que aborta de inmediato es la falla o el paro de emergencia. Recuerda
+(D8): aquí <code>eStopOk</code> es una entrada estándar simulada; en una
+máquina real el paro de emergencia exige tecnología de seguridad (F-CPU,
+F-I/O) y no se resuelve con esta lógica.</p>
 <p><strong>Tabla de salidas por estado</strong> (la única fuente de
 verdad de lo que hace cada estado):</p>
 <div class="scroll"><table>
@@ -293,9 +301,11 @@ un bloque LAD a SCL (S43). Renombra la versión LAD de L09 como
 </tr>
 <tr>
 <td>Static</td>
-<td><code>statStepTimeout</code>, <code>statCapDown</code></td>
+<td><code>statStepTimeout</code>, <code>statBottleLost</code>,
+<code>statCapDown</code></td>
 <td>Bool</td>
-<td>Falla de tiempo de paso; el tapador ya llegó abajo</td>
+<td>Falla de tiempo de paso; botella retirada en FILL o CAP; el tapador
+ya llegó abajo</td>
 </tr>
 <tr>
 <td>Static</td>
@@ -334,7 +344,8 @@ de <code>IO_Estacion</code>, <code>DB_Hmi</code> y
     OR &quot;DB_Hmi&quot;.conveyor.sts.fault
     OR &quot;DB_Hmi&quot;.valveFill.sts.fault
     OR &quot;DB_Hmi&quot;.capper.sts.fault
-    OR #statStepTimeout;
+    OR #statStepTimeout
+    OR #statBottleLost;
 
   #instStartEdge(CLK := &quot;startPb&quot; OR &quot;DB_Hmi&quot;.cmd.start);
   #instResetEdge(CLK := &quot;resetPb&quot; OR &quot;DB_Hmi&quot;.cmd.reset);
@@ -357,7 +368,7 @@ REGION Transiciones de la secuencia
   CASE #statState OF
     #IDLE:
       #statStopReq := FALSE;
-      IF #instStartEdge.Q AND &quot;autoSel&quot; AND NOT #tempFaultCond THEN
+      IF #instStartEdge.Q AND &quot;autoSel&quot; AND &quot;stopPb&quot; AND NOT #tempFaultCond THEN
         #statNextState := #WAIT_BOTTLE;
       END_IF;
 
@@ -369,12 +380,18 @@ REGION Transiciones de la secuencia
       END_IF;
 
     #POSITION:
-      IF #instStateTimer.ET &gt;= &quot;DB_Recipe&quot;.activeRecipe.settleTime THEN
+      IF NOT &quot;bottleAtFill&quot; THEN
+        #statNextState := #WAIT_BOTTLE;   // la retiraron antes de llenar
+      ELSIF #statStopReq THEN
+        #statNextState := #IDLE;          // aun no se dosifica: se puede parar ya
+      ELSIF #instStateTimer.ET &gt;= &quot;DB_Recipe&quot;.activeRecipe.settleTime THEN
         #statNextState := #FILL;
       END_IF;
 
     #FILL:
-      IF #instStateTimer.ET &gt;= &quot;DB_Recipe&quot;.activeRecipe.fillTime THEN
+      IF NOT &quot;bottleAtFill&quot; THEN
+        #statBottleLost := TRUE;          // el interbloqueo ya cerro la valvula
+      ELSIF #instStateTimer.ET &gt;= &quot;DB_Recipe&quot;.activeRecipe.fillTime THEN
         #statNextState := #CAP;
       END_IF;
 
@@ -382,7 +399,9 @@ REGION Transiciones de la secuencia
       IF &quot;DB_Hmi&quot;.capper.sts.extended THEN
         #statCapDown := TRUE;
       END_IF;
-      IF #statCapDown AND &quot;DB_Hmi&quot;.capper.sts.retracted THEN
+      IF NOT &quot;bottleAtFill&quot; THEN
+        #statBottleLost := TRUE;
+      ELSIF #statCapDown AND &quot;DB_Hmi&quot;.capper.sts.retracted THEN
         #statNextState := #RELEASE;
       END_IF;
 
@@ -405,6 +424,7 @@ REGION Transiciones de la secuencia
       END_IF;
       IF #statResetReq THEN
         #statStepTimeout := FALSE;
+        #statBottleLost := FALSE;
       END_IF;
       IF #statResetReq AND NOT #tempFaultCond THEN
         #statNextState := #IDLE;
@@ -464,13 +484,13 @@ REGION Objetos de equipo
                 runOut =&gt; &quot;conveyorRun&quot;,
                 conv := &quot;DB_Hmi&quot;.conveyor);
 
-  #instFillValve(interlockOk := &quot;eStopOk&quot; AND &quot;bottleAtFill&quot;,
+  #instFillValve(interlockOk := &quot;eStopOk&quot; AND &quot;bottleAtFill&quot; AND &quot;stopperExtend&quot;,
                  openOut =&gt; &quot;fillValveOpen&quot;,
                  valve := &quot;DB_Hmi&quot;.valveFill);
 
   #instCapper(atRetracted := &quot;capperUp&quot;,
               atExtended := &quot;capperDown&quot;,
-              interlockOk := &quot;eStopOk&quot;,
+              interlockOk := &quot;eStopOk&quot; AND NOT &quot;conveyorRun&quot;,
               extendOut =&gt; &quot;capperExtend&quot;,
               cyl := &quot;DB_Hmi&quot;.capper);
 END_REGION
@@ -498,6 +518,12 @@ exige para detectar errores en tiempo de ejecución (S10, 4.3.2).</li>
 <li><strong>Lanzar la falla de tiempo de paso</strong> con
 <code>statStepTimeout</code> hace que la siguiente evaluación global
 lleve a FAULT; el reset la borra.</li>
+<li><strong>Botella perdida.</strong> Si B2 cae durante FILL o CAP, el
+interbloqueo cierra la válvula en ese mismo ciclo, pero el cronómetro
+del estado seguiría y la máquina taparía sin botella o soltaría una a
+medio llenar. <code>statBottleLost</code> lo convierte en falla. Tras el
+reset, retira la botella incompleta antes de dar marcha: si se queda en
+B2, se llenaría otra vez.</li>
 <li><strong>Reset en dos ciclos.</strong> En el ciclo del flanco,
 <code>statResetReq</code> manda <code>cmd.reset</code> a los equipos,
 que borran sus fallas si la causa ya no existe. En el ciclo siguiente se
@@ -636,6 +662,32 @@ en L08 guardaste ese ajuste como valor de arranque)</td>
 <td>IDLE</td>
 </tr>
 <tr>
+<td>Botella retirada en llenado</td>
+<td><code>bottleAtFill</code> = 0 en FILL</td>
+<td>Válvula 0 en el mismo ciclo y FAULT en el siguiente; el tapador no
+baja</td>
+</tr>
+<tr>
+<td>Botella retirada en posición</td>
+<td>Sube <code>settleTime</code> a <code>T#5S</code> y pon
+<code>bottleAtFill</code> = 0 en POSITION</td>
+<td>Regresa a WAIT_BOTTLE sin falla</td>
+</tr>
+<tr>
+<td>Paro en posición</td>
+<td>Con <code>settleTime</code> en <code>T#5S</code>,
+<code>stopPb</code> = 0 en POSITION, luego 1</td>
+<td>IDLE sin llenar; al terminar, regresa <code>settleTime</code> a su
+valor</td>
+</tr>
+<tr>
+<td>Tapador que no regresa, con reset</td>
+<td>En IDLE, <code>capperUp</code> = 0 más de 3 s; pulso en
+<code>resetPb</code></td>
+<td>FAULT, y el reset no la saca de ahí mientras <code>capperUp</code>
+siga en 0</td>
+</tr>
+<tr>
 <td>Paro a fin de ciclo</td>
 <td><code>stopPb</code> = 0 durante FILL, luego 1</td>
 <td>Termina la botella y queda en IDLE al llegar a WAIT_BOTTLE</td>
@@ -756,7 +808,7 @@ valor se conserva porque <code>prodCounter</code> es retentivo.</li>
 <li>Guarda en tu repositorio <code>docs/maquina-de-estados.md</code> con
 el diagrama mermaid, la tabla de prioridades y la tabla de salidas por
 estado.</li>
-<li>Ejecuta las 9 filas de la prueba normal y las 8 de falla. Anota en
+<li>Ejecuta las 9 filas de la prueba normal y las 12 de falla. Anota en
 una tabla resultado esperado, resultado obtenido y captura.</li>
 <li>Extensión: agrega un comando manual del stopper
 (<code>"DB_Hmi".cmd.manStopperRetract</code>) que solo actúe en MANUAL y

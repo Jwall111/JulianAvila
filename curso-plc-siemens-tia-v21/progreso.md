@@ -1,33 +1,33 @@
 # Progreso del curso — PLC Siemens con TIA Portal V21
 
-**Estado (2026-12-21, 21:20 UTC): DETENIDO por el usuario. 26 de 26 lecciones escritas en borrador (V21 + S7-1500). Falta: revisión de coherencia, consolidar fuentes, capítulo extra y PDF.**
+**Estado (2026-12-21): curso completo y listo para estudiar. 26 lecciones revisadas, web y PDF al día. Pendiente: confirmar en TIA Portal V21 las rutas marcadas [ruta no verificada en V21] mientras estudias.**
 
-Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y hallazgos sobre V21), `syllabus.md` (perfil, skill tree, arco narrativo, temario de 25 lecciones, proyecto final, decisiones abiertas D1-D12) y este archivo. La carpeta `modulos/` todavía no existe: se crea en Fase 2.
+Fase 1 (investigación y planeación) entregó: `fuentes.md` (inventario y hallazgos sobre V21), `syllabus.md` (perfil, skill tree, arco narrativo, temario de 25 lecciones, proyecto final, decisiones abiertas D1-D12) y este archivo.
 
 ## Lecciones
 
 | # | Módulo | Lección | Archivo previsto | Estado |
 |---|---|---|---|---|
-| L01 | M01 Fundamentos y entorno | TIA Portal V21: instalación, licencias y un proyecto bien cuidado | modulos/M01-L01-entorno-tia-v21-licencias.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L02 | M01 Fundamentos y entorno | El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000) | modulos/M01-L02-scan-cycle-y-obs.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L03 | M01 Fundamentos y entorno | Hardware, direccionamiento y tabla de tags a partir de una lista de E/S | modulos/M01-L03-hardware-y-tags.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L04 | M02 Ladder bien hecho | Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos | modulos/M02-L04-logica-de-bits-lad.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L05 | M02 Ladder bien hecho | Temporizadores y contadores IEC como multiinstancia | modulos/M02-L05-timers-y-contadores.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L06 | M02 Ladder bien hecho | Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados | modulos/M02-L06-ladder-mantenible.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L07 | M03 Programación estructurada | FC y FB: interfaces, Temp y Static | modulos/M03-L07-fc-fb-interfaces.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L08 | M03 Programación estructurada | Bloques de datos: globales, de instancia, optimizados y retentivos | modulos/M03-L08-bloques-de-datos.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L09 | M03 Programación estructurada | PLC data types (UDT) y objetos de control estándar | modulos/M03-L09-udt-objetos-estandar.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L10 | M03 Programación estructurada | Máquinas de estado: estados con nombre, transiciones gestionadas y modos | modulos/M03-L10-maquinas-de-estado.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L11 | M04 SCL | SCL esencial: sintaxis, IF, CASE y REGION | modulos/M04-L11-scl-esencial.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L12 | M04 SCL | Arreglos, bucles y procesamiento analógico en SCL | modulos/M04-L12-arreglos-bucles-analogicas.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L13 | M04 SCL | Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados | modulos/M04-L13-elegir-lenguaje-y-librerias.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L14 | M05 Pruebas y diagnóstico | S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba | modulos/M05-L14-plcsim-v21-pruebas.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L15 | M05 Pruebas y diagnóstico | Tablas de observación y forzado, Trace y comparación online/offline | modulos/M05-L15-watch-force-trace-compare.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L16 | M05 Pruebas y diagnóstico | Diagnóstico de fallas: buffer, OB de error, eventos simulados y tipos de descarga | modulos/M05-L16-diagnostico-y-descargas.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L17 | M06 HMI con WinCC Unified | Primera HMI WinCC Unified conectada a PLCSIM | modulos/M06-L17-hmi-unified-primera-pantalla.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L18 | M06 HMI con WinCC Unified | Navegación, plantillas y faceplates ligados a UDT | modulos/M06-L18-navegacion-y-faceplates.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L19 | M06 HMI con WinCC Unified | Alarmas: discretas, analógicas, clases y alarmas desde el PLC | modulos/M06-L19-alarmas-unified.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
-| L19A | M06 HMI con WinCC Unified | Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta | modulos/M06-L19A-puente-wincc-comfort.md | borrador V21 + S7-1500 (pasada interrumpida, sin reporte final) |
+| L01 | M01 Fundamentos y entorno | TIA Portal V21: instalación, licencias y un proyecto bien cuidado | modulos/M01-L01-entorno-tia-v21-licencias.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L02 | M01 Fundamentos y entorno | El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000) | modulos/M01-L02-scan-cycle-y-obs.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L03 | M01 Fundamentos y entorno | Hardware, direccionamiento y tabla de tags a partir de una lista de E/S | modulos/M01-L03-hardware-y-tags.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L04 | M02 Ladder bien hecho | Lógica de bits en LAD: NA/NC frente al sensor real, set/reset y flancos | modulos/M02-L04-logica-de-bits-lad.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L05 | M02 Ladder bien hecho | Temporizadores y contadores IEC como multiinstancia | modulos/M02-L05-timers-y-contadores.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L06 | M02 Ladder bien hecho | Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados | modulos/M02-L06-ladder-mantenible.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L07 | M03 Programación estructurada | FC y FB: interfaces, Temp y Static | modulos/M03-L07-fc-fb-interfaces.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L08 | M03 Programación estructurada | Bloques de datos: globales, de instancia, optimizados y retentivos | modulos/M03-L08-bloques-de-datos.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L09 | M03 Programación estructurada | PLC data types (UDT) y objetos de control estándar | modulos/M03-L09-udt-objetos-estandar.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L10 | M03 Programación estructurada | Máquinas de estado: estados con nombre, transiciones gestionadas y modos | modulos/M03-L10-maquinas-de-estado.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L11 | M04 SCL | SCL esencial: sintaxis, IF, CASE y REGION | modulos/M04-L11-scl-esencial.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L12 | M04 SCL | Arreglos, bucles y procesamiento analógico en SCL | modulos/M04-L12-arreglos-bucles-analogicas.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L13 | M04 SCL | Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados | modulos/M04-L13-elegir-lenguaje-y-librerias.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L14 | M05 Pruebas y diagnóstico | S7-PLCSIM V21: instancias, SIM tables y secuencias de prueba | modulos/M05-L14-plcsim-v21-pruebas.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L15 | M05 Pruebas y diagnóstico | Tablas de observación y forzado, Trace y comparación online/offline | modulos/M05-L15-watch-force-trace-compare.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L16 | M05 Pruebas y diagnóstico | Diagnóstico de fallas: buffer, OB de error, eventos simulados y tipos de descarga | modulos/M05-L16-diagnostico-y-descargas.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L17 | M06 HMI con WinCC Unified | Primera HMI WinCC Unified conectada a PLCSIM | modulos/M06-L17-hmi-unified-primera-pantalla.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L18 | M06 HMI con WinCC Unified | Navegación, plantillas y faceplates ligados a UDT | modulos/M06-L18-navegacion-y-faceplates.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L19 | M06 HMI con WinCC Unified | Alarmas: discretas, analógicas, clases y alarmas desde el PLC | modulos/M06-L19-alarmas-unified.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
+| L19A | M06 HMI con WinCC Unified | Puente a WinCC Comfort: mantener y modificar Comfort Panels en planta | modulos/M06-L19A-puente-wincc-comfort.md | revisada V21 + S7-1500 (relectura completa del 2026-12-21) |
 | L20 | M07 PROFINET e integración | PROFINET básico: IP, nombre de dispositivo, GSDML y topología | modulos/M07-L20-profinet-basico.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
 | L21 | M07 PROFINET e integración | Comunicación PLC-PLC con I-device | modulos/M07-L21-plc-plc-i-device.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
 | L22 | M08 Proyecto final y portafolio | Especificación, arquitectura y plan de pruebas del proyecto final | modulos/M08-L22-proyecto-final-especificacion-y-pruebas.md | revisada V21 + S7-1500 (pasada completa, reporte recibido) |
@@ -140,3 +140,16 @@ Relectura frase por frase de las 20 lecciones que solo tenían revisión de cohe
 - Notas internas y frases en primera persona ("leí", "no verifiqué") eliminadas; nombres nuevos registrados en `convenciones.md`.
 
 Lecciones sin cambios de fondo: L06, L11. Pendiente: regenerar el PDF (requiere pandoc y un navegador en la PC; la web ya está al día).
+
+## Corrección de la lógica de la estación (2026-12-21)
+
+Se transcribió la lógica de L09, L10 y L12 a una simulación en Python y se comparó antes y después. **No se probó en TIA Portal ni en PLCSIM**: las pruebas de L10 y la matriz de L22 siguen siendo tuyas.
+
+- **L05**: el pulso de llenado de demostración seguía abierto hasta 3 s con paro o emergencia; ahora la bobina los incluye.
+- **L09**: las fallas del tapador y el atasco de la banda se borraban con la causa presente; ahora el reset depende de la causa. El tapador ya no baja con la banda en marcha.
+- **L10**: el paro también se atiende en POSITION; la marcha exige el paro sin presionar; retirar la botella en FILL o CAP lleva a FAULT (`statBottleLost`) en vez de tapar sin botella. Cuatro pruebas de falla nuevas.
+- **L12**: la falla de señal usa los límites de NAMUR NE 43 (3.6 y 21 mA, fuente O50) en vez del rango nominal. Faltaba mandar el reset a `FB_Tank`: su falla no se podía borrar.
+- **L16**: `tempFaultCond` incluye `statBottleLost`.
+- **L19**: alarmas A07 a A10 para las fallas que paraban la máquina sin aviso.
+- **L22**: la especificación y los casos T03, T04, T05, T13 y T16 contradecían a L10; corregidos. Casos nuevos T18 y T19.
+- **PDF**: se genera con `web/build_pdf.mjs` a partir de los fragmentos de la web, sin pandoc.

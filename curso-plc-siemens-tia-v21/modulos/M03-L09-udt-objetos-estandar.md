@@ -130,11 +130,13 @@ Créalos con "Add new data type" en la carpeta "PLC data types" (S48). Los tiemp
 | sts | `fault` | Bool | | Alguna falla activa |
 | par | `rawMin` | Int | 0 | Valor crudo a 0 % (rango nominal del módulo) |
 | par | `rawMax` | Int | 27648 | Valor crudo a 100 % (L12 explica el 27648) |
+| par | `rawFaultLow` | Int | -691 | En este valor o menos hay falla de señal: 3.6 mA (L12) |
+| par | `rawFaultHigh` | Int | 29376 | En este valor o más hay falla de señal: 21 mA (L12) |
 | par | `capacityLiters` | Real | 200.0 | Capacidad del tanque |
 | par | `lowLimitPct` | Real | 10.0 | Umbral de nivel bajo |
 | par | `highLimitPct` | Real | 90.0 | Umbral de nivel alto |
 | par | `hysteresisPct` | Real | 2.0 | Histéresis de las alarmas de nivel |
-| flt | `sensorRange` | Bool | | Señal fuera del rango nominal (cable roto o sobrerrango) |
+| flt | `sensorRange` | Bool | | Señal en zona de falla (cable roto o transmisor dañado) |
 
 ## Los objetos: interfaz y lógica
 
@@ -163,15 +165,15 @@ Créalos con "Add new data type" en la carpeta "PLC data types" (S48). Los tiemp
 | Red | Contactos/condiciones | Bobina/instrucción | Comentario |
 |---|---|---|---|
 | 1 | Selección de modo igual que la válvula con `autoExtend`/`manExtend` | `statExtendReq` | |
-| 2 | `statExtendReq` AND NOT `atExtended` | `instExtendTimer` (PT := `cyl.par.moveTimeout`); Q → S `cyl.flt.extendTimeout` | |
+| 2 | `statExtendReq` AND `interlockOk` AND NOT `atExtended` | `instExtendTimer` (PT := `cyl.par.moveTimeout`); Q → S `cyl.flt.extendTimeout` | Sin permiso no hay movimiento que supervisar |
 | 3 | NOT `statExtendReq` AND NOT `atRetracted` | `instRetractTimer` (PT := `cyl.par.moveTimeout`); Q → S `cyl.flt.retractTimeout` | |
 | 4 | `atRetracted` AND `atExtended` | S `cyl.flt.sensorConflict` | Sensor pegado o mal ajustado |
-| 5 | `cyl.cmd.reset` | R de los tres `flt` (se vuelven a activar si la causa sigue) | |
+| 5 | `cyl.cmd.reset` AND NOT la causa de cada falla: NOT `instExtendTimer.Q`; NOT `instRetractTimer.Q`; NOT (`atRetracted` AND `atExtended`) | R de `extendTimeout`, `retractTimeout` y `sensorConflict`, una rama por falla | Regla 3: con la causa presente la falla no se borra ni un ciclo. Si se borrara, `FB_Station` vería la máquina sana, pasaría a IDLE y volvería a FAULT |
 | 6 | OR de los tres `flt` | `cyl.sts.fault` | |
 | 7 | `atExtended` → `cyl.sts.extended`; `atRetracted` → `cyl.sts.retracted`; NOT ambos → `cyl.sts.moving`; `cyl.cmd.manMode` → `cyl.sts.manual` | Asignaciones | |
 | 8 | `statExtendReq` AND `interlockOk` AND NOT `cyl.sts.fault` | `extendOut` | Con falla el cilindro sube (estado seguro del tapador) |
 
-**`FB_Conveyor` refactorizado.** Input `permit`, `jamSensor`; InOut `conv : "typeConveyor"`; Output `runOut`. Conserva el retardo de arranque de L07 (`par.startDelay`) y toma `autoRun` o `manRun` según `manMode`, igual que la válvula. El enclavamiento de L07 (`statRunLatch`) se elimina: `autoRun` y `manRun` son pedidos **por nivel** (la banda marcha mientras el pedido vale 1), y quien pide los mantiene: la secuencia de L10 escribe `autoRun` en cada ciclo según el estado, y en la HMI `manRun` será un interruptor, no un pulso. Así el objeto no necesita entrada de paro: quitar el pedido, perder `permit` o una falla lo detienen. Agrega además la falla `jam`: si `runOut` está activo y `jamSensor` permanece en 1 más de `conv.par.jamTime`, enclava `conv.flt.jam`. En la estación, `jamSensor` es `"bottleAtExit"`: una botella que no se retira de la salida detiene la banda. Esto **sustituye** la supervisión de atasco que L05 puso en `FB_Station` (`statJam`, `instJamTimer`, B2 ocupado 10 s con la banda en marcha): borra esas dos Static y sus redes. ¿Por qué cambia el sensor? Desde L10 la secuencia detiene la banda con la botella en B2 a propósito, y el tiempo que tarda la botella en salir lo vigila el estado RELEASE con su propio límite; al objeto banda le queda vigilar lo que solo él puede ver: la salida bloqueada.
+**`FB_Conveyor` refactorizado.** Input `permit`, `jamSensor`; InOut `conv : "typeConveyor"`; Output `runOut`. Conserva el retardo de arranque de L07 (`par.startDelay`) y toma `autoRun` o `manRun` según `manMode`, igual que la válvula. El enclavamiento de L07 (`statRunLatch`) se elimina: `autoRun` y `manRun` son pedidos **por nivel** (la banda marcha mientras el pedido vale 1), y quien pide los mantiene: la secuencia de L10 escribe `autoRun` en cada ciclo según el estado, y en la HMI `manRun` será un interruptor, no un pulso. Así el objeto no necesita entrada de paro: quitar el pedido, perder `permit` o una falla lo detienen. Agrega además la falla `jam`: si `runOut` está activo y `jamSensor` permanece en 1 más de `conv.par.jamTime`, enclava `conv.flt.jam`; `conv.cmd.reset` la borra solo con `jamSensor` en 0 (la botella ya se retiró). En la estación, `jamSensor` es `"bottleAtExit"`: una botella que no se retira de la salida detiene la banda. Esto **sustituye** la supervisión de atasco que L05 puso en `FB_Station` (`statJam`, `instJamTimer`, B2 ocupado 10 s con la banda en marcha): borra esas dos Static y sus redes. ¿Por qué cambia el sensor? Desde L10 la secuencia detiene la banda con la botella en B2 a propósito, y el tiempo que tarda la botella en salir lo vigila el estado RELEASE con su propio límite; al objeto banda le queda vigilar lo que solo él puede ver: la salida bloqueada.
 
 En `DB_Hmi` agrega: `conveyor : "typeConveyor"`, `valveFill : "typeValve"`, `capper : "typeCylinder"`, `tank : "typeTank"`. Llamadas desde `FB_Station`:
 
@@ -179,9 +181,9 @@ En `DB_Hmi` agrega: `conveyor : "typeConveyor"`, `valveFill : "typeValve"`, `cap
 |---|---|---|---|
 | `instConveyor` | `permit := "eStopOk"`, `jamSensor := "bottleAtExit"` | `"DB_Hmi".conveyor` | `"conveyorRun"` |
 | `instFillValve` | `interlockOk := "eStopOk" AND "bottleAtFill"` | `"DB_Hmi".valveFill` | `"fillValveOpen"` |
-| `instCapper` | `atRetracted := "capperUp"`, `atExtended := "capperDown"`, `interlockOk := "eStopOk"` | `"DB_Hmi".capper` | `"capperExtend"` |
+| `instCapper` | `atRetracted := "capperUp"`, `atExtended := "capperDown"`, `interlockOk := "eStopOk" AND NOT "conveyorRun"` | `"DB_Hmi".capper` | `"capperExtend"` |
 
-El interbloqueo de la válvula (solo abre con botella en B2) vive en la llamada, porque es de esta máquina; la supervisión de tiempo vive en el objeto, porque es de toda válvula.
+Los interbloqueos (la válvula solo abre con botella en B2; el tapador no baja con la banda en marcha) viven en la llamada, porque son de esta máquina; la supervisión de tiempo vive en el objeto, porque es de toda válvula.
 
 ## Ejemplo en PLCSIM
 

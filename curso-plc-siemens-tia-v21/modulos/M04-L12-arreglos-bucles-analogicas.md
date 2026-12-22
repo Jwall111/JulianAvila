@@ -85,11 +85,26 @@ Fuente: S46, "NORM_X" y "SCALE_X". Detalles que muerden:
 
 - `SCALE_X` sin sufijo devuelve INT: tus litros se redondean. Escribe `SCALE_X_REAL(...)`.
 - En SCL estas instrucciones no generan EN/ENO automáticamente (S46). Si `MIN >= MAX`, ENO es 0 y el resultado no es confiable; valida los parámetros tú mismo.
-- NORM_X no limita: un valor crudo de 30000 da más de 1.0. Detecta el fuera de rango y limita.
+- NORM_X no limita: un valor crudo de 30000 da más de 1.0. Limita el resultado y detecta aparte la señal en falla.
 
 Ejemplo adaptado a la estación: el canal del nivel está en 4-20 mA (L03), cuyo rango nominal también es 0..27648 (0 = 4 mA, 27648 = 20 mA). Con un tanque de 200 L, un crudo de 13824 (12 mA) equivale a 100 L. El manual de procesamiento analógico del S7-1500 usa un ejemplo parecido: un tanque de 500 L medido con un rango bipolar de ±10 V (S49).
 
 ## `FC_ScaleAnalog`
+
+### ¿Desde dónde es falla?
+
+Un transmisor de 4-20 mA sano puede entregar un poco menos de 4 mA o un poco más de 20 mA. Si marcaras falla en cuanto el crudo sale de 0..27648, un tanque vacío que lee 3.98 mA pararía la máquina. La recomendación NAMUR NE 43 separa las dos cosas: la medición es válida entre 3.8 y 20.5 mA, y hay falla con 3.6 mA o menos y con 21 mA o más (O50). En el crudo de un canal 4-20 mA cada mA vale 27648 / 16 = 1728 cuentas:
+
+| Corriente | Cuenta | Crudo | Qué hace el bloque |
+|---|---|---|---|
+| 3.6 mA | (3.6 − 4) × 1728 | −691 | Este valor o menos: falla |
+| 4 mA | 0 | 0 | 0 % |
+| 20 mA | 16 × 1728 | 27648 | 100 % |
+| 21 mA | 17 × 1728 | 29376 | Este valor o más: falla |
+
+Entre el límite nominal y el de falla, el nivel se limita a 0 % o 100 % sin parar la máquina. Los límites son parámetros porque dependen de la señal: en 0-20 mA y 0-10 V el cero no permite distinguir un cable roto por abajo. Si tu transmisor documenta otros valores de falla, usa los suyos.
+
+### Interfaz y código
 
 Función sin memoria: mismas entradas, mismo resultado. Devuelve el valor escalado como valor de función (en SCL, el valor de función se llama igual que la FC, S46 "Calling functions"; S45 "Block declaration and return value").
 
@@ -97,6 +112,7 @@ Función sin memoria: mismas entradas, mismo resultado. Devuelve el valor escala
 |---|---|---|
 | Input | `rawValue` | Int |
 | Input | `rawMin`, `rawMax` | Int |
+| Input | `rawFaultLow`, `rawFaultHigh` | Int |
 | Input | `engMin`, `engMax` | Real |
 | Output | `outOfRange` | Bool |
 | Temp | `tempNorm` | Real |
@@ -114,7 +130,8 @@ REGION Validacion de parametros
 END_REGION
 
 REGION Escalamiento
-  #outOfRange := (#rawValue < #rawMin) OR (#rawValue > #rawMax);
+  // Falla solo en la zona de falla de la senal, no al salir del rango nominal
+  #outOfRange := (#rawValue <= #rawFaultLow) OR (#rawValue >= #rawFaultHigh);
 
   #tempNorm := NORM_X(MIN := #rawMin, VALUE := #rawValue, MAX := #rawMax);
   #tempNorm := LIMIT(MN := 0.0, IN := #tempNorm, MX := 1.0);
@@ -151,6 +168,8 @@ REGION Escalamiento y falla de senal
   #tempLiters := "FC_ScaleAnalog"(rawValue := #rawValue,
                                   rawMin := #tank.par.rawMin,
                                   rawMax := #tank.par.rawMax,
+                                  rawFaultLow := #tank.par.rawFaultLow,
+                                  rawFaultHigh := #tank.par.rawFaultHigh,
                                   engMin := 0.0,
                                   engMax := #tank.par.capacityLiters,
                                   outOfRange => #tempOutOfRange);
@@ -234,7 +253,9 @@ Notas de diseño:
 | 26000 | ≈188.1 | ≈94 % | `high` = 1 |
 | 27648 | 200.0 | 100 % | `high` = 1 |
 | 30000 | 200.0 (limitado) | 100 % | `flt.sensorRange` = 1, `sts.fault` = 1 |
-| −100 | 0.0 (limitado) | 0 % | `flt.sensorRange` = 1 |
+| 28000 | 200.0 (limitado) | 100 % | `high` = 1, sin falla (≈20.2 mA) |
+| −100 | 0.0 (limitado) | 0 % | `low` = 1, sin falla (≈3.94 mA) |
+| −1000 | 0.0 (limitado) | 0 % | `low` = 1, `flt.sensorRange` = 1, `sts.fault` = 1 (≈3.42 mA) |
 
 4. **Qué observar:** al saltar de 0 a 13824, `levelLiters` no salta: sube en escalones durante aproximadamente 1 s (10 muestras de 100 ms). Con 30000 la falla queda enclavada aunque regreses a 13824; se borra con un pulso en `"DB_Hmi".tank.cmd.reset`.
 5. Baja lentamente de 60 % a 40 % y sube de nuevo: `low` y `high` no cambian en la zona intermedia; prueba alrededor de 90 % para ver la histéresis de 2 %.
@@ -246,7 +267,8 @@ Entregable que hace crecer `EstacionLlenado`:
 1. Crea `FC_ScaleAnalog` y `FB_Tank` como en la lección, con encabezado de bloque (versión 0.1.0).
 2. Integra el tanque a la secuencia de `FB_Station`:
    - `"DB_Hmi".tank.sts.fault` se suma a `tempFaultCond` (falla de sensor → FAULT).
-   - La transición POSITION → FILL exige además `NOT "DB_Hmi".tank.sts.low` (sin nivel no se llena; la estación espera en POSITION).
+   - En la región "Salidas por estado" agrega `"DB_Hmi".tank.cmd.reset := #statResetReq;`, igual que los otros tres objetos. Sin esa línea la falla del sensor queda enclavada y ningún reset saca a la estación de FAULT.
+   - La transición POSITION → FILL exige además `NOT "DB_Hmi".tank.sts.low`: sin nivel no se llena y la estación espera en POSITION. Agrega la condición solo a la rama que lleva a FILL; el paro y la botella retirada (L10) van antes en el IF y así siguen funcionando durante la espera.
    - Actualiza la tabla de salidas y el diagrama de `docs/maquina-de-estados.md`.
 3. **Historial de las últimas botellas.**
    - Crea el UDT `typeBottleRecord`: `bottleNo` (DInt), `fillTimeActual` (Time), `tankLevelLiters` (Real).
@@ -266,7 +288,7 @@ Entregable que hace crecer `EstacionLlenado`:
    (`tempI` es una Temp DInt nueva de `FB_Station`.) Recorrer hacia atrás evita sobrescribir un registro antes de copiarlo.
 4. Prueba en PLCSIM: tres ciclos de botella y verifica que `records[0]` es la última y `records[2]` la primera.
 
-Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de sensor lleva la estación a FAULT; con nivel bajo la estación espera en POSITION; el historial conserva las 10 últimas botellas en orden.
+Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de sensor lleva la estación a FAULT y, con la señal ya normal, un reset la saca; con nivel bajo la estación espera en POSITION y el paro la lleva a IDLE; el historial conserva las 10 últimas botellas en orden.
 
 ## Errores comunes
 
@@ -280,6 +302,7 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 | `SCALE_X` sin `_REAL` | Litros redondeados a entero | `SCALE_X_REAL` |
 | Confundir rango crudo con unidades | `levelLiters` en "27648 litros" | Parámetros `rawMin/rawMax` y `engMin/engMax` explícitos |
 | División entre cero (`capacityLiters` = 0, `rawMax` = `rawMin`) | Resultado inválido | Validar antes de dividir |
+| Marcar falla apenas la señal sale del rango nominal | Paros falsos con el tanque vacío o lleno | Límites de falla aparte (`rawFaultLow`, `rawFaultHigh`) |
 | Sin detección de fuera de rango | Un cable roto se lee como "tanque vacío" | `outOfRange` → falla enclavada |
 | Promediar ciclos de scan consecutivos | Filtro inútil | Muestrear a tiempo fijo |
 
@@ -291,7 +314,7 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 | 2 | `rawMin`/`rawMax` según la tabla de representación del módulo, no "a ojo" |
 | 3 | Unidades de ingeniería y su rango en parámetros, con comentario |
 | 4 | Escalamiento con NORM_X + `SCALE_X_REAL` en un bloque reutilizable |
-| 5 | Detección de fuera de rango → falla enclavada con reset |
+| 5 | Límites de falla de señal separados del rango nominal → falla enclavada, con un reset que sí le llega al bloque |
 | 6 | Resultado limitado al rango válido |
 | 7 | Filtro (promedio o similar) con tiempo de muestreo definido |
 | 8 | Alarmas de límite con histéresis |
@@ -303,7 +326,7 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 - Arreglos con índice desde 0 hasta una constante; en DB globales la constante tiene que ser global.
 - FOR para recorrer datos de tamaño conocido; nunca esperar procesos dentro de un bucle.
 - 0..27648 (rangos unipolares) y −27648..27648 (bipolares) son los rangos nominales de los módulos analógicos S7-1500 (y del G2); NORM_X normaliza y `SCALE_X_REAL` escala.
-- Un bloque de escalamiento reutilizable, con validación de parámetros y detección de fuera de rango, vale más que una fórmula "que quedaba".
+- Un bloque de escalamiento reutilizable, con validación de parámetros y límites de falla de señal, vale más que una fórmula "que quedaba".
 - Buffer circular y muestreo a tiempo fijo para filtrar sin castigar el ciclo.
 
 ## Quiz
@@ -323,7 +346,7 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 2. NORM_X convierte el valor crudo a un real entre 0.0 y 1.0 según MIN y MAX; SCALE_X lo lleva al rango de ingeniería. `SCALE_X` sin sufijo devuelve INT por defecto, así que los litros se redondean; hay que usar `SCALE_X_REAL` (S46).
 3. Todo el bucle se ejecuta dentro de un solo ciclo y la imagen de proceso de entradas no se actualiza hasta el siguiente ciclo, así que la condición nunca cambia. El tiempo de ciclo crece hasta disparar la vigilancia de tiempo de ciclo (S09, 2.14; L02).
 4. Con `FOR #tempI := "HISTORY_UPPER" TO 1 BY -1 DO` (S09, 3.10.8). Al desplazar hacia índices mayores, si avanzas hacia adelante copias `records[0]` sobre `records[1]` y luego ese mismo valor sobre `records[2]`, y así sucesivamente; hacia atrás cada registro se copia antes de ser sobrescrito.
-5. Un valor por debajo del rango nominal: subrango (de −1 a −4864) o subdesbordamiento (−32768), según la tabla de representación de rangos unipolares (S49). `FC_ScaleAnalog` lo marca con `outOfRange` porque es menor que `rawMin`, y `FB_Tank` enclava `flt.sensorRange`, lo que en la estación lleva a FAULT. Los valores exactos de diagnóstico de 4-20 mA dependen del módulo; consulta su tabla de representación.
+5. Un valor por debajo del rango nominal: subrango (de −1 a −4864) o subdesbordamiento (−32768), según la tabla de representación de rangos unipolares (S49). `FC_ScaleAnalog` lo marca con `outOfRange` si llega a `rawFaultLow` (−691, 3.6 mA) o menos, y `FB_Tank` enclava `flt.sensorRange`, lo que en la estación lleva a FAULT. Los valores exactos de diagnóstico de 4-20 mA dependen del módulo; consulta su tabla de representación.
 
 </details>
 
@@ -346,6 +369,8 @@ Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21" significa que 
 | NORM_X y SCALE_X: fórmulas, tipo por defecto (REAL / INT), sufijo de tipo, sin EN/ENO automático en SCL | Verificado en V21 | S46 |
 | Valor de función con el mismo nombre de la FC; llamada en expresión | Verificado en V21 | S46 ("Calling functions"); S45 |
 | Representación analógica S7-1500: 16 bits con signo; unipolar 0..27648, sobrerrango 27649..32511, desbordamiento 32767, subrango −1..−4864, subdesbordamiento −32768; bipolar ±27648; ejemplo de escalamiento con tanque de 500 L | Verificado en la colección de manuales S7-1500/ET 200MP V21 | S49 |
+| Límites de falla de señal: medición válida 3.8-20.5 mA, falla ≤ 3.6 mA y ≥ 21 mA (NAMUR NE 43, edición 2003) | Verificado en documentación de Beckhoff; la norma se revisó en 2021 y ese texto no se leyó | O50 |
+| Crudos −691 y 29376 | Cálculo del curso con la escala de 1728 cuentas por mA | S49 |
 | Número de artículo del módulo AI del S7-1500 | No se fija aquí: lo define L03 | — |
 | G2: 1214C sin entradas analógicas; SM 1231 AI 8 6ES7231-4HF50-0XB0; mismos rangos; normalizar y luego escalar (recuadro) | Verificado en manual G2 (colección V20) | S47; S31 |
 | Pestaña "User constants" de una tabla de tags para constantes globales | Verificado en V21 | S45 |
@@ -367,3 +392,4 @@ Tu entorno es TIA Portal V21 con CPU S7-1500. "Verificado en V21" significa que 
 | H07 | Hegamurl | TIA Portal: IF THEN ELSE ELSIF in SCL | https://www.youtube.com/watch?v=kc4BmLucoXw |
 | H22 | Hegamurl | TIA Portal: Analog Processing / NORM_X and SCALE_X | https://www.youtube.com/watch?v=bSKgQRJbZ6g |
 | B01 | Liam Bee (Packt) | PLC and HMI Development with Siemens TIA Portal (V17, 2022) | Libro del alumno (PDF local) |
+| O50 | Beckhoff Automation | NAMUR basic information (límites de NE 43) | https://infosys.beckhoff.com/english.php?content=..%2Fcontent%2F1033%2Fioanalogmanual%2F3904850187.html |

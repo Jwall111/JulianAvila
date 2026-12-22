@@ -523,6 +523,20 @@ en L12)</p>
 </tr>
 <tr>
 <td>par</td>
+<td><code>rawFaultLow</code></td>
+<td>Int</td>
+<td>-691</td>
+<td>En este valor o menos hay falla de señal: 3.6 mA (L12)</td>
+</tr>
+<tr>
+<td>par</td>
+<td><code>rawFaultHigh</code></td>
+<td>Int</td>
+<td>29376</td>
+<td>En este valor o más hay falla de señal: 21 mA (L12)</td>
+</tr>
+<tr>
+<td>par</td>
 <td><code>capacityLiters</code></td>
 <td>Real</td>
 <td>200.0</td>
@@ -554,7 +568,7 @@ en L12)</p>
 <td><code>sensorRange</code></td>
 <td>Bool</td>
 <td></td>
-<td>Señal fuera del rango nominal (cable roto o sobrerrango)</td>
+<td>Señal en zona de falla (cable roto o transmisor dañado)</td>
 </tr>
 </tbody>
 </table></div>
@@ -680,11 +694,12 @@ Output <code>extendOut</code>; Static <code>statExtendReq</code>,
 </tr>
 <tr>
 <td>2</td>
-<td><code>statExtendReq</code> AND NOT <code>atExtended</code></td>
+<td><code>statExtendReq</code> AND <code>interlockOk</code> AND NOT
+<code>atExtended</code></td>
 <td><code>instExtendTimer</code> (PT :=
 <code>cyl.par.moveTimeout</code>); Q → S
 <code>cyl.flt.extendTimeout</code></td>
-<td></td>
+<td>Sin permiso no hay movimiento que supervisar</td>
 </tr>
 <tr>
 <td>3</td>
@@ -702,10 +717,14 @@ Output <code>extendOut</code>; Static <code>statExtendReq</code>,
 </tr>
 <tr>
 <td>5</td>
-<td><code>cyl.cmd.reset</code></td>
-<td>R de los tres <code>flt</code> (se vuelven a activar si la causa
-sigue)</td>
-<td></td>
+<td><code>cyl.cmd.reset</code> AND NOT la causa de cada falla: NOT
+<code>instExtendTimer.Q</code>; NOT <code>instRetractTimer.Q</code>; NOT
+(<code>atRetracted</code> AND <code>atExtended</code>)</td>
+<td>R de <code>extendTimeout</code>, <code>retractTimeout</code> y
+<code>sensorConflict</code>, una rama por falla</td>
+<td>Regla 3: con la causa presente la falla no se borra ni un ciclo. Si
+se borrara, <code>FB_Station</code> vería la máquina sana, pasaría a
+IDLE y volvería a FAULT</td>
 </tr>
 <tr>
 <td>6</td>
@@ -746,11 +765,12 @@ pulso. Así el objeto no necesita entrada de paro: quitar el pedido,
 perder <code>permit</code> o una falla lo detienen. Agrega además la
 falla <code>jam</code>: si <code>runOut</code> está activo y
 <code>jamSensor</code> permanece en 1 más de
-<code>conv.par.jamTime</code>, enclava <code>conv.flt.jam</code>. En la
-estación, <code>jamSensor</code> es <code>"bottleAtExit"</code>: una
-botella que no se retira de la salida detiene la banda. Esto
-<strong>sustituye</strong> la supervisión de atasco que L05 puso en
-<code>FB_Station</code> (<code>statJam</code>,
+<code>conv.par.jamTime</code>, enclava <code>conv.flt.jam</code>;
+<code>conv.cmd.reset</code> la borra solo con <code>jamSensor</code> en
+0 (la botella ya se retiró). En la estación, <code>jamSensor</code> es
+<code>"bottleAtExit"</code>: una botella que no se retira de la salida
+detiene la banda. Esto <strong>sustituye</strong> la supervisión de
+atasco que L05 puso en <code>FB_Station</code> (<code>statJam</code>,
 <code>instJamTimer</code>, B2 ocupado 10 s con la banda en marcha):
 borra esas dos Static y sus redes. ¿Por qué cambia el sensor? Desde L10
 la secuencia detiene la banda con la botella en B2 a propósito, y el
@@ -789,15 +809,16 @@ Llamadas desde <code>FB_Station</code>:</p>
 <td><code>instCapper</code></td>
 <td><code>atRetracted := "capperUp"</code>,
 <code>atExtended := "capperDown"</code>,
-<code>interlockOk := "eStopOk"</code></td>
+<code>interlockOk := "eStopOk" AND NOT "conveyorRun"</code></td>
 <td><code>"DB_Hmi".capper</code></td>
 <td><code>"capperExtend"</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>El interbloqueo de la válvula (solo abre con botella en B2) vive en
-la llamada, porque es de esta máquina; la supervisión de tiempo vive en
-el objeto, porque es de toda válvula.</p>
+<p>Los interbloqueos (la válvula solo abre con botella en B2; el tapador
+no baja con la banda en marcha) viven en la llamada, porque son de esta
+máquina; la supervisión de tiempo vive en el objeto, porque es de toda
+válvula.</p>
 <h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
 <p>Objetivo: operar dos válvulas independientes usando solo su
 estructura.</p>

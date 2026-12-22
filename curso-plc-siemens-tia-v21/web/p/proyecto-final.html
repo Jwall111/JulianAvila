@@ -11,14 +11,14 @@ repositorio de GitHub que un reclutador pueda revisar en 5 minutos.</p>
 <h2 id="la-máquina">La máquina</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Parte</th>
 <th>Qué lleva</th>
 <th>Dónde se aprende</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Discretas</td>
 <td>Banda (<code>conveyorRun</code>), stopper
 (<code>stopperExtend</code>), sensores de presencia
@@ -29,13 +29,13 @@ repositorio de GitHub que un reclutador pueda revisar en 5 minutos.</p>
 selector <code>autoSel</code>, <code>eStopOk</code></td>
 <td>L03, L04</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Analógica</td>
 <td>Nivel del tanque <code>tankLevelRaw</code>, escalado en SCL; tiempo
 o volumen de llenado por receta</td>
 <td>L12</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Estructura</td>
 <td><code>FB_Station</code> coordina <code>FB_Conveyor</code>,
 <code>FB_Valve</code>, <code>FB_Cylinder</code> (tapadora y stopper) y
@@ -44,25 +44,25 @@ o volumen de llenado por receta</td>
 <code>typeTank</code></td>
 <td>L07-L09</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Secuencia</td>
 <td>Máquina de estados: IDLE 0, WAIT_BOTTLE 10, POSITION 20, FILL 30,
 CAP 40, RELEASE 50, MANUAL 800, FAULT 900</td>
 <td>L10</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>HMI</td>
 <td>WinCC Unified: pantallas Principal, Manual, Recetas, Alarmas y
 Diagnóstico; faceplates ligados a UDT; alarmas con clases</td>
 <td>L17-L19</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Red</td>
 <td>E/S en ET 200SP (<code>IO_Estacion</code>) por PROFINET; supervisor
 de línea (<code>PLC_Supervisor</code>) por I-device</td>
 <td>L20, L21</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Diagnóstico</td>
 <td>OB de error, buffer de diagnóstico, OB 86 y alarmas por falla de
 módulo o estación</td>
@@ -87,48 +87,48 @@ confirmado en V21, y PLCSIM Advanced no simula PROFINET IO ni I-device
 estación lección por lección</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Semana</th>
 <th>Lecciones</th>
 <th>Lo que agregas al proyecto <code>EstacionLlenado</code></th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>1</td>
 <td>L01-L03</td>
 <td>Proyecto con la CPU en PLCSIM, <code>ENTORNO.md</code>, hardware y
 tabla de tags desde la lista de E/S</td>
 </tr>
-<tr class="even">
+<tr>
 <td>2</td>
 <td>L04-L06</td>
 <td>Arranque y paro de la banda, conteo de botellas,
 <code>FB_Station</code> con supervisión de atasco y temporizadores,
 revisión de Ladder mantenible</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>3</td>
 <td>L07-L10</td>
 <td>FB y FC con interfaces limpias, DB de instancia y globales, UDT de
 los objetos estándar, máquina de estados con modos</td>
 </tr>
-<tr class="even">
+<tr>
 <td>4</td>
 <td>L11-L16</td>
 <td>Lógica en SCL, escalado analógico y recetas, primeros casos de
 prueba P-xx con secuencias de PLCSIM, Trace y diagnóstico de fallas</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>5</td>
 <td>L17-L21</td>
 <td>HMI Unified con faceplates y alarmas, ET 200SP por PROFINET, enlace
 con el supervisor</td>
 </tr>
-<tr class="even">
+<tr>
 <td>6</td>
 <td>L22-L25</td>
-<td>Especificación funcional, matriz de pruebas T01-T17, repositorio en
+<td>Especificación funcional, matriz de pruebas T01-T19, repositorio en
 GitHub, video y bitácora de IA</td>
 </tr>
 </tbody>
@@ -136,71 +136,71 @@ GitHub, video y bitácora de IA</td>
 <h2 id="entregables-del-repositorio">Entregables del repositorio</h2>
 <div class="scroll"><table>
 <thead>
-<tr class="header">
+<tr>
 <th>Entregable</th>
 <th>Contenido</th>
 <th>Lección</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>README</td>
 <td>Qué hace la máquina, versiones exactas de TIA y PLCSIM, cómo
 reproducir la simulación, capturas y enlace al video</td>
 <td>L23</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Especificación funcional</td>
 <td>Alcance, E/S, modos, secuencia, interbloqueos, fallas, interfaces y
 limitaciones</td>
 <td>L22</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Diagrama de arquitectura</td>
 <td>Bloques (OB, FB, FC, DB, UDT) y flujo de datos
 PLC-HMI-supervisor</td>
 <td>L22</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Lista de E/S</td>
 <td>Tag, dirección, tipo, descripción y estado eléctrico normal</td>
 <td>L03</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Máquina de estados</td>
 <td>Diagrama y tabla de transiciones y salidas por estado</td>
 <td>L10, L22</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Pruebas en PLCSIM</td>
-<td>Matriz T01-T17 con criterio de aceptación, resultado y evidencia;
+<td>Matriz T01-T19 con criterio de aceptación, resultado y evidencia;
 los casos P-xx de L14-L19 se renumeran con la tabla de L22</td>
 <td>L22</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Catálogo de alarmas</td>
 <td><code>docs/alarmas.md</code> con texto, clase y acción del
 operador</td>
 <td>L19</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Manual de operador HMI</td>
 <td>Pantallas, modos, alarmas y qué hacer ante cada una</td>
 <td>L17-L19</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Código fuente</td>
 <td>Exportación SIMATIC SD de bloques y tipos y el <code>.zap21</code>
 del proyecto como respaldo</td>
 <td>L23</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Bitácora de IA</td>
 <td>Resultado del laboratorio de L25: qué se aceptó y qué se
 rechazó</td>
 <td>L25</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Video demo</td>
 <td>3-5 minutos: ciclo normal, falla y recuperación, alarmas en la
 HMI</td>

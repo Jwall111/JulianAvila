@@ -71,35 +71,38 @@ llenado, las llena por tiempo según receta, las tapa con un cilindro y las libe
 | Modo | Cómo se entra | Qué permite | Cómo se sale |
 |---|---|---|---|
 | Auto | autoSel = 1, sin fallas, startPb | Ciclo completo | stopPb, falla, autoSel = 0 |
-| Manual | autoSel = 0 en IDLE | Mover cada actuador desde la HMI con interbloqueos | autoSel = 1 |
+| Manual | autoSel = 0 en cualquier estado salvo FAULT | Mover cada actuador desde la HMI con interbloqueos | autoSel = 1 |
 | Falla | Cualquier condición de la sección 6 | Nada; salidas a estado seguro | resetPb con la causa eliminada |
 
 ## 4. Secuencia (FB_Station)
 (Diagrama mermaid de L10 + tabla de transiciones.)
 | Estado | Salidas activas | Condición de transición | Siguiente | Tiempo máximo |
 |---|---|---|---|---|
-| IDLE | — | startPb y autoSel y sin fallas | WAIT_BOTTLE | — |
+| IDLE | — | startPb, autoSel, stopPb sin presionar y sin fallas | WAIT_BOTTLE | — |
 | WAIT_BOTTLE | conveyorRun, stopperExtend | bottleAtFill | POSITION | Sin tiempo máximo: esperar botella es operación normal (L10, L14 caso 2). El atasco lo vigila `FB_Conveyor` en la salida B3 (`par.jamTime`) |
-| POSITION | stopperExtend | botella estable __ ms | FILL | — |
-| FILL | stopperExtend, fillValveOpen | tiempo de receta cumplido | CAP | — |
-| CAP | stopperExtend, capperExtend | capperDown y luego capperUp | RELEASE | __ s |
-| RELEASE | conveyorRun | bottleAtExit | WAIT_BOTTLE o IDLE | __ s |
+| POSITION | stopperExtend | botella estable __ ms y nivel suficiente | FILL (botella retirada: WAIT_BOTTLE; paro: IDLE) | Sin tiempo máximo: con nivel bajo espera aquí (L12) |
+| FILL | stopperExtend, fillValveOpen | tiempo de receta cumplido | CAP (botella retirada: FAULT) | — |
+| CAP | stopperExtend, capperExtend | capperDown y luego capperUp | RELEASE (botella retirada: FAULT) | __ s |
+| RELEASE | conveyorRun | bottleAtExit | WAIT_BOTTLE (con paro pedido, de ahí a IDLE) | __ s |
 | FAULT | lampFault | resetPb y causa eliminada | IDLE | — |
 
 ## 5. Interbloqueos y estado seguro
 - fillValveOpen solo con bottleAtFill = 1 y stopperExtend = 1.
 - capperExtend nunca con conveyorRun = 1.
 - Estado seguro: conveyorRun, fillValveOpen y capperExtend en 0; stopperExtend ___ (decide y justifica).
-- stopPb = 0 (NC: botón presionado o cable roto) lleva a paro controlado.
+- stopPb = 0 (NC: botón presionado o cable roto) lleva a paro controlado: termina la
+  botella en curso y queda en IDLE. Solo eStopOk = 0 o una falla cortan el llenado.
 
 ## 6. Fallas y alarmas
 | Código | Condición | Clase | Reacción | Acción del operador |
 |---|---|---|---|---|
-| 1 | Sin botella en B2 después de __ s en WAIT_BOTTLE | Falla | FAULT | Revisar banda y sensor B2 |
+| 1 | Botella en B3 más de __ s con la banda en marcha | Falla | FAULT | Retirar la botella y revisar B3 |
 | 2 | Cilindro no llega a capperDown en __ s | Falla | FAULT | Revisar aire y B5 |
-| 3 | Nivel de tanque bajo | Advertencia | No inicia ciclo nuevo | Rellenar tanque |
+| 3 | Nivel de tanque bajo | Advertencia | No llena: espera en POSITION | Rellenar tanque |
 | 4 | Falla de estación IO_Estacion (DB_Diag.ioStationOk = 0) | Falla | FAULT | Revisar red y alimentación |
 | 5 | Enlace con supervisor caído (instLineLink.linkOk = 0) | Advertencia | Termina ciclo y queda en IDLE | Revisar supervisor |
+| 6 | Botella retirada en FILL o CAP | Falla | FAULT | Retirar la botella incompleta y revisar B2 |
+| 7 | Señal de nivel en zona de falla | Falla | FAULT | Revisar LT1 y su cableado |
 
 ## 7. Interfaces
 - HMI (HMI_Estacion, Unified Comfort Panel): DB_Hmi (comandos y estados), DB_Recipe.
@@ -146,13 +149,13 @@ Dos datos de la red que la especificación debe reflejar: la CPU 1511-1 PN tiene
 
 ## Criterios de aceptación y matriz de pruebas
 
-Un **criterio de aceptación** es una condición observable que decide si la prueba pasa: "la válvula se cierra" no lo es; "`fillValveOpen` pasa a 0 en el mismo ciclo en que `stopPb` = 0, visible en el Trace" sí lo es. Cada caso tiene precondición, estímulo, resultado esperado, criterio y evidencia.
+Un **criterio de aceptación** es una condición observable que decide si la prueba pasa: "la válvula se cierra" no lo es; "`fillValveOpen` pasa a 0 en el mismo ciclo en que `eStopOk` = 0, visible en el Trace" sí lo es. Cada caso tiene precondición, estímulo, resultado esperado, criterio y evidencia.
 
 ## Plantilla: matriz de pruebas
 
 Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 
-> **De dónde vienen tus casos P-xx.** En L14-L19 fuiste creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs T01-T17; al copiarla, pasa cada P-xx a su T correspondiente y anota el ID anterior en la columna Evidencia para no perder el rastro. Si en L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T18 en adelante.
+> **De dónde vienen tus casos P-xx.** En L14-L19 fuiste creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs T01-T19; al copiarla, pasa cada P-xx a su T correspondiente y anota el ID anterior en la columna Evidencia para no perder el rastro. Si en L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T20 en adelante.
 >
 > | Caso de M05-M06 | Lección | Pasa a |
 > |---|---|---|
@@ -169,9 +172,9 @@ Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 |---|---|---|---|---|---|---|---|
 | T01 | Normal | IDLE, Auto, sin fallas, receta 1 | `startPb` pulso; secuencia de botellas | Ciclo completo | 5 botellas, `bottleCount` +5, sin alarmas | Trace + captura HMI | |
 | T02 | Normal | Ciclo en FILL | Esperar | Válvula abierta el tiempo de receta | Tiempo medido en Trace = receta ± 1 ciclo | Trace | |
-| T03 | Paro | Ciclo en FILL | `stopPb` = 0 | Paro controlado | `fillValveOpen` = 0 en el siguiente ciclo | Trace | |
-| T04 | Paro | Ciclo en CAP | `stopPb` = 0 | Cilindro a posición segura | Estado definido en especificación 5 | Trace | |
-| T05 | Seguridad simulada | Ciclo en marcha | `eStopOk` = 0 | Todas las salidas a 0 | Salidas = 0 en el mismo ciclo | Tabla de observación | |
+| T03 | Paro | Ciclo en FILL | `stopPb` = 0 | Paro a fin de ciclo (L10) | Termina la botella, `bottleCount` +1 y estado IDLE; no toma otra | Trace | |
+| T04 | Paro | Ciclo en CAP | `stopPb` = 0 | Paro a fin de ciclo | El tapador completa la carrera, sale la botella y queda en IDLE | Trace | |
+| T05 | Seguridad simulada | Ciclo en marcha | `eStopOk` = 0 | Estado seguro | `conveyorRun`, `fillValveOpen` y `capperExtend` = 0 en el mismo ciclo; `stopperExtend` y `lampFault` = 1 | Tabla de observación | |
 | T06 | Falla | WAIT_BOTTLE con botella en la salida | No retirar la botella: `bottleAtExit` = 1 con la banda en marcha | A01 atasco en la salida (`conveyor.flt.jam`) | FAULT a los 10 s (`jamTime`) ± 0.1 s | Buffer/alarma HMI | |
 | T07 | Falla | CAP | `capperDown` nunca llega | Alarma de cilindro | FAULT a los __ s | Alarma HMI | |
 | T08 | Falla de sensor | Cualquiera | `stopPb` = 0 permanente (cable roto) | No arranca | `startPb` no tiene efecto | Captura | |
@@ -179,11 +182,13 @@ Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 | T10 | Reset inválido | FAULT con causa activa | `resetPb` | Sigue en FAULT | Estado = 900 | Captura | |
 | T11 | Manual | IDLE, `autoSel` = 0 | Comandos desde HMI | Actuadores se mueven con interbloqueos | `capperExtend` bloqueado con banda en marcha | Captura HMI | |
 | T12 | Cambio de modo | Ciclo en FILL | `autoSel` = 0 | Comportamiento definido | Según especificación 3 | Trace | |
-| T13 | Arranque | Instancia de PLCSIM apagada a mitad de ciclo | Encender y RUN | Arranque seguro | Estado inicial IDLE, salidas = 0 | Buffer + captura | |
+| T13 | Arranque | Instancia de PLCSIM apagada a mitad de ciclo | Encender y RUN | Arranque seguro | Estado inicial IDLE; solo `stopperExtend` = 1, las demás salidas en 0 | Buffer + captura | |
 | T14 | Red | Ciclo en marcha | Evento de PLCSIM "Rack or station failure (OB 86)" sobre `IO_Estacion` (L20) | FAULT | `DB_Diag.ioStationOk` = 0 y alarma | Buffer de diagnóstico | |
 | T15 | Supervisor | Enlace vivo | Detener heartbeat | Advertencia, no inicia ciclo nuevo | `linkOk` = 0 a los 2 s | SIM table | |
-| T16 | Analógica | Tanque en nivel normal | `tankLevelRaw` a valor de nivel bajo | Advertencia | No inicia ciclo nuevo | Alarma HMI | |
+| T16 | Analógica | Auto, WAIT_BOTTLE, tanque en nivel normal | `tankLevelRaw` a valor de nivel bajo y llega una botella | Advertencia; no llena | Estado se queda en POSITION con `fillValveOpen` = 0; al subir el nivel, llena | Alarma HMI | |
 | T17 | Receta | IDLE | Cambiar receta en HMI | Nuevo tiempo de llenado | Medido en Trace | Trace | |
+| T18 | Falla | Ciclo en FILL | `bottleAtFill` = 0 | A07 botella retirada | `fillValveOpen` = 0 en el mismo ciclo, FAULT en el siguiente; `capperExtend` nunca pasa a 1 | Trace | |
+| T19 | Paro | POSITION en espera por nivel bajo | `stopPb` = 0 | Paro inmediato | Estado IDLE sin abrir la válvula | Trace | |
 
 Hegamurl muestra cómo armar una secuencia de inicialización para que cada prueba arranque del mismo estado (H10, 10:28-12:25): úsala al inicio de cada caso para que las pruebas sean repetibles.
 
@@ -244,7 +249,7 @@ Entregables en el repositorio del portafolio (los publicas en L23):
 ## Quiz
 
 1. Menciona cinco secciones de una especificación funcional.
-2. Reescribe como criterio de aceptación: "la válvula se cierra cuando se presiona paro".
+2. Reescribe como criterio de aceptación: "la válvula se cierra con el paro de emergencia".
 3. ¿Por qué incluir un caso de reset con la causa de falla todavía activa?
 4. ¿Qué debe decir la especificación sobre `eStopOk` y por qué?
 5. ¿Qué tres datos documentas en cada caso de prueba además del resultado?
@@ -256,7 +261,7 @@ Entregables en el repositorio del portafolio (los publicas en L23):
 <summary>Ver respuestas</summary>
 
 1. Alcance y exclusiones, lista de E/S, modos de operación, secuencia, interbloqueos y estado seguro, alarmas, interfaces y limitaciones (cualquiera cinco).
-2. Por ejemplo: "`fillValveOpen` pasa a 0 en el ciclo siguiente a `stopPb` = 0, verificado en el Trace". Debe ser observable y tener un límite.
+2. Por ejemplo: "`fillValveOpen` pasa a 0 en el mismo ciclo en que `eStopOk` = 0, verificado en el Trace". Debe ser observable y tener un límite.
 3. Porque un reset que regresa a IDLE con la falla presente permite rearrancar una máquina en condición insegura; la prueba demuestra que el reset depende de la causa.
 4. Que es una entrada estándar simulada y que una máquina real requiere tecnología de seguridad y evaluación de riesgos (decisión D8). Así nadie confunde la lógica estándar con una función de seguridad.
 5. Precondición, estímulo y criterio de aceptación, más la evidencia (archivo de Trace o captura).

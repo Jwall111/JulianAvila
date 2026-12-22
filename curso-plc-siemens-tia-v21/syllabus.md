@@ -1,6 +1,6 @@
 # Syllabus — PLC Siemens con TIA Portal V21: de Ladder básico a integrador
 
-Curso completo y práctico en español de México. Fase 1: planeación para aprobación. Ninguna lección está escrita todavía; cada ficha de abajo es un plan.
+Curso completo y práctico en español de México. Este es el plan con el que se escribieron las 26 lecciones (Fase 1); si una ficha no coincide con su lección, manda la lección.
 
 Las fuentes se citan por ID del inventario (`fuentes.md`). La terminología de TIA Portal se da en inglés entre paréntesis, como se usa en la industria en México, p. ej. "tabla de observación (Watch table)".
 

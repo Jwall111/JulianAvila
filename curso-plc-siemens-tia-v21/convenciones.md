@@ -124,7 +124,7 @@ Plan de IP de ejemplo: 192.168.0.1 `PLC_Estacion`, 192.168.0.2 `IO_Estacion`, 19
 - `DB_Diag`: además `ioFault`, `lastFaultLaddr`, `faultCount` (L16).
 - `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.faultActive`, `sts.bottleCount` (DInt, copia de `prodCounter`), `prodCounter` (L08); `conveyor`, `valveFill`, `capper`, `tank` (L09; el nivel está en `tank.sts.levelLiters`); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19).
 - `typeValve` usa `sts.isOpen` en L18 (alinear con L09).
-- Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13 en L14-L19; en el proyecto final (L22) se renumeran como T01-T17 con la tabla de equivalencias de L22.
+- Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13 en L14-L19; en el proyecto final (L22) se renumeran como T01-T19 con la tabla de equivalencias de L22.
 - Variable de estado en `FB_Station`: `#statState`; constantes de estado con los nombres de la tabla de estados (p. ej. `#FAULT`).
 
 ## Nombres agregados en Fase 2 (lote L01-L06)
@@ -157,5 +157,7 @@ Nombres que usan las lecciones dentro de un solo ejemplo. No forman parte del pr
 | `FB_ValveScl`, `FC_DemoLang` | L11, L13 | Comparación de lenguajes |
 | `statOpenCount` (DInt), `instOpenEdge` (R_TRIG) | L13 | Static nuevas de `FB_Valve` 1.1: contador de aperturas para mantenimiento |
 | `LCurso` | L13 | Librería global del curso (prefijo L, máximo 8 caracteres) |
+| `statBottleLost` | L10 | Static de `FB_Station`: botella retirada en FILL o CAP; lleva a FAULT (alarma A07, L19) |
+| `rawFaultLow`, `rawFaultHigh` | L09, L12 | Parámetros de `typeTank`: límites de falla de la señal 4-20 mA (−691 y 29376) |
 | `instAlarmIoFault` | L19 | Instancia de alarma de falla de E/S |
 | `HMI_Clasico` (TP700 Comfort, IP 192.168.0.11) | L19A | Panel Comfort del puente |
