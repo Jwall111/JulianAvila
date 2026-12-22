@@ -106,3 +106,8 @@ Sigue pendiente:
 - Relectura completa de L01-L19A frase por frase (la revisión de hoy fue de coherencia, no de contenido).
 - Confirmar en tu V21 las rutas marcadas [ruta no verificada en V21] mientras estudias.
 - Git: el push ya funciona (2026-12-22).
+
+## Videos con guía de visionado (2026-12-22)
+
+- Cada video de cada lección trae ahora: para qué lo ves, nota de versión (V15/V16/V20, Comfort o Unified), en qué fijarte, un botón "Ver de mm:ss a mm:ss" (con un minuto de entrada antes del tema) o "Ver completo", y el índice del video con las partes que usa la lección marcadas.
+- Intento de completar los [minuto no verificado] con `youtube-transcript-api` 1.2.6: **YouTube bloquea la IP de la nube** (`IpBlocked: YouTube is blocking requests from your IP... most IPs from cloud providers are blocked by YouTube`), probado con H16 (9OmEf2rRYgw) y H01 (40wUdqGZ2rw). Los 11 videos sin minutos (H16-H26) siguen sin índice y la guía dice "velo completo". No se inventaron minutos.

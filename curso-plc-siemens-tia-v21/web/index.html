@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curso PLC con TIA Portal V21</title>
-<meta name="claude:search" content="Curso práctico en español de programación de PLC con TIA Portal V21, CPU S7-1500 y PLCSIM: 26 lecciones en 9 módulos, de Ladder a SCL, HMI WinCC Unified, PROFINET, proyecto final e IA en modo solo lectura. Cada lección se estudia en 7 pasos fijos (antes de empezar, ver, aprender, hacer en PLCSIM, practicar, comprobar y fuentes) con un plan de 6 semanas; se lee lección por lección, con enlaces a videos de YouTube en el minuto exacto, un índice lateral, marcas de lecciones terminadas y botones de anterior y siguiente. Parece un libro de texto técnico en línea o una plataforma de cursos.">
+<meta name="claude:search" content="Curso práctico en español de programación de PLC con TIA Portal V21, CPU S7-1500 y PLCSIM: 26 lecciones en 9 módulos, de Ladder a SCL, HMI WinCC Unified, PROFINET, proyecto final e IA en modo solo lectura. Cada lección se estudia en 7 pasos fijos (antes de empezar, ver, aprender, hacer en PLCSIM, practicar, comprobar y fuentes) con un plan de 6 semanas; se lee lección por lección, con guías de visionado para videos de YouTube, un índice lateral, marcas de lecciones terminadas y botones de anterior y siguiente. Parece un libro de texto técnico en línea o una plataforma de cursos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -85,15 +85,6 @@ article li{margin:4px 0}
 .vids{margin:20px 0 8px;padding:18px;background:var(--ink);color:var(--bg);border-radius:12px;max-width:78ch}
 .vids h2{margin:0 0 4px;font-size:19px;font-weight:600}
 .vids>p{margin:0 0 12px;font-size:14px;opacity:.75}
-.vid{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid #ffffff26}
-.vid .pl{display:grid;place-items:center;width:56px;height:40px;border-radius:9px;background:var(--or);text-decoration:none}
-.vid .pl::after{content:"";border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
-.vid a.tt{color:inherit;font-weight:600;text-decoration:none}.vid a.tt:hover{text-decoration:underline}
-.vid small{display:block;font-size:13px;opacity:.7}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chips a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:99px;background:#ffffff1a;color:inherit;text-decoration:none;font-size:14px}
-.chips a:hover{background:var(--or)}
-.chips b{font:500 13.5px "Geist Mono",monospace;color:#ffb48f}.chips a:hover b{color:#fff}
 .steps{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin:16px 0 0;max-width:78ch}
 @media(min-width:901px){.steps{flex-wrap:wrap;max-width:none}}
 .steps button{flex:none;display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -120,6 +111,24 @@ article li{margin:4px 0}
 .wk{margin:22px 0 0}
 .wk h3{margin:0;font-size:17px}.wk h3 span{color:var(--or2);font-family:"Geist Mono",monospace;font-weight:500;margin-right:8px}
 .wk p{margin:2px 0 6px;color:var(--mute);font-size:15px}
+.vid{padding:16px 0;border-top:1px solid #ffffff26}
+.vh{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.vh .pl{flex:none;display:grid;place-items:center;width:48px;height:34px;border-radius:8px;background:var(--or)}
+.vh .pl::after{content:"";border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.vh strong{display:block;line-height:1.3}.vh small{display:block;font-size:13px;opacity:.7}
+.vid p{margin:6px 0;font-size:15px;line-height:1.5}
+.lb{display:block;font:600 12.5px "Geist Mono",monospace;color:#ffb48f;margin-bottom:1px}
+.gorow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 4px}
+.gob{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--or);color:#fff;font-weight:600;text-decoration:none}
+.gob:hover{filter:brightness(1.1)}
+.alt{color:inherit;opacity:.8;font-size:14px}
+.vmap{margin-top:8px;background:#ffffff12;border-radius:8px;padding:8px 12px}
+.vmap summary{cursor:pointer;font-size:14px;min-height:32px;display:flex;align-items:center}
+.vmap ol{margin:6px 0 4px;padding-left:20px;font-size:14px}
+.vmap li{margin:4px 0}.vmap a{color:inherit;text-decoration:none}.vmap a:hover{text-decoration:underline}
+.vmap b{font:500 13px "Geist Mono",monospace;color:#ffb48f;margin-right:6px}
+.vmap li.hit a{font-weight:600}.vmap em{font-style:normal;font-size:12px;background:var(--or);color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px}
+.nomap{font-size:14px;opacity:.75}
 .load{padding:60px 0;color:var(--mute)}
 @media(max-width:900px){
  #menu{display:block}
@@ -146,7 +155,7 @@ article li{margin:4px 0}
 const MODS={M01:["Fundamentos y entorno","Instalación, ciclo de scan, hardware y tags"],M02:["Ladder bien hecho","Bits, timers, contadores y Ladder mantenible"],M03:["Programación estructurada","FC, FB, DB, UDT y máquinas de estado"],M04:["SCL","Sintaxis, arreglos, analógicas y librerías"],M05:["Pruebas y diagnóstico con PLCSIM","SIM tables, watch, trace y fallas"],M06:["HMI con WinCC","Unified, faceplates, alarmas y puente a Comfort"],M07:["PROFINET e integración","IP, GSDML, topología e I-device"],M08:["Proyecto final y portafolio","Estación de llenado y tapado, GitHub"],M09:["IA en automatización","MCP, Openness y Talk2Tia en solo lectura"]};
 const REFS=[["proyecto-final","Proyecto final","La estación completa: máquina, entregables y checklist de cierre"],["capitulo-extra","Capítulo extra: qué sigue","Puesta en marcha virtual, pruebas automáticas, OPC UA/MQTT e IA con disciplina"],["syllabus","Temario y skill tree","Perfil, árbol de competencias, arco y decisiones"],["convenciones","Convenciones","Nombres de tags, bloques, estados y plantilla"],["fuentes","Fuentes","Inventario de fuentes de la fase 1"],["progreso","Progreso del curso","Estado de cada lección y bitácora"]];
 const REVISED=new Set(["l20","l21","l22","l23","l24","l25"]);
-const STEPS=[["antes","Antes de empezar","Objetivo, prerrequisitos y por qué importa."],["ver","Ver","Los videos en el minuto marcado, antes de leer."],["aprender","Aprender","La teoría, con TIA Portal abierto."],["hacer","Hacer en PLCSIM","El ejemplo paso por paso; compara con el resultado esperado."],["practicar","Practicar","El entregable de la lección, para tu portafolio."],["comprobar","Comprobar","Errores comunes, puntos clave y quiz sin mirar."],["fuentes","Profundizar y fuentes","Material extra y de dónde sale cada dato."]];
+const STEPS=[["antes","Antes de empezar","Objetivo, prerrequisitos y por qué importa."],["ver","Ver","Los videos con su guía: para qué, desde dónde y en qué fijarte."],["aprender","Aprender","La teoría, con TIA Portal abierto."],["hacer","Hacer en PLCSIM","El ejemplo paso por paso; compara con el resultado esperado."],["practicar","Practicar","El entregable de la lección, para tu portafolio."],["comprobar","Comprobar","Errores comunes, puntos clave y quiz sin mirar."],["fuentes","Profundizar y fuentes","Material extra y de dónde sale cada dato."]];
 const WEEKS=[[["M01"],"Fundamentos y entorno","entorno verificado, ciclo de scan entendido y E/S de la estación en la tabla de tags."],[["M02"],"Ladder bien hecho","arranque, paro, timers y contadores de la banda en Ladder limpio y comentado."],[["M03"],"Programación estructurada","FB_Station con UDT, DB y máquina de estados funcionando en PLCSIM."],[["M04","M05"],"SCL, pruebas y diagnóstico","analógicas en SCL y la estación probada con SIM tables, trace y fallas simuladas."],[["M06","M07"],"HMI y PROFINET","HMI Unified con alarmas y la red PROFINET con un segundo PLC por I-device."],[["M08","M09"],"Proyecto final, portafolio e IA","proyecto documentado en GitHub y laboratorio de IA en solo lectura."]];
 const SEC={"Objetivo":"antes","Prerrequisitos":"antes","Por qué importa":"antes","Ejemplo en PLCSIM":"hacer","Práctica":"practicar","Errores comunes":"comprobar","Puntos clave":"comprobar","Quiz":"comprobar","Respuestas del quiz":"comprobar","Para profundizar":"fuentes","Estado de verificación":"fuentes","Fuentes":"fuentes"};
 let stepAt={};try{stepAt=JSON.parse(localStorage.getItem("plc-v21-step")||"{}")}catch(e){}
@@ -197,7 +206,7 @@ function home(){
  const total=L.length,n=L.filter(l=>done[l.id]).length;
  const next=L.find(l=>!done[l.id])||L[0];
   let h=`<section class="hero"><div><h1>De Ladder básico a integrador Siemens</h1>
- <p>Curso práctico con TIA Portal V21, CPU S7-1500 y S7-PLCSIM V21. Cada lección trae objetivo, videos de Hegamurl con el minuto exacto, ejemplo en PLCSIM, práctica, errores comunes, quiz y fuentes. Todo el curso construye una estación de llenado y tapado de botellas para tu portafolio.</p>
+ <p>Curso práctico con TIA Portal V21, CPU S7-1500 y S7-PLCSIM V21. Cada lección trae objetivo, videos de Hegamurl con guía de visionado, ejemplo en PLCSIM, práctica, errores comunes, quiz y fuentes. Todo el curso construye una estación de llenado y tapado de botellas para tu portafolio.</p>
  <div class="kpis"><div><strong>${total}</strong>lecciones</div><div><strong>9</strong>módulos</div><div><strong>${n}</strong>terminadas</div><div><strong>${L.reduce((a,l)=>a+(l.videos?.length||0),0)}</strong>videos</div></div>
  <a class="btn go" href="#${next.id}" style="display:inline-flex;align-items:center;text-decoration:none">${n?"Seguir con":"Empezar con"} ${next.code}</a></div>
  <div>${stationSVG()}</div></section>`;
@@ -228,8 +237,19 @@ function decorate(){
 }
 function vidsHTML(l){
  if(!l.videos||!l.videos.length)return"";
- const u=(v,t)=>esc(v.url+(t!=null?"&t="+t+"s":""));
- return `<section class="vids" aria-label="Videos de esta lección"><h2>Videos de esta lección</h2><p>Hegamurl en YouTube. Cada minuto abre el video justo en ese punto.</p>`+l.videos.map(v=>`<div class="vid"><a class="pl" href="${u(v)}" target="_blank" rel="noopener" aria-label="Ver ${esc(v.title)}"></a><div><a class="tt" href="${u(v)}" target="_blank" rel="noopener">${esc(v.title)}</a><small>${v.id}${v.unverified?" · minuto no verificado: velo completo":v.times.length?"":" · sin minuto marcado"}</small>${v.times.length?`<div class="chips">`+v.times.map(t=>`<a href="${u(v,t.s)}" target="_blank" rel="noopener"><b>${esc(t.t)}${t.to?"–"+esc(t.to):""}</b>${esc(t.note||"ir al minuto")}</a>`).join("")+`</div>`:""}</div></div>`).join("")+`</section>`;
+ const u=(v,t)=>esc(v.url+(t?"&t="+t+"s":""));
+ const mmss=x=>{x=Math.round(x);return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")};
+ const cited=v=>new Set(v.times.map(t=>t.t));
+ return `<section class="vids" aria-label="Videos de esta lección"><h2>Videos de esta lección</h2><p>Cada video trae para qué lo ves, desde dónde verlo y en qué fijarte. Se abren en YouTube.</p>`+l.videos.map(v=>{
+  const pl=v.plan||{mode:"full"},full=pl.mode==="full";
+  const go=full?`<a class="gob" href="${u(v)}" target="_blank" rel="noopener">Ver completo${v.dur?" ("+esc(v.dur)+")":""}</a>`:`<a class="gob" href="${u(v,pl.from)}" target="_blank" rel="noopener">Ver de ${mmss(pl.from)} a ${mmss(pl.to)}</a><a class="alt" href="${u(v)}" target="_blank" rel="noopener">o desde el inicio</a>`;
+  const c=cited(v);
+  const map=(v.map&&v.map.length)?`<details class="vmap"><summary>Índice del video (${v.map.length} partes)</summary><ol>`+v.map.map(x=>`<li class="${c.has(x.t)?"hit":""}"><a href="${u(v,x.s)}" target="_blank" rel="noopener"><b>${esc(x.t)}${x.to?"–"+esc(x.to):""}</b> ${esc(x.what)}</a>${c.has(x.t)?" <em>usado en esta lección</em>":""}</li>`).join("")+`</ol></details>`:`<p class="nomap">Sin índice por minutos: la transcripción de este video no se pudo leer, así que velo completo.</p>`;
+  return `<div class="vid"><div class="vh"><span class="pl" aria-hidden="true"></span><div><strong>${esc(v.title)}</strong><small>${v.id} · ${esc(v.dur||"")} · TIA ${esc(v.ver||"")}${v.year?" · "+esc(v.year):""}</small></div></div>
+  ${v.para?`<p><span class="lb">Para qué</span>${esc(v.para)}</p>`:""}
+  <p><span class="lb">Antes de darle play</span>${esc(v.vnote||"")}</p>
+  ${v.fijate?`<p><span class="lb">Fíjate en</span>${esc(v.fijate)}</p>`:""}
+  <div class="gorow">${go}</div>${map}</div>`}).join("")+`</section>`;
 }
 async function page(id){
  const i=L.findIndex(l=>l.id===id),ref=REFS.find(r=>r[0]===id);

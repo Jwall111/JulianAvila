@@ -24,14 +24,133 @@
 "note": ""
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "21:00",
+"ver": "V15",
+"year": "11-feb-2019",
+"map": [
+{
+"t": "03:24",
+"to": "",
+"s": 204,
+"what": "iniciar simulación"
+},
+{
+"t": "05:23",
+"to": "",
+"s": 323,
+"what": "cargar y RUN"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"what": "online y monitoreo"
+},
+{
+"t": "08:19",
+"to": "",
+"s": 499,
+"what": "vista expandida y proyecto de simulación"
+},
+{
+"t": "10:15",
+"to": "",
+"s": 615,
+"what": "SIM table \"load project tags\""
+},
+{
+"t": "14:59",
+"to": "",
+"s": 899,
+"what": "secuencias con condición de disparo"
+}
+],
+"topic": "",
+"why": [
+"Los nombres exactos de los diálogos de carga no se verificaron en V21 [ruta no verificada en V21]; Hegamurl muestra el flujo completo con S7-1500 en V15 (H02, 03:24 y 05:23) y en V20 (H09).",
+"H02 (V15, S7-1500), 03:24 y 05:23, y H09 (V20, S7-1500) para ver el flujo de simulación."
+],
+"plan": {
+"mode": "range",
+"from": 144,
+"to": 382
+},
+"para": "Ver el flujo completo de simular una S7-1500: iniciar PLCSIM, cargar el programa y poner la CPU en RUN, que es el paso 5-6 del ejemplo de esta lección.",
+"fijate": "Cómo pasa de \"Start simulation\" a la carga y al RUN. Los menús de V15 cambian en V21: sigue la secuencia, no la posición de los botones.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H09",
 "title": "TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)",
 "url": "https://www.youtube.com/watch?v=tG7XShPeHG8",
 "times": [],
-"unverified": false
+"unverified": false,
+"dur": "18:24",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "00:59",
+"to": "01:55",
+"s": 59,
+"what": "tres variantes de PLCSIM"
+},
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "licencia"
+},
+{
+"t": "03:51",
+"to": "04:49",
+"s": 231,
+"what": "PLCSIM Advanced para comunicación externa"
+},
+{
+"t": "06:45",
+"to": "08:38",
+"s": 405,
+"what": "desactivar comunicación externa al simular"
+},
+{
+"t": "09:35",
+"to": "",
+"s": 575,
+"what": "PLCSIM soft bus"
+},
+{
+"t": "10:30",
+"to": "",
+"s": 630,
+"what": "descarga solo por interfaz PLCSIM"
+},
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"what": "SIM tables"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "guardar workspace"
+}
+],
+"topic": "",
+"why": [
+"Los nombres exactos de los diálogos de carga no se verificaron en V21 [ruta no verificada en V21]; Hegamurl muestra el flujo completo con S7-1500 en V15 (H02, 03:24 y 05:23) y en V20 (H09).",
+"H02 (V15, S7-1500), 03:24 y 05:23, y H09 (V20, S7-1500) para ver el flujo de simulación."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver el mismo flujo de simulación en V20, la versión más cercana a tu V21, y conocer las tres variantes de PLCSIM antes de usarlo.",
+"fijate": "Qué variante usa (PLCSIM estándar), que se descarga solo por la interfaz PLCSIM y cómo guarda el workspace al final.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 },
 {
 "id": "H15",
@@ -51,14 +170,57 @@
 "note": "recuperar"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "6:54",
+"ver": "V16",
+"year": "~2020",
+"map": [
+{
+"t": "01:25",
+"to": "",
+"s": 85,
+"what": "archivar proyecto comprimido"
+},
+{
+"t": "04:10",
+"to": "",
+"s": 250,
+"what": "recuperar"
+}
+],
+"topic": "",
+"why": [
+"H15 \"Archive and Retrieve Projects\" (V16), 01:25 (archivar) y 04:10 (recuperar); en V21 la extensión es .zap21."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver cómo se archiva y recupera un proyecto, que es la práctica de esta lección (.zap21).",
+"fijate": "Las casillas del diálogo de archivo y en qué carpeta lo recupera. En V21 la extensión es .zap21, no .zap16.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H25",
 "title": "How to get SIEMENS TIA Portal V15..V20",
 "url": "https://www.youtube.com/watch?v=xE25v2Y2_t4",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "20:20",
+"ver": "V15-V20",
+"year": "2025",
+"map": [],
+"topic": "Enlaces a trials oficiales.",
+"why": [
+"H25 \"How to get SIEMENS TIA Portal V15..V20\" [minuto no verificado], solo como referencia de enlaces oficiales."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Solo como referencia de dónde Siemens publica versiones de prueba oficiales; tú ya tienes licencia completa.",
+"fijate": "Que los enlaces sean de siemens.com o SiePortal. No necesitas verlo para avanzar.",
+"vnote": "Está grabado en TIA Portal V15-V20, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -81,7 +243,59 @@
 "note": ""
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "13:26",
+"ver": "V15",
+"year": "~2019",
+"map": [
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "OB1 y ejecución cíclica automática"
+},
+{
+"t": "03:50",
+"to": "",
+"s": 230,
+"what": "SR flip-flop"
+},
+{
+"t": "08:32",
+"to": "09:29",
+"s": 512,
+"what": "sensor que manda 1 sin pieza y contacto NC"
+},
+{
+"t": "09:29",
+"to": "",
+"s": 569,
+"what": "rama OR en paralelo"
+},
+{
+"t": "10:25",
+"to": "",
+"s": 625,
+"what": "título de red"
+},
+{
+"t": "10:55",
+"to": "",
+"s": 655,
+"what": "asignación directa"
+}
+],
+"topic": "",
+"why": [
+"H01 \"PLC Programming (Beginner Intro)\" (V15), 02:54:"
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver OB1 ejecutándose solo, en ciclo, que es la idea central de esta lección.",
+"fijate": "Que nadie \"llama\" a OB1: el sistema operativo lo ejecuta en cada ciclo. Lo demás del video es Ladder básico que ya conoces.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H09",
@@ -95,7 +309,73 @@
 "note": ""
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "18:24",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "00:59",
+"to": "01:55",
+"s": 59,
+"what": "tres variantes de PLCSIM"
+},
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "licencia"
+},
+{
+"t": "03:51",
+"to": "04:49",
+"s": 231,
+"what": "PLCSIM Advanced para comunicación externa"
+},
+{
+"t": "06:45",
+"to": "08:38",
+"s": 405,
+"what": "desactivar comunicación externa al simular"
+},
+{
+"t": "09:35",
+"to": "",
+"s": 575,
+"what": "PLCSIM soft bus"
+},
+{
+"t": "10:30",
+"to": "",
+"s": 630,
+"what": "descarga solo por interfaz PLCSIM"
+},
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"what": "SIM tables"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "guardar workspace"
+}
+],
+"topic": "",
+"why": [
+"En PLCSIM, pon startPb = 1 y resetPb = 0 (puedes usar una SIM table; se formaliza en L14; Hegamurl la muestra con S7-1500 en H09, 15:21-16:17). - Esperado: lampRun = 0.",
+"H09 (V20, S7-1500), 15:21-16:17:"
+],
+"plan": {
+"mode": "range",
+"from": 630,
+"to": 1035
+},
+"para": "Aprender a usar SIM tables, que necesitas en el paso 3 del ejemplo (forzar startPb y resetPb).",
+"fijate": "Cómo agrega tags a la SIM table y cambia sus valores con la CPU en RUN.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 }
 ]
 },
@@ -118,7 +398,61 @@
 "note": "SIM table con tags del proyecto"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "21:00",
+"ver": "V15",
+"year": "11-feb-2019",
+"map": [
+{
+"t": "03:24",
+"to": "",
+"s": 204,
+"what": "iniciar simulación"
+},
+{
+"t": "05:23",
+"to": "",
+"s": 323,
+"what": "cargar y RUN"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"what": "online y monitoreo"
+},
+{
+"t": "08:19",
+"to": "",
+"s": 499,
+"what": "vista expandida y proyecto de simulación"
+},
+{
+"t": "10:15",
+"to": "",
+"s": 615,
+"what": "SIM table \"load project tags\""
+},
+{
+"t": "14:59",
+"to": "",
+"s": 899,
+"what": "secuencias con condición de disparo"
+}
+],
+"topic": "",
+"why": [
+"En PLCSIM, crea una SIM table y carga los tags del proyecto (Hegamurl lo muestra con S7-1500 en V15 en H02, 10:15, y en V20 en H09, 15:21-16:17).",
+"H02 (S7-1500), 10:15 (SIM table con tags del proyecto)."
+],
+"plan": {
+"mode": "range",
+"from": 499,
+"to": 899
+},
+"para": "Ver cómo una SIM table carga todos los tags del proyecto de golpe (\"load project tags\"), útil para probar tu tabla de tags.",
+"fijate": "El botón para cargar los tags del proyecto y cómo aparecen las entradas y salidas.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H03",
@@ -162,7 +496,66 @@
 "note": "nivel de protección; en las CPU actuales es otro esquema"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "11:06",
+"ver": "V15",
+"year": "~2018",
+"map": [
+{
+"t": "00:57",
+"to": "",
+"s": 57,
+"what": "agregar dispositivo"
+},
+{
+"t": "02:25",
+"to": "",
+"s": 145,
+"what": "CPU compacta \"C\" y \"PN\""
+},
+{
+"t": "03:21",
+"to": "",
+"s": 201,
+"what": "elegir firmware"
+},
+{
+"t": "06:10",
+"to": "",
+"s": 370,
+"what": "clock memory"
+},
+{
+"t": "06:38",
+"to": "07:07",
+"s": 398,
+"what": "direcciones E/S"
+},
+{
+"t": "08:59",
+"to": "",
+"s": 539,
+"what": "reasignar direcciones"
+},
+{
+"t": "09:56",
+"to": "",
+"s": 596,
+"what": "advertencia de nivel de protección"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl muestra el \"nivel de protección\" con una S7-1200 clásica en V15 (H03, 09:56); en las CPU actuales el esquema pasa por el asistente de seguridad, así que úsalo solo como idea general.",
+"H03 \"Hardware Configuration\" (V15, S7-1200 clásica), 02:25 (CPU compacta \"C\" y \"PN\"), 03:21 (elegir firmware), 06:10 (clock memory), 06:38-07:07 (direcciones de E/S), 08:59 (reasignar direcciones), 09:56 (nivel de protección; en las CPU actuales es otro esquema)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver la configuración de hardware paso a paso: agregar CPU, elegir firmware, marcas de ciclo y direcciones de E/S.",
+"fijate": "Dónde se ve y se cambia la dirección de cada módulo. Él usa una CPU compacta; tú usas una 1511-1 PN sin E/S integradas.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H04",
@@ -200,7 +593,53 @@
 "note": "accesibilidad desde HMI/OPC UA"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "12:23",
+"ver": "V15",
+"year": "~2018",
+"map": [
+{
+"t": "02:54",
+"to": "03:50",
+"s": 174,
+"what": "lista de E/S"
+},
+{
+"t": "06:40",
+"to": "",
+"s": 400,
+"what": "nueva tabla de tags"
+},
+{
+"t": "07:12",
+"to": "",
+"s": 432,
+"what": "tag con comentario"
+},
+{
+"t": "09:40",
+"to": "",
+"s": 580,
+"what": "importar desde Excel"
+},
+{
+"t": "11:07",
+"to": "",
+"s": 667,
+"what": "accesibilidad desde HMI/OPC UA"
+}
+],
+"topic": "",
+"why": [
+"H04 \"PLC Tags\" (V15), 02:54-03:50 (lista de E/S), 06:40 (nueva tabla de tags), 07:12 (tag con comentario), 09:40 (importar desde Excel), 11:07 (accesibilidad desde HMI/OPC UA)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver cómo se arma la tabla de tags a partir de una lista de E/S, que es el entregable de esta lección.",
+"fijate": "Cómo crea una tabla nueva, pone comentarios y la opción de importar desde Excel.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H09",
@@ -214,7 +653,72 @@
 "note": ""
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "18:24",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "00:59",
+"to": "01:55",
+"s": 59,
+"what": "tres variantes de PLCSIM"
+},
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "licencia"
+},
+{
+"t": "03:51",
+"to": "04:49",
+"s": 231,
+"what": "PLCSIM Advanced para comunicación externa"
+},
+{
+"t": "06:45",
+"to": "08:38",
+"s": 405,
+"what": "desactivar comunicación externa al simular"
+},
+{
+"t": "09:35",
+"to": "",
+"s": 575,
+"what": "PLCSIM soft bus"
+},
+{
+"t": "10:30",
+"to": "",
+"s": 630,
+"what": "descarga solo por interfaz PLCSIM"
+},
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"what": "SIM tables"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "guardar workspace"
+}
+],
+"topic": "",
+"why": [
+"En PLCSIM, crea una SIM table y carga los tags del proyecto (Hegamurl lo muestra con S7-1500 en V15 en H02, 10:15, y en V20 en H09, 15:21-16:17)."
+],
+"plan": {
+"mode": "range",
+"from": 630,
+"to": 1035
+},
+"para": "Repasar las SIM tables para probar tus tags nuevos en PLCSIM.",
+"fijate": "Cómo cambia el valor de una entrada y ve la salida responder.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 }
 ]
 },
@@ -255,7 +759,60 @@
 "note": "asignación directa"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "13:26",
+"ver": "V15",
+"year": "~2019",
+"map": [
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "OB1 y ejecución cíclica automática"
+},
+{
+"t": "03:50",
+"to": "",
+"s": 230,
+"what": "SR flip-flop"
+},
+{
+"t": "08:32",
+"to": "09:29",
+"s": 512,
+"what": "sensor que manda 1 sin pieza y contacto NC"
+},
+{
+"t": "09:29",
+"to": "",
+"s": 569,
+"what": "rama OR en paralelo"
+},
+{
+"t": "10:25",
+"to": "",
+"s": 625,
+"what": "título de red"
+},
+{
+"t": "10:55",
+"to": "",
+"s": 655,
+"what": "asignación directa"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl muestra el caso inverso con un sensor que manda 1 cuando no hay pieza (H01, 08:32-09:29): ahí el contacto que significa \"hay pieza\" es NC.",
+"H01 \"PLC Programming (Beginner Intro)\" (V15), 03:50 (flip-flop SR), 08:32-09:29 (sensor que manda 1 sin pieza y contacto NC), 09:29 (rama OR en paralelo), 10:55 (asignación directa)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver contactos NA/NC frente al sensor real, el flip-flop SR y la rama OR, que son los temas de esta lección.",
+"fijate": "El ejemplo del sensor que manda 1 sin pieza: es exactamente el error de NA/NC que la lección explica.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H12",
@@ -269,7 +826,61 @@
 "note": "la IA no consideró los paros NC"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "19:49",
+"ver": "V20 aprox.",
+"year": "2025-2026",
+"map": [
+{
+"t": "01:00",
+"to": "",
+"s": 60,
+"what": "PLCSIM enlazado a TIA"
+},
+{
+"t": "01:30",
+"to": "",
+"s": 90,
+"what": "lista de E/S como contexto"
+},
+{
+"t": "08:48",
+"to": "10:39",
+"s": 528,
+"what": "importar fuente SCL externa y generar bloques"
+},
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"what": "la IA no consideró paro y paro de emergencia como NC"
+},
+{
+"t": "17:03",
+"to": "",
+"s": 1023,
+"what": "condición de carrera detectada"
+},
+{
+"t": "17:34",
+"to": "",
+"s": 1054,
+"what": "\"no es un reemplazo completo\""
+}
+],
+"topic": "",
+"why": [
+"Hegamurl le pidió a una IA que generara el programa de una estación y la IA no consideró que el paro y el paro de emergencia estaban cableados NC (H12, 13:03) [fuente única].",
+"H12 \"FREE AI-Code Generation\", 13:03 (la IA no consideró los paros NC)."
+],
+"plan": {
+"mode": "range",
+"from": 528,
+"to": 1023
+},
+"para": "Ver un error real: una IA generó paro y paro de emergencia sin tratarlos como contactos NC.",
+"fijate": "Por qué ese error es peligroso y cómo se detecta leyendo el código, no confiando en él.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 }
 ]
 },
@@ -285,7 +896,22 @@
 "title": "TIA Portal: How to use Timers (TON, TOF, TP, TONR)",
 "url": "https://www.youtube.com/watch?v=9OmEf2rRYgw",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "15:32",
+"ver": "V15/V16",
+"year": "~2019",
+"map": [],
+"topic": "Temporizadores IEC.",
+"why": [
+"H16 \"How to use Timers (TON, TOF, TP, TONR)\" (V15/V16) [minuto no verificado]."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver los cuatro temporizadores IEC (TON, TOF, TP, TONR) funcionando antes de usarlos como multiinstancia.",
+"fijate": "Cómo se comporta Q y ET de cada uno con la entrada IN. No hay índice de minutos: velo completo.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -308,7 +934,60 @@
 "note": "título de red"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "13:26",
+"ver": "V15",
+"year": "~2019",
+"map": [
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "OB1 y ejecución cíclica automática"
+},
+{
+"t": "03:50",
+"to": "",
+"s": 230,
+"what": "SR flip-flop"
+},
+{
+"t": "08:32",
+"to": "09:29",
+"s": 512,
+"what": "sensor que manda 1 sin pieza y contacto NC"
+},
+{
+"t": "09:29",
+"to": "",
+"s": 569,
+"what": "rama OR en paralelo"
+},
+{
+"t": "10:25",
+"to": "",
+"s": 625,
+"what": "título de red"
+},
+{
+"t": "10:55",
+"to": "",
+"s": 655,
+"what": "asignación directa"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl muestra dónde se escribe el título de red en H01 (10:25).",
+"H01, 10:25 (título de red)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver cómo se pone título a una red, parte de un Ladder mantenible.",
+"fijate": "Dónde escribe el título y el comentario de la red.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H14",
@@ -328,7 +1007,36 @@
 "note": "verificar accesos solapados"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "11:16",
+"ver": "V16 aprox.",
+"year": "~2021",
+"map": [
+{
+"t": "04:13",
+"to": "",
+"s": 253,
+"what": "acceso solapado (byte que incluye el bit)"
+},
+{
+"t": "05:38",
+"to": "",
+"s": 338,
+"what": "\"check for overlapping accesses\""
+}
+],
+"topic": "",
+"why": [
+"Un acceso solapado ocurre cuando la dirección de un tag cae total o parcialmente dentro del espacio de direcciones de otro: por ejemplo, un tag de tipo Byte en el byte de salidas que contiene el bit de conveyorRun (S36; Hegamurl lo explica en H14, 04:13).",
+"Hegamurl muestra la misma función en una versión anterior (H14, 05:38)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver qué es un acceso solapado (usar un byte que contiene un bit que ya usas) y cómo TIA lo detecta.",
+"fijate": "La opción \"check for overlapping accesses\" en las referencias cruzadas.",
+"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -363,21 +1071,86 @@
 "note": "resumen de diferencias"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "14:27",
+"ver": "V16 aprox.",
+"year": "~2021",
+"map": [
+{
+"t": "04:16",
+"to": "",
+"s": 256,
+"what": "Temp pierde su valor"
+},
+{
+"t": "08:26",
+"to": "09:51",
+"s": 506,
+"what": "Static reservada en memoria"
+},
+{
+"t": "11:17",
+"to": "",
+"s": 677,
+"what": "resumen de diferencias"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl hace la misma demostración con otra lógica en H13 (04:16 la Temp pierde su valor; 08:26-09:51 la Static reservada en memoria).",
+"H13 \"Static vs Temp Variables\", 04:16 (Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17 (resumen de diferencias); H17 \"FC's and FB's When and How\" [minuto no verificado]; H23 \"Functions (and how to reuse them)\" [minuto no verificado]."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver la diferencia Temp contra Static con una demostración, la misma idea del ejemplo de esta lección.",
+"fijate": "Cómo la Temp pierde su valor entre ciclos y la Static lo conserva en el DB de instancia.",
+"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H17",
 "title": "TIA Portal: FC's and FB's When and How to use them",
 "url": "https://www.youtube.com/watch?v=B0KjK0C5Hi0",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "26:59",
+"ver": "V15/V16",
+"year": "~2019",
+"map": [],
+"topic": "FC vs FB, interfaz, Temp, Static, DB de instancia.",
+"why": [
+"H13 \"Static vs Temp Variables\", 04:16 (Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17 (resumen de diferencias); H17 \"FC's and FB's When and How\" [minuto no verificado]; H23 \"Functions (and how to reuse them)\" [minuto no verificado]."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver cuándo conviene FC y cuándo FB, con interfaz, Temp, Static y DB de instancia.",
+"fijate": "El criterio para elegir: si el bloque necesita recordar algo entre ciclos, es FB. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H23",
 "title": "TIA Portal: Functions (and how to reuse them)",
 "url": "https://www.youtube.com/watch?v=C8nqdIif91E",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "21:32",
+"ver": "V15/V16",
+"year": "~2019",
+"map": [],
+"topic": "FC reutilizable, símbolos locales/globales.",
+"why": [
+"H13 \"Static vs Temp Variables\", 04:16 (Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17 (resumen de diferencias); H17 \"FC's and FB's When and How\" [minuto no verificado]; H23 \"Functions (and how to reuse them)\" [minuto no verificado]."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver cómo reutilizar una FC con símbolos locales en lugar de globales.",
+"fijate": "Que dentro de la FC usa parámetros (#) y no tags globales. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -393,14 +1166,44 @@
 "title": "TIA Portal: DB's (Data Blocks)... why and how?!",
 "url": "https://www.youtube.com/watch?v=osuiU0Rn4OM",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "18:23",
+"ver": "V15/V16",
+"year": "~2019",
+"map": [],
+"topic": "DB de instancia/global, valores de arranque, retentividad, snapshots.",
+"why": [
+"H18 \"DB's (Data Blocks)... why and how?!\" [minuto no verificado]; H19 \"Function Block Instances (Single, Multi, Parameter)\" [minuto no verificado]."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver DB globales y de instancia, valores de arranque, retentividad y snapshots.",
+"fijate": "La diferencia entre valor de arranque y valor actual. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H19",
 "title": "TIA Portal: Function Block Instances (Single, Multi, Parameter)",
 "url": "https://www.youtube.com/watch?v=an3sUW6j0vY",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "18:57",
+"ver": "V16",
+"year": "~2020",
+"map": [],
+"topic": "Tipos de instancia.",
+"why": [
+"H18 \"DB's (Data Blocks)... why and how?!\" [minuto no verificado]; H19 \"Function Block Instances (Single, Multi, Parameter)\" [minuto no verificado]."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver los tipos de instancia de un FB: única, multiinstancia y como parámetro.",
+"fijate": "Dónde queda guardada cada instancia. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -416,7 +1219,22 @@
 "title": "Data Types and How to know what you need!",
 "url": "https://www.youtube.com/watch?v=QQIRjqPiDMU",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "23:08",
+"ver": "V16",
+"year": "~2020",
+"map": [],
+"topic": "Tipos de datos.",
+"why": [
+"H20 \"Data Types and How to know what you need!\" [minuto no verificado] (V16)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Repasar los tipos de datos para elegir bien los miembros de tus UDT.",
+"fijate": "Qué tipo usa para cada caso (Bool, Int, Real, Time). No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -451,7 +1269,43 @@
 "note": "modo automático"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "32:13",
+"ver": "V15/V16",
+"year": "~2019",
+"map": [
+{
+"t": "03:51",
+"to": "",
+"s": 231,
+"what": "pasos y transiciones"
+},
+{
+"t": "12:56",
+"to": "",
+"s": 776,
+"what": "calificador N"
+},
+{
+"t": "27:50",
+"to": "",
+"s": 1670,
+"what": "modo automático"
+}
+],
+"topic": "",
+"why": [
+"¿qué es más rápido de diagnosticar para un técnico, el diagrama de pasos o el CASE? ¿Dónde quedarían los modos Manual y FAULT y la tabla de salidas? Bee desarrolla GRAPH en el cap. 5, págs. 154-168 (V17, S7-1500), y Hegamurl en H08: pasos y transiciones en 03:51, calificador N en 12:56, modo automático en 27:50.",
+"H08 \"Sequential Programming (S7-GRAPH)\", 03:51 (pasos y transiciones), 12:56 (calificador N), 27:50 (modo automático)."
+],
+"plan": {
+"mode": "range",
+"from": 171,
+"to": 1933
+},
+"para": "Ver una secuencia en S7-GRAPH (solo S7-1500) para comparar con tu máquina de estados en CASE.",
+"fijate": "Pasos, transiciones y el calificador N. Es opcional: la lección usa CASE, GRAPH es la alternativa.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -486,7 +1340,49 @@
 "note": "ELSE y ELSIF"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "19:26",
+"ver": "V15/V16",
+"year": "~2020",
+"map": [
+{
+"t": "00:27",
+"to": "",
+"s": 27,
+"what": "cuándo usar SCL"
+},
+{
+"t": "03:22",
+"to": "",
+"s": 202,
+"what": "plantilla IF"
+},
+{
+"t": "04:27",
+"to": "",
+"s": 267,
+"what": "uso de arreglos"
+},
+{
+"t": "14:21",
+"to": "15:19",
+"s": 861,
+"what": "ELSE/ELSIF"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl opina distinto: usa SCL solo para funciones específicas y prefiere lenguajes gráficos para el resto (H07, 00:27).",
+"H07 \"IF THEN ELSE ELSIF in SCL\" (V15/V16), 00:27 (cuándo usar SCL, opinión del autor), 03:22 (plantilla de IF), 14:21-15:19 (ELSE y ELSIF)."
+],
+"plan": {
+"mode": "range",
+"from": 0,
+"to": 1166
+},
+"para": "Ver cuándo conviene SCL y cómo se escriben IF, ELSIF y ELSE.",
+"fijate": "La plantilla de IF que inserta TIA y cómo encadena ELSIF.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -509,14 +1405,70 @@
 "note": "uso de arreglos"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "19:26",
+"ver": "V15/V16",
+"year": "~2020",
+"map": [
+{
+"t": "00:27",
+"to": "",
+"s": 27,
+"what": "cuándo usar SCL"
+},
+{
+"t": "03:22",
+"to": "",
+"s": 202,
+"what": "plantilla IF"
+},
+{
+"t": "04:27",
+"to": "",
+"s": 267,
+"what": "uso de arreglos"
+},
+{
+"t": "14:21",
+"to": "15:19",
+"s": 861,
+"what": "ELSE/ELSIF"
+}
+],
+"topic": "",
+"why": [
+"H22 \"Analog Processing / NORM_X and SCALE_X\" [minuto no verificado] (V15/V16, incluye visualización en HMI); H07, 04:27 (uso de arreglos)."
+],
+"plan": {
+"mode": "range",
+"from": 202,
+"to": 861
+},
+"para": "Ver el uso de arreglos en SCL dentro de un IF.",
+"fijate": "Cómo indexa el arreglo con una variable.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H22",
 "title": "TIA Portal: Analog Processing / NORM_X and SCALE_X",
 "url": "https://www.youtube.com/watch?v=bSKgQRJbZ6g",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "25:29",
+"ver": "V15/V16",
+"year": "~2019",
+"map": [],
+"topic": "Escalamiento analógico y visualización en HMI.",
+"why": [
+"H22 \"Analog Processing / NORM_X and SCALE_X\" [minuto no verificado] (V15/V16, incluye visualización en HMI); H07, 04:27 (uso de arreglos)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver el escalado analógico con NORM_X y SCALE_X, que es el que usas para tankLevelRaw.",
+"fijate": "Los rangos que pone en NORM_X (0-27648) y en SCALE_X (unidades de ingeniería). No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -539,7 +1491,49 @@
 "note": "cuándo usar SCL, opinión del autor; V15/V16"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "19:26",
+"ver": "V15/V16",
+"year": "~2020",
+"map": [
+{
+"t": "00:27",
+"to": "",
+"s": 27,
+"what": "cuándo usar SCL"
+},
+{
+"t": "03:22",
+"to": "",
+"s": 202,
+"what": "plantilla IF"
+},
+{
+"t": "04:27",
+"to": "",
+"s": 267,
+"what": "uso de arreglos"
+},
+{
+"t": "14:21",
+"to": "15:19",
+"s": 861,
+"what": "ELSE/ELSIF"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl, en cambio, usa SCL solo para funciones específicas (H07, 00:27).",
+"H07 \"IF THEN ELSE ELSIF in SCL\", 00:27 (cuándo usar SCL, opinión del autor; V15/V16)."
+],
+"plan": {
+"mode": "range",
+"from": 0,
+"to": 202
+},
+"para": "Escuchar su criterio de cuándo usar SCL y cuándo Ladder, que es el tema de esta lección.",
+"fijate": "Sus razones para elegir lenguaje; compáralas con la tabla de decisión de la lección.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -592,7 +1586,73 @@
 "note": "guardar workspace"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "18:24",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "00:59",
+"to": "01:55",
+"s": 59,
+"what": "tres variantes de PLCSIM"
+},
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "licencia"
+},
+{
+"t": "03:51",
+"to": "04:49",
+"s": 231,
+"what": "PLCSIM Advanced para comunicación externa"
+},
+{
+"t": "06:45",
+"to": "08:38",
+"s": 405,
+"what": "desactivar comunicación externa al simular"
+},
+{
+"t": "09:35",
+"to": "",
+"s": 575,
+"what": "PLCSIM soft bus"
+},
+{
+"t": "10:30",
+"to": "",
+"s": 630,
+"what": "descarga solo por interfaz PLCSIM"
+},
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"what": "SIM tables"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "guardar workspace"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl sí graba con PLCSIM V20 y con una S7-1500 (H09, H10), la misma familia que tu CPU base y con la organización que describe el manual V21, así que sus videos te sirven para ubicarte visualmente.",
+"Hegamurl muestra el mismo arranque en V20 con una S7-1500 y advierte que, mientras simulas, la descarga va solo por la interfaz de PLCSIM (H09, 06:45-08:38 y 10:30)."
+],
+"plan": {
+"mode": "range",
+"from": 0,
+"to": 1104
+},
+"para": "Ver PLCSIM V20 completo: variantes, comunicación externa, descarga, SIM tables y workspace.",
+"fijate": "Que al simular se desactiva la comunicación externa, y que PLCSIM Advanced es otra cosa.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 },
 {
 "id": "H10",
@@ -618,7 +1678,43 @@
 "note": "una sola secuencia activa"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "15:38",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "03:46",
+"to": "04:44",
+"s": 226,
+"what": "crear secuencia"
+},
+{
+"t": "10:28",
+"to": "12:25",
+"s": 628,
+"what": "secuencia de inicialización"
+},
+{
+"t": "14:15",
+"to": "",
+"s": 855,
+"what": "una sola secuencia activa a la vez"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl sí graba con PLCSIM V20 y con una S7-1500 (H09, H10), la misma familia que tu CPU base y con la organización que describe el manual V21, así que sus videos te sirven para ubicarte visualmente.",
+"Hegamurl crea secuencias en V20 (H10, 03:46-04:44) y recomienda una secuencia de inicialización que deje las entradas en un estado conocido antes de cada prueba (H10, 10:28-12:25)."
+],
+"plan": {
+"mode": "range",
+"from": 166,
+"to": 938
+},
+"para": "Ver cómo se crean secuencias de prueba y una secuencia de inicialización.",
+"fijate": "Que solo corre una secuencia a la vez y que la de inicialización deja las entradas en un estado conocido.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 },
 {
 "id": "H02",
@@ -638,7 +1734,60 @@
 "note": "secuencias con condición de disparo"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "21:00",
+"ver": "V15",
+"year": "11-feb-2019",
+"map": [
+{
+"t": "03:24",
+"to": "",
+"s": 204,
+"what": "iniciar simulación"
+},
+{
+"t": "05:23",
+"to": "",
+"s": 323,
+"what": "cargar y RUN"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"what": "online y monitoreo"
+},
+{
+"t": "08:19",
+"to": "",
+"s": 499,
+"what": "vista expandida y proyecto de simulación"
+},
+{
+"t": "10:15",
+"to": "",
+"s": 615,
+"what": "SIM table \"load project tags\""
+},
+{
+"t": "14:59",
+"to": "",
+"s": 899,
+"what": "secuencias con condición de disparo"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl, H02 (V15, interfaz antigua): 10:15 (cargar tags del proyecto) y 14:59 (secuencias con condición de disparo), solo como referencia histórica."
+],
+"plan": {
+"mode": "range",
+"from": 499,
+"to": 1260
+},
+"para": "Ver SIM tables y secuencias con condición de disparo en la versión anterior de PLCSIM.",
+"fijate": "La condición de disparo de la secuencia. La interfaz es de V15: la idea sirve, los menús no.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -661,7 +1810,60 @@
 "note": "ir online y monitorear, V15; misma familia que tu CPU base"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "21:00",
+"ver": "V15",
+"year": "11-feb-2019",
+"map": [
+{
+"t": "03:24",
+"to": "",
+"s": 204,
+"what": "iniciar simulación"
+},
+{
+"t": "05:23",
+"to": "",
+"s": 323,
+"what": "cargar y RUN"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"what": "online y monitoreo"
+},
+{
+"t": "08:19",
+"to": "",
+"s": 499,
+"what": "vista expandida y proyecto de simulación"
+},
+{
+"t": "10:15",
+"to": "",
+"s": 615,
+"what": "SIM table \"load project tags\""
+},
+{
+"t": "14:59",
+"to": "",
+"s": 899,
+"what": "secuencias con condición de disparo"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl, H02 \"PLC Simulation (PLCSIM S7-1500)\", 06:22 (ir online y monitorear, V15; misma familia que tu CPU base)."
+],
+"plan": {
+"mode": "range",
+"from": 323,
+"to": 499
+},
+"para": "Ver cómo se pone el programa en línea y en monitoreo.",
+"fijate": "Los colores del monitoreo: verde continuo es señal activa, azul punteado es inactiva.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H14",
@@ -675,7 +1877,35 @@
 "note": "referencias cruzadas como herramienta de diagnóstico"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "11:16",
+"ver": "V16 aprox.",
+"year": "~2021",
+"map": [
+{
+"t": "04:13",
+"to": "",
+"s": 253,
+"what": "acceso solapado (byte que incluye el bit)"
+},
+{
+"t": "05:38",
+"to": "",
+"s": 338,
+"what": "\"check for overlapping accesses\""
+}
+],
+"topic": "",
+"why": [
+"Hegamurl, H14 \"Overlapping Access\", 05:38 (referencias cruzadas como herramienta de diagnóstico)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Repasar las referencias cruzadas avanzadas para encontrar dónde se escribe una variable.",
+"fijate": "La opción de accesos solapados en las referencias cruzadas.",
+"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -722,14 +1952,76 @@
 "note": "OB de error"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "14:38",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "00:57",
+"to": "01:55",
+"s": 57,
+"what": "eventos de hardware (interrupciones, falla de estación)"
+},
+{
+"t": "05:47",
+"to": "06:42",
+"s": 347,
+"what": "provocar falla de módulo"
+},
+{
+"t": "07:39",
+"to": "",
+"s": 459,
+"what": "\"reparar\""
+},
+{
+"t": "09:31",
+"to": "",
+"s": 571,
+"what": "PLCSIM se cuelga durante la grabación"
+},
+{
+"t": "11:25",
+"to": "",
+"s": 685,
+"what": "OB de error de diagnóstico"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl muestra estos eventos con PLCSIM V20 en una S7-1500, la misma familia que tu CPU base: tipos de evento (H11, 00:57-01:55), provocar la falla de un módulo (05:47-06:42), \"repararla\" (07:39) y el OB de error de diagnóstico (11:25).",
+"No guardar antes de simular eventos. PLCSIM puede congelarse (H11, 09:31)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver cómo se provocan eventos de hardware en PLCSIM (falla de módulo y de estación) y cómo reacciona el programa.",
+"fijate": "Cómo dispara la falla, cómo la \"repara\" y qué OB de error se ejecuta. PLCSIM se le cuelga durante la grabación: no es tu culpa si te pasa.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 },
 {
 "id": "H18",
 "title": "TIA Portal: DB's (Data Blocks)... why and how?!",
 "url": "https://www.youtube.com/watch?v=osuiU0Rn4OM",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "18:23",
+"ver": "V15/V16",
+"year": "~2019",
+"map": [],
+"topic": "DB de instancia/global, valores de arranque, retentividad, snapshots.",
+"why": [
+"Hegamurl, H18 \"DB's (Data Blocks)... why and how?!\" [minuto no verificado] (valores de arranque, retentividad, snapshots)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Repasar valores de arranque y snapshots de DB, que importan al elegir el tipo de descarga.",
+"fijate": "Qué pasa con los valores actuales de un DB al cargar. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -776,7 +2068,73 @@
 "note": "simulación con PLCSIM"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "28:15",
+"ver": "V15 (Comfort)",
+"year": "~2019",
+"map": [
+{
+"t": "01:29",
+"to": "",
+"s": 89,
+"what": "agregar Comfort Panel"
+},
+{
+"t": "04:23",
+"to": "",
+"s": 263,
+"what": "conexión HMI-PLC"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"what": "tags"
+},
+{
+"t": "11:18",
+"to": "13:13",
+"s": 678,
+"what": "eventos de botón"
+},
+{
+"t": "14:14",
+"to": "",
+"s": 854,
+"what": "switch"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "campo E/S con tag de proceso"
+},
+{
+"t": "20:13",
+"to": "",
+"s": 1213,
+"what": "tags HMI"
+},
+{
+"t": "22:15",
+"to": "26:21",
+"s": 1335,
+"what": "simulación con PLCSIM y ciclo de actualización"
+}
+],
+"topic": "",
+"why": [
+"Bee (cap. 9) y Hegamurl (H05) usan Comfort Panels con WinCC clásico.",
+"Hegamurl lo muestra con un Comfort Panel en V15 (H05, 04:23); la idea es la misma."
+],
+"plan": {
+"mode": "range",
+"from": 89,
+"to": 1695
+},
+"para": "Ver la conexión HMI-PLC, botones con eventos, campos de E/S y simulación con PLCSIM.",
+"fijate": "La conexión y los eventos de botón. Ojo: usa un Comfort Panel, no Unified; los menús de Unified son distintos.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
 }
 ]
 },
@@ -805,14 +2163,95 @@
 "note": "tags HMI"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "28:15",
+"ver": "V15 (Comfort)",
+"year": "~2019",
+"map": [
+{
+"t": "01:29",
+"to": "",
+"s": 89,
+"what": "agregar Comfort Panel"
+},
+{
+"t": "04:23",
+"to": "",
+"s": 263,
+"what": "conexión HMI-PLC"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"what": "tags"
+},
+{
+"t": "11:18",
+"to": "13:13",
+"s": 678,
+"what": "eventos de botón"
+},
+{
+"t": "14:14",
+"to": "",
+"s": 854,
+"what": "switch"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "campo E/S con tag de proceso"
+},
+{
+"t": "20:13",
+"to": "",
+"s": 1213,
+"what": "tags HMI"
+},
+{
+"t": "22:15",
+"to": "26:21",
+"s": 1335,
+"what": "simulación con PLCSIM y ciclo de actualización"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl, H05 (Comfort, V15): 14:14 (switch) y 20:13 (tags HMI)."
+],
+"plan": {
+"mode": "range",
+"from": 678,
+"to": 1335
+},
+"para": "Ver switches y tags de HMI, base para la navegación y los faceplates.",
+"fijate": "Cómo liga un switch a un tag de proceso. Es Comfort, no Unified.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
 },
 {
 "id": "H26",
 "title": "TIA Portal: HMI Faceplates Part 3 - UDT implementation",
 "url": "https://www.youtube.com/watch?v=vxVSMVLh2Mw",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "17:24",
+"ver": "V16 aprox.",
+"year": "~2021",
+"map": [],
+"topic": "Faceplates ligados a UDT (Comfort).",
+"why": [
+"Bee (cap. 11) y Hegamurl (H26) muestran faceplates en WinCC clásico.",
+"Hegamurl, H26 \"HMI Faceplates Part 3 - UDT implementation\" [minuto no verificado] (faceplates con UDT en Comfort)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver faceplates ligados a una UDT, la técnica central de esta lección.",
+"fijate": "Cómo la interfaz del faceplate usa la UDT completa. Es Comfort: en Unified cambian los menús. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
 }
 ]
 },
@@ -859,7 +2298,54 @@
 "note": "analógicas"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "18:20",
+"ver": "V15 (Comfort)",
+"year": "~2019",
+"map": [
+{
+"t": "03:27",
+"to": "04:26",
+"s": 207,
+"what": "alarmas discretas con tag entero y bit"
+},
+{
+"t": "06:30",
+"to": "",
+"s": 390,
+"what": "clase de alarma"
+},
+{
+"t": "07:26",
+"to": "",
+"s": 446,
+"what": "prueba"
+},
+{
+"t": "12:23",
+"to": "",
+"s": 743,
+"what": "acuse"
+},
+{
+"t": "13:18",
+"to": "16:24",
+"s": 798,
+"what": "alarmas analógicas"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl, H06 \"HMI Easy Alarms\" (Comfort, V15): 03:27-04:26 (alarmas discretas con tag entero y bit), 06:30 (clase), 07:26 (prueba), 12:23 (acuse), 13:18-16:24 (analógicas)."
+],
+"plan": {
+"mode": "range",
+"from": 147,
+"to": 1100
+},
+"para": "Ver alarmas discretas y analógicas, clases y acuse.",
+"fijate": "Cómo usa un tag entero con bits para alarmas discretas. Es Comfort: en Unified se configuran en otro editor.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
 }
 ]
 },
@@ -924,7 +2410,73 @@
 "note": "V15"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "28:15",
+"ver": "V15 (Comfort)",
+"year": "~2019",
+"map": [
+{
+"t": "01:29",
+"to": "",
+"s": 89,
+"what": "agregar Comfort Panel"
+},
+{
+"t": "04:23",
+"to": "",
+"s": 263,
+"what": "conexión HMI-PLC"
+},
+{
+"t": "06:22",
+"to": "",
+"s": 382,
+"what": "tags"
+},
+{
+"t": "11:18",
+"to": "13:13",
+"s": 678,
+"what": "eventos de botón"
+},
+{
+"t": "14:14",
+"to": "",
+"s": 854,
+"what": "switch"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "campo E/S con tag de proceso"
+},
+{
+"t": "20:13",
+"to": "",
+"s": 1213,
+"what": "tags HMI"
+},
+{
+"t": "22:15",
+"to": "26:21",
+"s": 1335,
+"what": "simulación con PLCSIM y ciclo de actualización"
+}
+],
+"topic": "",
+"why": [
+"Además, el libro de Bee (caps. 9-12) y los videos de Hegamurl (H05, H06, H26) están hechos con Comfort: entender esa tecnología te permite aprovecharlos.",
+"Hegamurl muestra cómo agregar y conectar un Comfort Panel en V15 (H05, 01:29 y 04:23)."
+],
+"plan": {
+"mode": "range",
+"from": 29,
+"to": 1695
+},
+"para": "Este video sí es Comfort Panel: sirve tal cual para el puente de esta lección.",
+"fijate": "Todo el flujo: agregar el panel, conexión, botones, campos de E/S y simulación.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
 },
 {
 "id": "H06",
@@ -962,14 +2514,78 @@
 "note": ""
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "18:20",
+"ver": "V15 (Comfort)",
+"year": "~2019",
+"map": [
+{
+"t": "03:27",
+"to": "04:26",
+"s": 207,
+"what": "alarmas discretas con tag entero y bit"
+},
+{
+"t": "06:30",
+"to": "",
+"s": 390,
+"what": "clase de alarma"
+},
+{
+"t": "07:26",
+"to": "",
+"s": 446,
+"what": "prueba"
+},
+{
+"t": "12:23",
+"to": "",
+"s": 743,
+"what": "acuse"
+},
+{
+"t": "13:18",
+"to": "16:24",
+"s": 798,
+"what": "alarmas analógicas"
+}
+],
+"topic": "",
+"why": [
+"Además, el libro de Bee (caps. 9-12) y los videos de Hegamurl (H05, H06, H26) están hechos con Comfort: entender esa tecnología te permite aprovecharlos.",
+"Alarmas. Una alarma discreta A01 (atasco) sobre alarms.word1 bit 0, como en L19 (H06, 03:27-04:26), y una analógica W01 de nivel bajo (H06, 13:18-16:24)."
+],
+"plan": {
+"mode": "range",
+"from": 147,
+"to": 1100
+},
+"para": "Alarmas en Comfort Panel, igual que las que vas a modificar en esta lección.",
+"fijate": "Clases de alarma, acuse y alarmas analógicas.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
 },
 {
 "id": "H26",
 "title": "TIA Portal: HMI Faceplates Part 3 - UDT implementation",
 "url": "https://www.youtube.com/watch?v=vxVSMVLh2Mw",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "17:24",
+"ver": "V16 aprox.",
+"year": "~2021",
+"map": [],
+"topic": "Faceplates ligados a UDT (Comfort).",
+"why": [
+"Además, el libro de Bee (caps. 9-12) y los videos de Hegamurl (H05, H06, H26) están hechos con Comfort: entender esa tecnología te permite aprovecharlos.",
+"Hegamurl, H26 \"HMI Faceplates Part 3 - UDT implementation\" [minuto no verificado]."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Faceplates en Comfort ligados a UDT.",
+"fijate": "Cómo se modifica un faceplate existente. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
 }
 ]
 },
@@ -992,7 +2608,65 @@
 "note": "CPU con interfaz PN"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "11:06",
+"ver": "V15",
+"year": "~2018",
+"map": [
+{
+"t": "00:57",
+"to": "",
+"s": 57,
+"what": "agregar dispositivo"
+},
+{
+"t": "02:25",
+"to": "",
+"s": 145,
+"what": "CPU compacta \"C\" y \"PN\""
+},
+{
+"t": "03:21",
+"to": "",
+"s": 201,
+"what": "elegir firmware"
+},
+{
+"t": "06:10",
+"to": "",
+"s": 370,
+"what": "clock memory"
+},
+{
+"t": "06:38",
+"to": "07:07",
+"s": 398,
+"what": "direcciones E/S"
+},
+{
+"t": "08:59",
+"to": "",
+"s": 539,
+"what": "reasignar direcciones"
+},
+{
+"t": "09:56",
+"to": "",
+"s": 596,
+"what": "advertencia de nivel de protección"
+}
+],
+"topic": "",
+"why": [
+"H03 \"Hardware Configuration\", 02:25 (CPU con interfaz PN); H11 \"PLC Simulation Hardware Events\", 00:57-01:55 (tipos de evento, incluida la falla de estación), 05:47-06:42 (provocar falla) y 07:39 (reparar)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Repasar cómo se agrega un dispositivo y se elige el tipo de CPU, antes de agregar la ET 200SP por PROFINET.",
+"fijate": "La diferencia entre CPU compactas y CPU con interfaz PN.",
+"vnote": "Está grabado en TIA Portal V15, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H11",
@@ -1018,7 +2692,54 @@
 "note": "reparar"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "14:38",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "00:57",
+"to": "01:55",
+"s": 57,
+"what": "eventos de hardware (interrupciones, falla de estación)"
+},
+{
+"t": "05:47",
+"to": "06:42",
+"s": 347,
+"what": "provocar falla de módulo"
+},
+{
+"t": "07:39",
+"to": "",
+"s": 459,
+"what": "\"reparar\""
+},
+{
+"t": "09:31",
+"to": "",
+"s": 571,
+"what": "PLCSIM se cuelga durante la grabación"
+},
+{
+"t": "11:25",
+"to": "",
+"s": 685,
+"what": "OB de error de diagnóstico"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl muestra estos pasos con una S7-1500 en PLCSIM V20 (H11, 00:57-01:55, 05:47-06:42 y 07:39).",
+"H03 \"Hardware Configuration\", 02:25 (CPU con interfaz PN); H11 \"PLC Simulation Hardware Events\", 00:57-01:55 (tipos de evento, incluida la falla de estación), 05:47-06:42 (provocar falla) y 07:39 (reparar)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver cómo se simula una falla de estación PROFINET en PLCSIM, que usas para probar OB 86.",
+"fijate": "Cómo provoca la falla de estación y cómo la recupera.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 }
 ]
 },
@@ -1034,7 +2755,22 @@
 "title": "TIA Portal: IO-Devices / PLC-PLC Communication",
 "url": "https://www.youtube.com/watch?v=ZcgyhDg97oM",
 "times": [],
-"unverified": true
+"unverified": true,
+"dur": "15:47",
+"ver": "V16",
+"year": "~2020",
+"map": [],
+"topic": "I-device PROFINET (según descripción: todas las S7-1500 y S7-1200 desde FW 4.0).",
+"why": [
+"H21 \"IO-Devices / PLC-PLC Communication\" [minuto no verificado], grabado en V16; H09 \"PLC Simulation (PLCSIM S7-1500 V20)\", 09:35 (Softbus de PLCSIM)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Ver la configuración de un I-device para comunicación PLC-PLC.",
+"fijate": "Cómo define las áreas de transferencia de cada lado. No hay índice: velo completo.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 },
 {
 "id": "H09",
@@ -1048,7 +2784,72 @@
 "note": "Softbus de PLCSIM"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "18:24",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "00:59",
+"to": "01:55",
+"s": 59,
+"what": "tres variantes de PLCSIM"
+},
+{
+"t": "02:54",
+"to": "",
+"s": 174,
+"what": "licencia"
+},
+{
+"t": "03:51",
+"to": "04:49",
+"s": 231,
+"what": "PLCSIM Advanced para comunicación externa"
+},
+{
+"t": "06:45",
+"to": "08:38",
+"s": 405,
+"what": "desactivar comunicación externa al simular"
+},
+{
+"t": "09:35",
+"to": "",
+"s": 575,
+"what": "PLCSIM soft bus"
+},
+{
+"t": "10:30",
+"to": "",
+"s": 630,
+"what": "descarga solo por interfaz PLCSIM"
+},
+{
+"t": "15:21",
+"to": "16:17",
+"s": 921,
+"what": "SIM tables"
+},
+{
+"t": "17:15",
+"to": "",
+"s": 1035,
+"what": "guardar workspace"
+}
+],
+"topic": "",
+"why": [
+"H21 \"IO-Devices / PLC-PLC Communication\" [minuto no verificado], grabado en V16; H09 \"PLC Simulation (PLCSIM S7-1500 V20)\", 09:35 (Softbus de PLCSIM)."
+],
+"plan": {
+"mode": "range",
+"from": 405,
+"to": 630
+},
+"para": "Ver el soft bus de PLCSIM, que conecta instancias simuladas entre sí.",
+"fijate": "Qué es el soft bus y cuándo se activa. Recuerda que el I-device entre dos PLCSIM no está confirmado en V21.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 }
 ]
 },
@@ -1071,7 +2872,43 @@
 "note": "secuencias de inicialización para pruebas repetibles"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "15:38",
+"ver": "V20",
+"year": "2025",
+"map": [
+{
+"t": "03:46",
+"to": "04:44",
+"s": 226,
+"what": "crear secuencia"
+},
+{
+"t": "10:28",
+"to": "12:25",
+"s": 628,
+"what": "secuencia de inicialización"
+},
+{
+"t": "14:15",
+"to": "",
+"s": 855,
+"what": "una sola secuencia activa a la vez"
+}
+],
+"topic": "",
+"why": [
+"Hegamurl muestra cómo armar una secuencia de inicialización para que cada prueba arranque del mismo estado (H10, 10:28-12:25): úsala al inicio de cada caso para que las pruebas sean repetibles.",
+"Para cada caso: corre la secuencia de inicialización (H10), aplica el estímulo con la secuencia de PLCSIM o la SIM table (L14), registra con Trace o tabla de observación (L15) y, en los casos de falla, revisa el buffer de diagnóstico (L16)."
+],
+"plan": {
+"mode": "range",
+"from": 226,
+"to": 855
+},
+"para": "Ver la secuencia de inicialización, que debes usar al inicio de cada caso de tu matriz de pruebas.",
+"fijate": "Cómo deja todas las entradas en un estado conocido antes de probar.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 },
 {
 "id": "H12",
@@ -1085,7 +2922,61 @@
 "note": "paros NC no considerados: el tipo de falla que la matriz debe atrapar"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "19:49",
+"ver": "V20 aprox.",
+"year": "2025-2026",
+"map": [
+{
+"t": "01:00",
+"to": "",
+"s": 60,
+"what": "PLCSIM enlazado a TIA"
+},
+{
+"t": "01:30",
+"to": "",
+"s": 90,
+"what": "lista de E/S como contexto"
+},
+{
+"t": "08:48",
+"to": "10:39",
+"s": 528,
+"what": "importar fuente SCL externa y generar bloques"
+},
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"what": "la IA no consideró paro y paro de emergencia como NC"
+},
+{
+"t": "17:03",
+"to": "",
+"s": 1023,
+"what": "condición de carrera detectada"
+},
+{
+"t": "17:34",
+"to": "",
+"s": 1054,
+"what": "\"no es un reemplazo completo\""
+}
+],
+"topic": "",
+"why": [
+"Es el error que cometió la IA en el video de Hegamurl (H12, 13:03), y una revisión debe atraparlo.",
+"H10 \"PLC Simulation Sequences\", 10:28-12:25 (secuencias de inicialización para pruebas repetibles); H12 \"FREE AI-Code Generation\", 13:03 (paros NC no considerados: el tipo de falla que la matriz debe atrapar)."
+],
+"plan": {
+"mode": "range",
+"from": 528,
+"to": 1023
+},
+"para": "Ver por qué una especificación clara evita errores: la IA olvidó que paro y paro de emergencia son NC.",
+"fijate": "El error y cómo una prueba de la matriz lo habría detectado.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 }
 ]
 },
@@ -1114,7 +3005,36 @@
 "note": "recuperar"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "6:54",
+"ver": "V16",
+"year": "~2020",
+"map": [
+{
+"t": "01:25",
+"to": "",
+"s": 85,
+"what": "archivar proyecto comprimido"
+},
+{
+"t": "04:10",
+"to": "",
+"s": 250,
+"what": "recuperar"
+}
+],
+"topic": "",
+"why": [
+"Archívalo como aprendiste en L01 y H15.",
+"H15 \"Archive and Retrieve Projects\", 01:25 (archivar) y 04:10 (recuperar), grabado en V16."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Repasar el archivo .zap, que va en tu repositorio como respaldo del proyecto.",
+"fijate": "Las opciones para que el archivo pese poco.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 },
@@ -1155,7 +3075,61 @@
 "note": "\"no es un reemplazo completo\""
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "19:49",
+"ver": "V20 aprox.",
+"year": "2025-2026",
+"map": [
+{
+"t": "01:00",
+"to": "",
+"s": 60,
+"what": "PLCSIM enlazado a TIA"
+},
+{
+"t": "01:30",
+"to": "",
+"s": 90,
+"what": "lista de E/S como contexto"
+},
+{
+"t": "08:48",
+"to": "10:39",
+"s": 528,
+"what": "importar fuente SCL externa y generar bloques"
+},
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"what": "la IA no consideró paro y paro de emergencia como NC"
+},
+{
+"t": "17:03",
+"to": "",
+"s": 1023,
+"what": "condición de carrera detectada"
+},
+{
+"t": "17:34",
+"to": "",
+"s": 1054,
+"what": "\"no es un reemplazo completo\""
+}
+],
+"topic": "",
+"why": [
+"Hegamurl pidió a una IA generar SCL para una estación simulada con PLCSIM (H12):",
+"Mira H12 en 01:30: le da a la IA la lista de E/S como contexto."
+],
+"plan": {
+"mode": "range",
+"from": 60,
+"to": 1189
+},
+"para": "Ver una herramienta de IA generando código PLC de verdad, con sus aciertos y sus errores.",
+"fijate": "Cómo le da la lista de E/S como contexto, el error de NC, la condición de carrera que detecta y su conclusión: no reemplaza al ingeniero.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 }
 ]
 },
@@ -1184,7 +3158,61 @@
 "note": "paros NC"
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "19:49",
+"ver": "V20 aprox.",
+"year": "2025-2026",
+"map": [
+{
+"t": "01:00",
+"to": "",
+"s": 60,
+"what": "PLCSIM enlazado a TIA"
+},
+{
+"t": "01:30",
+"to": "",
+"s": 90,
+"what": "lista de E/S como contexto"
+},
+{
+"t": "08:48",
+"to": "10:39",
+"s": 528,
+"what": "importar fuente SCL externa y generar bloques"
+},
+{
+"t": "13:03",
+"to": "",
+"s": 783,
+"what": "la IA no consideró paro y paro de emergencia como NC"
+},
+{
+"t": "17:03",
+"to": "",
+"s": 1023,
+"what": "condición de carrera detectada"
+},
+{
+"t": "17:34",
+"to": "",
+"s": 1054,
+"what": "\"no es un reemplazo completo\""
+}
+],
+"topic": "",
+"why": [
+"\"Revisa si la lógica considera que stopPb es NC (1 = no presionado).\" (El error de H12, 13:03.)",
+"Aceptar el reporte sin verificarlo: la IA de H12 cometió errores que compilan."
+],
+"plan": {
+"mode": "range",
+"from": 90,
+"to": 1023
+},
+"para": "Ver cómo se importa código externo a TIA, justo lo que tu laboratorio de solo lectura NO hace.",
+"fijate": "La importación de la fuente SCL: en L25 no importas nada al proyecto original.",
+"vnote": "Está grabado en TIA Portal V20, muy parecido a tu V21: los menús casi coinciden."
 },
 {
 "id": "H15",
@@ -1198,7 +3226,35 @@
 "note": ""
 }
 ],
-"unverified": false
+"unverified": false,
+"dur": "6:54",
+"ver": "V16",
+"year": "~2020",
+"map": [
+{
+"t": "01:25",
+"to": "",
+"s": 85,
+"what": "archivar proyecto comprimido"
+},
+{
+"t": "04:10",
+"to": "",
+"s": 250,
+"what": "recuperar"
+}
+],
+"topic": "",
+"why": [
+"Copia recuperada. Con TIA Portal, recupera tia/EstacionLlenado_V21.zap21 en C:\\lab-ia\\EstacionLlenado_IA\\ (como en L01 y H15, 04:10)."
+],
+"plan": {
+"mode": "full",
+"from": 0
+},
+"para": "Repasar cómo recuperar un .zap, que usas para crear la copia sobre la que trabaja la IA.",
+"fijate": "Que recupera en una carpeta nueva: así nunca tocas el original.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
 }
 ]
 }
