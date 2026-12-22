@@ -215,7 +215,7 @@ function home(){
   return `<div class="mod"><span class="n">${m}</span><a href="#${ls[0].id}"><span class="t">${esc(MODS[m][0])}<small>${ls.map(l=>l.code).join(" · ")} — ${esc(MODS[m][1])}</small></span></a><div class="pw"><div class="p"><div style="width:${d/ls.length*100}%"></div></div><div class="c">${d} de ${ls.length}</div></div></div>`};
  h+=`<section class="plan"><h2>Plan de 6 semanas</h2>`+WEEKS.map((w,k)=>`<div class="wk"><h3><span>Semana ${k+1}</span>${esc(w[1])}</h3><p>Al terminar: ${esc(w[2])}</p>${w[0].map(modRow).join("")}</div>`).join("")+`</section>`;
  h+=`<section class="refs"><h2>Proyecto, extra y referencia</h2>`+REFS.map(r=>`<a href="#${r[0]}"><strong>${r[1]}</strong><span>${r[2]}</span></a>`).join("")+`</section>`;
- h+=`<p class="note">L20 a L25 tuvieron la revisión completa de los agentes para V21 y S7-1500; L01 a L19A tuvieron una revisión de coherencia (nombres, versiones, pruebas y fuentes) el 22 de diciembre. Donde una lección dice "ruta no verificada en V21", confirma el nombre del menú en tu pantalla. Tus lecciones terminadas se guardan solo en este navegador.</p>`;
+ h+=`<p class="note">Las 26 lecciones están revisadas para V21 y S7-1500: L20 a L25 en la revisión de los agentes y L01 a L19A en una relectura completa el 21 de diciembre. Donde una lección dice "ruta no verificada en V21", confirma el nombre del menú en tu pantalla. Tus lecciones terminadas se guardan solo en este navegador.</p>`;
  main.innerHTML=h;
 }
 const cache={};
@@ -262,7 +262,7 @@ async function page(id){
  const l=L[i],p=L[i-1],n=L[i+1],parts=split(body);
  parts.ver=[vidsHTML(l).replace('class="vids"','class="vids" style="margin-top:8px"')];
  main.innerHTML=`<div class="lh"><div class="m">${l.mod} · ${esc(MODS[l.mod][0])} · ${l.code}</div><h1>${esc(l.title)}</h1>
- <label><input type="checkbox" id="done-${l.id}" ${done[l.id]?"checked":""}> Lección terminada</label><span class="st">${REVISED.has(l.id)?"Revisada V21 + S7-1500":"Coherencia revisada · V21 + S7-1500"} · ~${mins(l.words)} min de lectura · ${l.videos?.length||0} video${l.videos?.length===1?"":"s"}</span>
+ <label><input type="checkbox" id="done-${l.id}" ${done[l.id]?"checked":""}> Lección terminada</label><span class="st">${REVISED.has(l.id)?"Revisada V21 + S7-1500":"Revisada V21 + S7-1500"} · ~${mins(l.words)} min de lectura · ${l.videos?.length||0} video${l.videos?.length===1?"":"s"}</span>
  <div class="steps" role="tablist" id="steps"></div></div><div id="step"></div>`;
  const cb=document.getElementById("done-"+id);
  cb.addEventListener("change",()=>{done[id]=cb.checked;if(!cb.checked)delete done[id];save();drawNav(id)});
