@@ -111,3 +111,12 @@ Sigue pendiente:
 
 - Cada video de cada lección trae ahora: para qué lo ves, nota de versión (V15/V16/V20, Comfort o Unified), en qué fijarte, un botón "Ver de mm:ss a mm:ss" (con un minuto de entrada antes del tema) o "Ver completo", y el índice del video con las partes que usa la lección marcadas.
 - Intento de completar los [minuto no verificado] con `youtube-transcript-api` 1.2.6: **YouTube bloquea la IP de la nube** (`IpBlocked: YouTube is blocking requests from your IP... most IPs from cloud providers are blocked by YouTube`), probado con H16 (9OmEf2rRYgw) y H01 (40wUdqGZ2rw). Los 11 videos sin minutos (H16-H26) siguen sin índice y la guía dice "velo completo". No se inventaron minutos.
+
+## Minutos de H16-H26 desde la PC del alumno (2026-12-21)
+
+- `youtube-transcript-api` 1.2.6 desde la PC local: **YouTube no bloqueó**. Se bajaron los subtítulos de los 11 videos.
+- **Índice completo** (transcripción legible): H23 (pista en español es-US), H25 y H26 (subtítulos automáticos en inglés).
+- **Anclas aproximadas** (marcadas "aprox." en lecciones, fuentes y web): H17, H18, H19, H21, H22 y H24. YouTube solo tiene un subtítulo automático marcado como alemán sobre audio en inglés; casi todo es ilegible y solo se tomaron minutos donde aparecen términos técnicos en inglés repetidos en el mismo tramo.
+- **Sin minutos** (ilegible, ninguna ancla confiable): H16 y H20. La guía dice "velo completo".
+- Ya no queda ningún "[minuto no verificado]" en lecciones ni temario.
+- El PDF (`curso-plc-siemens-tia-v21.pdf`) no se regeneró: en la PC local no hay pandoc. Sigue con el texto anterior en esas citas.

@@ -183,7 +183,7 @@ Notas generales:
 - **Quiz**: qué cambia en V21.1 respecto a actualización de proyectos; de qué depende la licencia desde V21.1; qué proyectos se pueden actualizar a V21; diferencia entre archivar y guardar como; qué es un trial y sus límites de uso.
 - **Fuentes previstas**: S01, S02, S04, S05, H15, H25, K06 (contraste: proceso de alta de software Siemens).
 - **Bee**: cap. 1, págs. 4-35 (vistas Portal/Proyecto, árbol, librerías, entorno de prueba online).
-- **Hegamurl**: H15 "Archive and Retrieve Projects", 01:25 (archivar) y 04:10 (recuperar); H25 "How to get SIEMENS TIA Portal V15..V20" [minuto no verificado].
+- **Hegamurl**: H15 "Archive and Retrieve Projects", 01:25 (archivar) y 04:10 (recuperar); H25 "How to get SIEMENS TIA Portal V15..V20" (00:46 sitio oficial de Siemens y versión de prueba de 21 días; 18:00 ejecutar como administrador y Automation License Manager).
 - **Archivo**: `modulos/M01-L01-entorno-tia-v21-licencias.md`
 
 #### L02. El ciclo de scan y el modelo de ejecución por OB (con puente desde Studio 5000)
@@ -239,7 +239,7 @@ Notas generales:
 - **Quiz**: diferencia TON/TOF/TP/TONR; qué es una multiinstancia y por qué la recomienda Siemens; qué pasa si se llama dos veces la misma instancia; cómo se monitorea el tiempo transcurrido.
 - **Fuentes previstas**: S09 (3.2.5 multiinstancias, 3.10.10 tiempos), S10 (regla de multiinstancias), H16, B01.
 - **Bee**: cap. 15, págs. 372-374 (delay timers); cap. 4, pág. 112 (timers en Siemens).
-- **Hegamurl**: H16 "How to use Timers (TON, TOF, TP, TONR)" [minuto no verificado].
+- **Hegamurl**: H16 "How to use Timers (TON, TOF, TP, TONR)" [sin minutos: el subtítulo automático del video no es legible].
 - **Archivo**: `modulos/M02-L05-timers-y-contadores.md`
 
 #### L06. Ladder mantenible: nombres, comentarios, referencias cruzadas y accesos solapados
@@ -269,7 +269,7 @@ Notas generales:
 - **Quiz**: diferencia FC/FB; qué variable conserva su valor entre ciclos; qué es call-by-value vs call-by-reference (InOut); por qué la guía pide solo variables locales dentro del bloque.
 - **Fuentes previstas**: S09 (3.2-3.4), S10 (reglas de interfaz y prefijos), H13, H17, H23, K02, B01.
 - **Bee**: cap. 2, págs. 48-62 (instancia vs global, paso de datos por interfaces).
-- **Hegamurl**: H13 "Static vs Temp Variables", 04:16, 08:26-09:51, 11:17; H17 "FC's and FB's When and How" [minuto no verificado]; H23 "Functions (and how to reuse them)" [minuto no verificado].
+- **Hegamurl**: H13 "Static vs Temp Variables", 04:16, 08:26-09:51, 11:17; H17 "FC's and FB's When and How" (aprox. 06:30-07:42 interfaz del bloque (entradas, salidas); 25:57-26:28 instancia del FB y crear una instancia nueva) [minutos aproximados: el subtítulo automático del video está mal reconocido]; H23 "Functions (and how to reuse them)" (02:12 crear la FC de la banda y mover sus redes; 05:04 interfaz del bloque: entradas; 06:36 parámetros locales (#) frente a tags globales (%); 08:48 salidas, y la banda como InOut por el set/reset; 12:25 la misma FC llamada dos veces).
 - **Archivo**: `modulos/M03-L07-fc-fb-interfaces.md`
 
 #### L08. Bloques de datos: globales, de instancia, optimizados y retentivos
@@ -282,7 +282,7 @@ Notas generales:
 - **Quiz**: ventajas del acceso optimizado; diferencia entre valor de arranque y actual; qué se conserva tras un STOP/RUN; por qué Siemens recomienda DB globales en lugar de marcas.
 - **Fuentes previstas**: S09 (2.6, 3.2.7, 3.5, 4.2), S10, H18, H19, B01.
 - **Bee**: cap. 2, págs. 54-56 (datos optimizados/no optimizados); cap. 13, págs. 343-350 (retener datos, descarga sin reinicialización, snapshots).
-- **Hegamurl**: H18 "DB's (Data Blocks)... why and how?!" [minuto no verificado]; H19 "Function Block Instances (Single, Multi, Parameter)" [minuto no verificado].
+- **Hegamurl**: H18 "DB's (Data Blocks)... why and how?!" (aprox. 03:09-03:50 DB global frente a DB de instancia; 13:29-15:22 snapshots de valores actuales; 16:06 valores de arranque) [minutos aproximados: el subtítulo automático del video está mal reconocido]; H19 "Function Block Instances (Single, Multi, Parameter)" (aprox. 03:22 instancia única (single instance); 08:52-10:00 instancia como parámetro; 15:23 multiinstancia) [minutos aproximados: el subtítulo automático del video está mal reconocido].
 - **Archivo**: `modulos/M03-L08-bloques-de-datos.md`
 
 #### L09. PLC data types (UDT) y objetos de control estándar
@@ -295,7 +295,7 @@ Notas generales:
 - **Quiz**: diferencia Struct vs UDT; por qué pasar UDT como InOut; qué secciones debe tener un objeto estándar; inconvenientes de abusar de UDT.
 - **Fuentes previstas**: S09 (3.6.4-3.6.5), S10 (prefijo `type`, UDT en vez de Struct), K02 (estructura Cfg/Par/Sts/Cmd/Flt), B01.
 - **Bee**: cap. 3, págs. 64-89 (structs y UDT, buenas prácticas, inconvenientes); cap. 6, págs. 184-211 (objetos de control estándar).
-- **Hegamurl**: H20 "Data Types and How to know what you need!" [minuto no verificado].
+- **Hegamurl**: H20 "Data Types and How to know what you need!" [sin minutos: el subtítulo automático del video no es legible].
 - **Archivo**: `modulos/M03-L09-udt-objetos-estandar.md`
 
 #### L10. Máquinas de estado: estados con nombre, transiciones gestionadas y modos
@@ -338,7 +338,7 @@ Notas generales:
 - **Quiz**: por qué el índice termina en una constante; qué hace NORM_X y SCALE_X; riesgo de un FOR largo en el ciclo; cómo recorrer un arreglo hacia atrás.
 - **Fuentes previstas**: S09 (3.6.2 ARRAY, 3.10.5-3.10.8 bucles), S10 (arreglos en plural, índice desde 0 hasta constante), H22, S11 (efecto en tiempo de ciclo).
 - **Bee**: cap. 15, págs. 374 (AT constructor) y 376-380 (serialización).
-- **Hegamurl**: H22 "Analog Processing / NORM_X and SCALE_X" [minuto no verificado]; H07, 04:27 (uso de arreglos).
+- **Hegamurl**: H22 "Analog Processing / NORM_X and SCALE_X" (aprox. 02:11-02:38 configurar el módulo y el canal analógico; 09:28-10:06 rango del valor analógico (27648); 15:47-15:56 escalado (SCALE)) [minutos aproximados: el subtítulo automático del video está mal reconocido]; H07, 04:27 (uso de arreglos).
 - **Archivo**: `modulos/M04-L12-arreglos-bucles-analogicas.md`
 
 #### L13. Elegir lenguaje, SCL dentro de LAD y librerías con tipos versionados
@@ -424,7 +424,7 @@ Notas generales:
 - **Quiz**: qué es un faceplate y su interfaz; cómo se liga a un UDT; ventajas de una plantilla de pantalla; cómo se cambia de pantalla en Unified.
 - **Fuentes previstas**: S01 (faceplates y thresholds en Unified V21), S03 (propiedad "Aussetzbar" de faceplates), B01, K05 (HMI después de PLC). Menús de Unified: verificar en Fase 2.
 - **Bee**: cap. 10, págs. 272-290 (propiedades, eventos, scripts); cap. 11, págs. 292-304 (faceplates V17); cap. 12, págs. 306-310 (navegación).
-- **Hegamurl**: H05, 14:14 (switch) y 20:13 (tags HMI); H26 "HMI Faceplates Part 3 - UDT implementation" [minuto no verificado].
+- **Hegamurl**: H05, 14:14 (switch) y 20:13 (tags HMI); H26 "HMI Faceplates Part 3 - UDT implementation" (02:13 crear la UDT (start, stop, nivel de apertura); 05:53 llevar la UDT a la librería del proyecto para que la HMI la vea; 07:19 elegir la UDT en la interfaz del faceplate; 12:27 liberar versión y ligar cada instancia a su válvula).
 - **Archivo**: `modulos/M06-L18-navegacion-y-faceplates.md`
 
 #### L19. Alarmas: discretas, analógicas, clases y alarmas desde el PLC
@@ -467,7 +467,7 @@ Notas generales:
 - **Quiz**: qué es un I-device; qué es un área de transferencia; cuándo exportar como GSD; ventajas del I-device frente a PUT/GET.
 - **Fuentes previstas**: S14, S15, H21, H09 (PLCSIM soft bus entre dispositivos simulados).
 - **Bee**: sin capítulo equivalente (Bee no cubre I-device); usar cap. 14, págs. 360-362 como repaso de conexiones.
-- **Hegamurl**: H21 "IO-Devices / PLC-PLC Communication" [minuto no verificado]; H09, 09:35 (PLCSIM soft bus).
+- **Hegamurl**: H21 "IO-Devices / PLC-PLC Communication" (aprox. 07:01-08:04 activar el modo I-device y las áreas de transferencia; 09:03-09:53 qué salida del controlador llega a qué entrada del dispositivo) [minutos aproximados: el subtítulo automático del video está mal reconocido]; H09, 09:35 (PLCSIM soft bus).
 - **Archivo**: `modulos/M07-L21-plc-plc-i-device.md`
 
 ---

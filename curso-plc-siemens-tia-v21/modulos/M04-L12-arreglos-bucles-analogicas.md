@@ -330,7 +330,7 @@ Criterio de aceptación: la tabla de valores del ejemplo coincide; una falla de 
 ## Para profundizar
 
 - **Bee** (B01): cap. 15, pág. 374 (constructor AT) y págs. 376-380 (serialización). Bee no tiene un capítulo dedicado a escalamiento analógico. En el PDF, suma 17.
-- **Hegamurl**: H22 "Analog Processing / NORM_X and SCALE_X" [minuto no verificado] (V15/V16, incluye visualización en HMI); H07, 04:27 (uso de arreglos).
+- **Hegamurl**: H22 "Analog Processing / NORM_X and SCALE_X" (aprox. 02:11-02:38 configurar el módulo y el canal analógico; 09:28-10:06 rango del valor analógico (27648); 15:47-15:56 escalado (SCALE)) [minutos aproximados: el subtítulo automático del video está mal reconocido] (V15/V16, incluye visualización en HMI); H07, 04:27 (uso de arreglos).
 - **Siemens**: Programming Guideline (S09), 3.6.2 y 3.10.5-3.10.8; función de procesamiento analógico de la colección de manuales S7-1500 (S49), "Representation of analog values" y "Scaling analog values".
 
 ## Estado de verificación

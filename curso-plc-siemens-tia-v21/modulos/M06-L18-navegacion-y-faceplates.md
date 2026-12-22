@@ -187,7 +187,7 @@ graph LR
 
 - **Bee**, cap. 10, págs. 272-290 (propiedades, eventos, scripts), cap. 11, págs. 292-304 (faceplates, V17) y cap. 12, págs. 306-310 (navegación). Basado en WinCC clásico/V17; los scripts de Unified son JavaScript.
 - **Hegamurl**, H05 (Comfort, V15): 14:14 (switch) y 20:13 (tags HMI).
-- **Hegamurl**, H26 "HMI Faceplates Part 3 - UDT implementation" [minuto no verificado] (faceplates con UDT en Comfort).
+- **Hegamurl**, H26 "HMI Faceplates Part 3 - UDT implementation" (02:13 crear la UDT (start, stop, nivel de apertura); 05:53 llevar la UDT a la librería del proyecto para que la HMI la vea; 07:19 elegir la UDT en la interfaz del faceplate; 12:27 liberar versión y ligar cada instancia a su válvula) (faceplates con UDT en Comfort).
 
 ## Estado de verificación
 

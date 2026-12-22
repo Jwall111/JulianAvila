@@ -244,7 +244,7 @@ Criterio de aceptación (el mismo comportamiento que en L05): con `autoSel` sin 
 ## Para profundizar
 
 - **Bee** (B01): cap. 2, págs. 48-62 (datos de instancia frente a globales y paso de datos por interfaces). Bee usa V17; los conceptos aplican igual en V21. En el PDF, suma 17 a cada página.
-- **Hegamurl**: H13 "Static vs Temp Variables", 04:16 (Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17 (resumen de diferencias); H17 "FC's and FB's When and How" [minuto no verificado]; H23 "Functions (and how to reuse them)" [minuto no verificado]. Los tres videos están grabados en V15/V16.
+- **Hegamurl**: H13 "Static vs Temp Variables", 04:16 (Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17 (resumen de diferencias); H17 "FC's and FB's When and How" (aprox. 06:30-07:42 interfaz del bloque (entradas, salidas); 25:57-26:28 instancia del FB y crear una instancia nueva) [minutos aproximados: el subtítulo automático del video está mal reconocido]; H23 "Functions (and how to reuse them)" (02:12 crear la FC de la banda y mover sus redes; 05:04 interfaz del bloque: entradas; 06:36 parámetros locales (#) frente a tags globales (%); 08:48 salidas, y la banda como InOut por el set/reset; 12:25 la misma FC llamada dos veces). Los tres videos están grabados en V15/V16.
 - **Siemens**: Programming Guideline (S09), cap. 3.2-3.4; Programming Styleguide (S10), cap. 4.1-4.2.
 
 ## Estado de verificación

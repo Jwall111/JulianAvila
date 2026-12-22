@@ -232,7 +232,7 @@ Byte | Campo | Tipo | Unidad/valores | Quién escribe | Qué pasa si el enlace c
 ## Para profundizar
 
 - **Bee**: no cubre I-device. Repaso de conexiones en cap. 14, págs. 360-362.
-- **Hegamurl**: H21 "IO-Devices / PLC-PLC Communication" [minuto no verificado], grabado en V16; H09 "PLC Simulation (PLCSIM S7-1500 V20)", 09:35 (Softbus de PLCSIM).
+- **Hegamurl**: H21 "IO-Devices / PLC-PLC Communication" (aprox. 07:01-08:04 activar el modo I-device y las áreas de transferencia; 09:03-09:53 qué salida del controlador llega a qué entrada del dispositivo) [minutos aproximados: el subtítulo automático del video está mal reconocido], grabado en V16; H09 "PLC Simulation (PLCSIM S7-1500 V20)", 09:35 (Softbus de PLCSIM).
 
 ## Estado de verificación
 

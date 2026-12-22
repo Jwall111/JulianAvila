@@ -157,7 +157,7 @@ Checklist de auditoría de un proyecto Comfort de planta:
 - **Bee**, cap. 9, págs. 256-270 (entorno HMI con Comfort Panel), cap. 10, págs. 272-290 (propiedades, eventos, scripts), cap. 11, págs. 292-304 (faceplates), cap. 12, págs. 306-330 (navegación y alarmas). Todo en V17 y WinCC clásico: aquí es lectura directa, no solo de apoyo.
 - **Hegamurl**, H05 "HMI/TP Integration" (Comfort, V15): 01:29 (agregar Comfort Panel), 04:23 (conexión), 06:22 (tags), 11:18-13:13 (eventos de botón), 14:14 (switch), 17:15 (campo E/S), 20:13 (tags HMI), 22:15-26:21 (simulación con PLCSIM).
 - **Hegamurl**, H06 "HMI Easy Alarms" (Comfort, V15): 03:27-04:26, 06:30, 07:26, 12:23, 13:18-16:24.
-- **Hegamurl**, H26 "HMI Faceplates Part 3 - UDT implementation" [minuto no verificado].
+- **Hegamurl**, H26 "HMI Faceplates Part 3 - UDT implementation" (02:13 crear la UDT (start, stop, nivel de apertura); 05:53 llevar la UDT a la librería del proyecto para que la HMI la vea; 07:19 elegir la UDT en la interfaz del faceplate; 12:27 liberar versión y ligar cada instancia a su válvula).
 
 ## Estado de verificación
 

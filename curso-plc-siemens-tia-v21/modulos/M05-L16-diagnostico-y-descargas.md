@@ -210,7 +210,7 @@ Para guardar valores puedes usar dos herramientas: el **snapshot** de los valore
 
 - **Bee**, cap. 13, págs. 336-358 (descargas, acciones de carga, retentivos, descarga sin reinicialización, snapshots, upload). V17: no incluye "Keep actual values" de V21, pero explica la reserva de memoria y los snapshots que sigues necesitando.
 - **Hegamurl**, H11 "PLC Simulation Hardware Events (PLCSIM S7-1500 V20)", misma familia que tu CPU base: 00:57-01:55 (tipos de eventos), 05:47-06:42 (provocar falla), 07:39 (reparar), 09:31 (PLCSIM se cuelga: guarda antes), 11:25 (OB de error).
-- **Hegamurl**, H18 "DB's (Data Blocks)... why and how?!" [minuto no verificado] (valores de arranque, retentividad, snapshots).
+- **Hegamurl**, H18 "DB's (Data Blocks)... why and how?!" (aprox. 03:09-03:50 DB global frente a DB de instancia; 13:29-15:22 snapshots de valores actuales; 16:06 valores de arranque) [minutos aproximados: el subtítulo automático del video está mal reconocido] (valores de arranque, retentividad, snapshots).
 
 ## Estado de verificación
 

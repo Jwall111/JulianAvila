@@ -168,7 +168,7 @@ Entregable: el entorno verificado y el proyecto base de la estación, respaldado
 
 | Error | Consecuencia | Cómo evitarlo |
 |---|---|---|
-| Descargar instaladores o "cracks" de sitios no oficiales | Malware en la PC con la que te conectarás a máquinas de clientes; fin de tu credibilidad | Solo medio oficial de Siemens o SiePortal. H25 lista enlaces a pruebas oficiales [minuto no verificado]; tú ya tienes licencia completa |
+| Descargar instaladores o "cracks" de sitios no oficiales | Malware en la PC con la que te conectarás a máquinas de clientes; fin de tu credibilidad | Solo medio oficial de Siemens o SiePortal. H25 lista enlaces a pruebas oficiales (00:46 sitio oficial de Siemens y versión de prueba de 21 días; 18:00 ejecutar como administrador y Automation License Manager); tú ya tienes licencia completa |
 | Abrir el proyecto de un cliente en una versión mayor | Queda actualizado y ya no abre en su versión (S33) | Preguntar versión; trabajar sobre una copia recuperada del `.zap` |
 | Suponer que "si está instalado, está licenciado" | TIA Portal abre en modo sin licencia el día menos oportuno (S32) | Cruzar "Installed software" con las claves del ALM |
 | Usar Windows 11 Home con STEP 7 Professional | Edición no soportada para Professional (S32) | Windows 11 Professional o Enterprise de la lista |
@@ -247,7 +247,7 @@ Plantilla `ENTORNO.md`:
 ## Para profundizar
 
 - **Bee (B01)**: cap. 1, págs. 4-35 impresas (PDF 21-52): vistas Portal y Proyecto, árbol del proyecto, librerías y entorno de prueba online. Está escrito para V17 y con S7-1500, como la CPU base del curso; los conceptos aplican, los menús de V21 se toman de esta lección.
-- **Hegamurl**: H15 "Archive and Retrieve Projects" (V16), 01:25 (archivar) y 04:10 (recuperar); en V21 la extensión es `.zap21`. H02 (V15, S7-1500), 03:24 y 05:23, y H09 (V20, S7-1500) para ver el flujo de simulación. H25 "How to get SIEMENS TIA Portal V15..V20" [minuto no verificado], solo como referencia de enlaces oficiales.
+- **Hegamurl**: H15 "Archive and Retrieve Projects" (V16), 01:25 (archivar) y 04:10 (recuperar); en V21 la extensión es `.zap21`. H02 (V15, S7-1500), 03:24 y 05:23, y H09 (V20, S7-1500) para ver el flujo de simulación. H25 "How to get SIEMENS TIA Portal V15..V20" (00:46 sitio oficial de Siemens y versión de prueba de 21 días; 18:00 ejecutar como administrador y Automation License Manager), solo como referencia de enlaces oficiales.
 
 ## Estado de verificación
 

@@ -204,13 +204,87 @@
 "id": "H25",
 "title": "How to get SIEMENS TIA Portal V15..V20",
 "url": "https://www.youtube.com/watch?v=xE25v2Y2_t4",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "00:46",
+"to": "",
+"s": 46,
+"note": "sitio oficial de Siemens y versión de prueba de 21 días"
+},
+{
+"t": "18:00",
+"to": "",
+"s": 1080,
+"note": "ejecutar como administrador y Automation License Manager"
+}
+],
+"unverified": false,
 "dur": "20:20",
 "ver": "V15-V20",
 "year": "2025",
-"map": [],
-"topic": "Enlaces a trials oficiales.",
+"map": [
+{
+"t": "00:46",
+"to": "",
+"s": 46,
+"what": "sitio oficial de Siemens y versión de prueba de 21 días"
+},
+{
+"t": "01:31",
+"to": "",
+"s": 91,
+"what": "revisar los requisitos del sistema operativo"
+},
+{
+"t": "02:58",
+"to": "",
+"s": 178,
+"what": "qué descargar: STEP 7 y WinCC Basic/Comfort/Advanced o Professional"
+},
+{
+"t": "04:22",
+"to": "",
+"s": 262,
+"what": "control de exportación y verificación de datos"
+},
+{
+"t": "06:30",
+"to": "",
+"s": 390,
+"what": "desempacar los archivos e iniciar la instalación"
+},
+{
+"t": "08:39",
+"to": "",
+"s": 519,
+"what": "tipo de instalación: típica, personalizada o mínima"
+},
+{
+"t": "14:22",
+"to": "",
+"s": 862,
+"what": "primer proyecto y cambiar el idioma de la interfaz"
+},
+{
+"t": "16:32",
+"to": "",
+"s": 992,
+"what": "activar la licencia de prueba al agregar un dispositivo"
+},
+{
+"t": "18:00",
+"to": "",
+"s": 1080,
+"what": "ejecutar como administrador y Automation License Manager"
+},
+{
+"t": "19:26",
+"to": "",
+"s": 1166,
+"what": "descargar PLCSIM"
+}
+],
+"topic": "",
 "why": [
 "H25 \"How to get SIEMENS TIA Portal V15..V20\" [minuto no verificado], solo como referencia de enlaces oficiales."
 ],
@@ -218,9 +292,11 @@
 "mode": "full",
 "from": 0
 },
-"para": "Solo como referencia de dónde Siemens publica versiones de prueba oficiales; tú ya tienes licencia completa.",
-"fijate": "Que los enlaces sean de siemens.com o SiePortal. No necesitas verlo para avanzar.",
-"vnote": "Está grabado en TIA Portal V15-V20, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"para": "Solo como referencia: muestra el sitio oficial de Siemens y la licencia de prueba; tú ya tienes licencia completa. Lo útil para esta lección es cómo se ve el Automation License Manager.",
+"fijate": "La parte de 18:00: ejecutar TIA como administrador y la lista de licencias en el Automation License Manager. Su advertencia de Windows 10 Home vale para V15; en V21 Home solo sirve para ediciones Basic.",
+"vnote": "Está grabado en TIA Portal V15-V20, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": false,
+"nomap": ""
 }
 ]
 },
@@ -910,8 +986,10 @@
 "from": 0
 },
 "para": "Ver los cuatro temporizadores IEC (TON, TOF, TP, TONR) funcionando antes de usarlos como multiinstancia.",
-"fijate": "Cómo se comporta Q y ET de cada uno con la entrada IN. No hay índice de minutos: velo completo.",
-"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "Cómo se comporta Q y ET de cada uno con la entrada IN.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": false,
+"nomap": "Sin índice por minutos: el subtítulo automático de este video no es legible, así que velo completo."
 }
 ]
 },
@@ -1112,13 +1190,45 @@
 "id": "H17",
 "title": "TIA Portal: FC's and FB's When and How to use them",
 "url": "https://www.youtube.com/watch?v=B0KjK0C5Hi0",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "06:30",
+"to": "07:42",
+"s": 390,
+"note": "interfaz del bloque (entradas, salidas)"
+},
+{
+"t": "25:57",
+"to": "26:28",
+"s": 1557,
+"note": "instancia del FB y crear una instancia nueva"
+}
+],
+"unverified": false,
 "dur": "26:59",
 "ver": "V15/V16",
 "year": "~2019",
-"map": [],
-"topic": "FC vs FB, interfaz, Temp, Static, DB de instancia.",
+"map": [
+{
+"t": "06:30",
+"to": "07:42",
+"s": 390,
+"what": "interfaz del bloque (entradas, salidas)"
+},
+{
+"t": "07:48",
+"to": "",
+"s": 468,
+"what": "actualizar la llamada del bloque tras cambiar la interfaz"
+},
+{
+"t": "25:57",
+"to": "26:28",
+"s": 1557,
+"what": "instancia del FB y crear una instancia nueva"
+}
+],
+"topic": "",
 "why": [
 "H13 \"Static vs Temp Variables\", 04:16 (Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17 (resumen de diferencias); H17 \"FC's and FB's When and How\" [minuto no verificado]; H23 \"Functions (and how to reuse them)\" [minuto no verificado]."
 ],
@@ -1127,20 +1237,138 @@
 "from": 0
 },
 "para": "Ver cuándo conviene FC y cuándo FB, con interfaz, Temp, Static y DB de instancia.",
-"fijate": "El criterio para elegir: si el bloque necesita recordar algo entre ciclos, es FB. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "El criterio para elegir: si el bloque necesita recordar algo entre ciclos, es FB.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": true,
+"nomap": ""
 },
 {
 "id": "H23",
 "title": "TIA Portal: Functions (and how to reuse them)",
 "url": "https://www.youtube.com/watch?v=C8nqdIif91E",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "02:12",
+"to": "",
+"s": 132,
+"note": "crear la FC de la banda y mover sus redes"
+},
+{
+"t": "05:04",
+"to": "",
+"s": 304,
+"note": "interfaz del bloque: entradas"
+},
+{
+"t": "06:36",
+"to": "",
+"s": 396,
+"note": "parámetros locales (#) frente a tags globales (%)"
+},
+{
+"t": "08:48",
+"to": "",
+"s": 528,
+"note": "salidas, y la banda como InOut por el set/reset"
+},
+{
+"t": "12:25",
+"to": "",
+"s": 745,
+"note": "la misma FC llamada dos veces"
+}
+],
+"unverified": false,
 "dur": "21:32",
 "ver": "V15/V16",
 "year": "~2019",
-"map": [],
-"topic": "FC reutilizable, símbolos locales/globales.",
+"map": [
+{
+"t": "00:01",
+"to": "",
+"s": 1,
+"what": "repaso del programa de la banda (3 sensores y un botón)"
+},
+{
+"t": "01:28",
+"to": "",
+"s": 88,
+"what": "por qué no meter todo en OB1; agregar un bloque nuevo"
+},
+{
+"t": "02:12",
+"to": "",
+"s": 132,
+"what": "crear la FC de la banda y mover sus redes"
+},
+{
+"t": "02:55",
+"to": "",
+"s": 175,
+"what": "llamar la FC desde OB1"
+},
+{
+"t": "04:21",
+"to": "",
+"s": 261,
+"what": "dos bandas: copiar y pegar frente a reutilizar la FC"
+},
+{
+"t": "05:04",
+"to": "",
+"s": 304,
+"what": "interfaz del bloque: entradas"
+},
+{
+"t": "06:36",
+"to": "",
+"s": 396,
+"what": "parámetros locales (#) frente a tags globales (%)"
+},
+{
+"t": "08:48",
+"to": "",
+"s": 528,
+"what": "salidas, y la banda como InOut por el set/reset"
+},
+{
+"t": "10:17",
+"to": "",
+"s": 617,
+"what": "llamada en rojo: actualizar la llamada del bloque"
+},
+{
+"t": "10:59",
+"to": "",
+"s": 659,
+"what": "conectar los sensores reales y negar el NC en la llamada"
+},
+{
+"t": "12:25",
+"to": "",
+"s": 745,
+"what": "la misma FC llamada dos veces"
+},
+{
+"t": "16:51",
+"to": "",
+"s": 1011,
+"what": "error: dos llamadas usando las mismas E/S"
+},
+{
+"t": "17:35",
+"to": "",
+"s": 1055,
+"what": "descarga y prueba en PLCSIM con dos bandas"
+},
+{
+"t": "19:45",
+"to": "",
+"s": 1185,
+"what": "las instrucciones de Siemens también son funciones reutilizables"
+}
+],
+"topic": "",
 "why": [
 "H13 \"Static vs Temp Variables\", 04:16 (Temp pierde su valor), 08:26-09:51 (Static reservada en memoria), 11:17 (resumen de diferencias); H17 \"FC's and FB's When and How\" [minuto no verificado]; H23 \"Functions (and how to reuse them)\" [minuto no verificado]."
 ],
@@ -1148,9 +1376,11 @@
 "mode": "full",
 "from": 0
 },
-"para": "Ver cómo reutilizar una FC con símbolos locales en lugar de globales.",
-"fijate": "Que dentro de la FC usa parámetros (#) y no tags globales. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"para": "Ver cómo se pasa un programa de OB1 a una FC reutilizable con parámetros, y la misma FC llamada para dos bandas.",
+"fijate": "Cómo cambia de tags globales (%) a parámetros locales (#), y por qué la banda va como InOut: una FC no recuerda nada entre ciclos. En esta lección eso se resuelve mejor con un FB y Static.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": false,
+"nomap": ""
 }
 ]
 },
@@ -1165,13 +1395,51 @@
 "id": "H18",
 "title": "TIA Portal: DB's (Data Blocks)... why and how?!",
 "url": "https://www.youtube.com/watch?v=osuiU0Rn4OM",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "03:09",
+"to": "03:50",
+"s": 189,
+"note": "DB global frente a DB de instancia"
+},
+{
+"t": "13:29",
+"to": "15:22",
+"s": 809,
+"note": "snapshots de valores actuales"
+},
+{
+"t": "16:06",
+"to": "",
+"s": 966,
+"note": "valores de arranque"
+}
+],
+"unverified": false,
 "dur": "18:23",
 "ver": "V15/V16",
 "year": "~2019",
-"map": [],
-"topic": "DB de instancia/global, valores de arranque, retentividad, snapshots.",
+"map": [
+{
+"t": "03:09",
+"to": "03:50",
+"s": 189,
+"what": "DB global frente a DB de instancia"
+},
+{
+"t": "13:29",
+"to": "15:22",
+"s": 809,
+"what": "snapshots de valores actuales"
+},
+{
+"t": "16:06",
+"to": "",
+"s": 966,
+"what": "valores de arranque"
+}
+],
+"topic": "",
 "why": [
 "H18 \"DB's (Data Blocks)... why and how?!\" [minuto no verificado]; H19 \"Function Block Instances (Single, Multi, Parameter)\" [minuto no verificado]."
 ],
@@ -1180,20 +1448,60 @@
 "from": 0
 },
 "para": "Ver DB globales y de instancia, valores de arranque, retentividad y snapshots.",
-"fijate": "La diferencia entre valor de arranque y valor actual. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "La diferencia entre valor de arranque y valor actual.",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": true,
+"nomap": ""
 },
 {
 "id": "H19",
 "title": "TIA Portal: Function Block Instances (Single, Multi, Parameter)",
 "url": "https://www.youtube.com/watch?v=an3sUW6j0vY",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "03:22",
+"to": "",
+"s": 202,
+"note": "instancia única (single instance)"
+},
+{
+"t": "08:52",
+"to": "10:00",
+"s": 532,
+"note": "instancia como parámetro"
+},
+{
+"t": "15:23",
+"to": "",
+"s": 923,
+"note": "multiinstancia"
+}
+],
+"unverified": false,
 "dur": "18:57",
 "ver": "V16",
 "year": "~2020",
-"map": [],
-"topic": "Tipos de instancia.",
+"map": [
+{
+"t": "03:22",
+"to": "",
+"s": 202,
+"what": "instancia única (single instance)"
+},
+{
+"t": "08:52",
+"to": "10:00",
+"s": 532,
+"what": "instancia como parámetro"
+},
+{
+"t": "15:23",
+"to": "",
+"s": 923,
+"what": "multiinstancia"
+}
+],
+"topic": "",
 "why": [
 "H18 \"DB's (Data Blocks)... why and how?!\" [minuto no verificado]; H19 \"Function Block Instances (Single, Multi, Parameter)\" [minuto no verificado]."
 ],
@@ -1202,8 +1510,10 @@
 "from": 0
 },
 "para": "Ver los tipos de instancia de un FB: única, multiinstancia y como parámetro.",
-"fijate": "Dónde queda guardada cada instancia. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "Dónde queda guardada cada instancia.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": true,
+"nomap": ""
 }
 ]
 },
@@ -1233,8 +1543,10 @@
 "from": 0
 },
 "para": "Repasar los tipos de datos para elegir bien los miembros de tus UDT.",
-"fijate": "Qué tipo usa para cada caso (Bool, Int, Real, Time). No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "Qué tipo usa para cada caso (Bool, Int, Real, Time).",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": false,
+"nomap": "Sin índice por minutos: el subtítulo automático de este video no es legible, así que velo completo."
 }
 ]
 },
@@ -1452,13 +1764,63 @@
 "id": "H22",
 "title": "TIA Portal: Analog Processing / NORM_X and SCALE_X",
 "url": "https://www.youtube.com/watch?v=bSKgQRJbZ6g",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "02:11",
+"to": "02:38",
+"s": 131,
+"note": "configurar el módulo y el canal analógico"
+},
+{
+"t": "09:28",
+"to": "10:06",
+"s": 568,
+"note": "rango del valor analógico (27648)"
+},
+{
+"t": "15:47",
+"to": "15:56",
+"s": 947,
+"note": "escalado (SCALE)"
+}
+],
+"unverified": false,
 "dur": "25:29",
 "ver": "V15/V16",
 "year": "~2019",
-"map": [],
-"topic": "Escalamiento analógico y visualización en HMI.",
+"map": [
+{
+"t": "02:11",
+"to": "02:38",
+"s": 131,
+"what": "configurar el módulo y el canal analógico"
+},
+{
+"t": "03:45",
+"to": "",
+"s": 225,
+"what": "tipo de medición (tensión)"
+},
+{
+"t": "09:28",
+"to": "10:06",
+"s": 568,
+"what": "rango del valor analógico (27648)"
+},
+{
+"t": "15:47",
+"to": "15:56",
+"s": 947,
+"what": "escalado (SCALE)"
+},
+{
+"t": "16:40",
+"to": "",
+"s": 1000,
+"what": "límite inferior"
+}
+],
+"topic": "",
 "why": [
 "H22 \"Analog Processing / NORM_X and SCALE_X\" [minuto no verificado] (V15/V16, incluye visualización en HMI); H07, 04:27 (uso de arreglos)."
 ],
@@ -1467,8 +1829,10 @@
 "from": 0
 },
 "para": "Ver el escalado analógico con NORM_X y SCALE_X, que es el que usas para tankLevelRaw.",
-"fijate": "Los rangos que pone en NORM_X (0-27648) y en SCALE_X (unidades de ingeniería). No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "Los rangos que pone en NORM_X (0-27648) y en SCALE_X (unidades de ingeniería).",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": true,
+"nomap": ""
 }
 ]
 },
@@ -2005,13 +2369,51 @@
 "id": "H18",
 "title": "TIA Portal: DB's (Data Blocks)... why and how?!",
 "url": "https://www.youtube.com/watch?v=osuiU0Rn4OM",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "03:09",
+"to": "03:50",
+"s": 189,
+"note": "DB global frente a DB de instancia"
+},
+{
+"t": "13:29",
+"to": "15:22",
+"s": 809,
+"note": "snapshots de valores actuales"
+},
+{
+"t": "16:06",
+"to": "",
+"s": 966,
+"note": "valores de arranque"
+}
+],
+"unverified": false,
 "dur": "18:23",
 "ver": "V15/V16",
 "year": "~2019",
-"map": [],
-"topic": "DB de instancia/global, valores de arranque, retentividad, snapshots.",
+"map": [
+{
+"t": "03:09",
+"to": "03:50",
+"s": 189,
+"what": "DB global frente a DB de instancia"
+},
+{
+"t": "13:29",
+"to": "15:22",
+"s": 809,
+"what": "snapshots de valores actuales"
+},
+{
+"t": "16:06",
+"to": "",
+"s": 966,
+"what": "valores de arranque"
+}
+],
+"topic": "",
 "why": [
 "Hegamurl, H18 \"DB's (Data Blocks)... why and how?!\" [minuto no verificado] (valores de arranque, retentividad, snapshots)."
 ],
@@ -2020,8 +2422,10 @@
 "from": 0
 },
 "para": "Repasar valores de arranque y snapshots de DB, que importan al elegir el tipo de descarga.",
-"fijate": "Qué pasa con los valores actuales de un DB al cargar. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "Qué pasa con los valores actuales de un DB al cargar (snapshots).",
+"vnote": "Está grabado en TIA Portal V15/V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": true,
+"nomap": ""
 }
 ]
 },
@@ -2234,13 +2638,111 @@
 "id": "H26",
 "title": "TIA Portal: HMI Faceplates Part 3 - UDT implementation",
 "url": "https://www.youtube.com/watch?v=vxVSMVLh2Mw",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "02:13",
+"to": "",
+"s": 133,
+"note": "crear la UDT (start, stop, nivel de apertura)"
+},
+{
+"t": "05:53",
+"to": "",
+"s": 353,
+"note": "llevar la UDT a la librería del proyecto para que la HMI la vea"
+},
+{
+"t": "07:19",
+"to": "",
+"s": 439,
+"note": "elegir la UDT en la interfaz del faceplate"
+},
+{
+"t": "12:27",
+"to": "",
+"s": 747,
+"note": "liberar versión y ligar cada instancia a su válvula"
+}
+],
+"unverified": false,
 "dur": "17:24",
 "ver": "V16 aprox.",
 "year": "~2021",
-"map": [],
-"topic": "Faceplates ligados a UDT (Comfort).",
+"map": [
+{
+"t": "00:00",
+"to": "",
+"s": 0,
+"what": "objetivo: ligar el faceplate a una UDT"
+},
+{
+"t": "00:43",
+"to": "",
+"s": 43,
+"what": "conectar el PLC y la HMI"
+},
+{
+"t": "01:30",
+"to": "",
+"s": 90,
+"what": "quitar los tags de HMI sueltos"
+},
+{
+"t": "02:13",
+"to": "",
+"s": 133,
+"what": "crear la UDT (start, stop, nivel de apertura)"
+},
+{
+"t": "03:41",
+"to": "",
+"s": 221,
+"what": "DB con una variable del tipo UDT por válvula"
+},
+{
+"t": "05:10",
+"to": "",
+"s": 310,
+"what": "editar el faceplate: propiedad del tipo UDT"
+},
+{
+"t": "05:53",
+"to": "",
+"s": 353,
+"what": "llevar la UDT a la librería del proyecto para que la HMI la vea"
+},
+{
+"t": "07:19",
+"to": "",
+"s": 439,
+"what": "elegir la UDT en la interfaz del faceplate"
+},
+{
+"t": "10:16",
+"to": "",
+"s": 616,
+"what": "ligar slider y botones a la UDT"
+},
+{
+"t": "12:27",
+"to": "",
+"s": 747,
+"what": "liberar versión y ligar cada instancia a su válvula"
+},
+{
+"t": "13:53",
+"to": "",
+"s": 833,
+"what": "simular la HMI y PLCSIM"
+},
+{
+"t": "14:35",
+"to": "",
+"s": 875,
+"what": "prueba y una tercera válvula en segundos"
+}
+],
+"topic": "",
 "why": [
 "Bee (cap. 11) y Hegamurl (H26) muestran faceplates en WinCC clásico.",
 "Hegamurl, H26 \"HMI Faceplates Part 3 - UDT implementation\" [minuto no verificado] (faceplates con UDT en Comfort)."
@@ -2250,8 +2752,10 @@
 "from": 0
 },
 "para": "Ver faceplates ligados a una UDT, la técnica central de esta lección.",
-"fijate": "Cómo la interfaz del faceplate usa la UDT completa. Es Comfort: en Unified cambian los menús. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
+"fijate": "Cómo la UDT tiene que estar en la librería del proyecto para que la HMI la vea, y cómo la interfaz del faceplate recibe la UDT completa. Es Comfort: en Unified cambian los menús.",
+"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified.",
+"approx": false,
+"nomap": ""
 }
 ]
 },
@@ -2568,13 +3072,111 @@
 "id": "H26",
 "title": "TIA Portal: HMI Faceplates Part 3 - UDT implementation",
 "url": "https://www.youtube.com/watch?v=vxVSMVLh2Mw",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "02:13",
+"to": "",
+"s": 133,
+"note": "crear la UDT (start, stop, nivel de apertura)"
+},
+{
+"t": "05:53",
+"to": "",
+"s": 353,
+"note": "llevar la UDT a la librería del proyecto para que la HMI la vea"
+},
+{
+"t": "07:19",
+"to": "",
+"s": 439,
+"note": "elegir la UDT en la interfaz del faceplate"
+},
+{
+"t": "12:27",
+"to": "",
+"s": 747,
+"note": "liberar versión y ligar cada instancia a su válvula"
+}
+],
+"unverified": false,
 "dur": "17:24",
 "ver": "V16 aprox.",
 "year": "~2021",
-"map": [],
-"topic": "Faceplates ligados a UDT (Comfort).",
+"map": [
+{
+"t": "00:00",
+"to": "",
+"s": 0,
+"what": "objetivo: ligar el faceplate a una UDT"
+},
+{
+"t": "00:43",
+"to": "",
+"s": 43,
+"what": "conectar el PLC y la HMI"
+},
+{
+"t": "01:30",
+"to": "",
+"s": 90,
+"what": "quitar los tags de HMI sueltos"
+},
+{
+"t": "02:13",
+"to": "",
+"s": 133,
+"what": "crear la UDT (start, stop, nivel de apertura)"
+},
+{
+"t": "03:41",
+"to": "",
+"s": 221,
+"what": "DB con una variable del tipo UDT por válvula"
+},
+{
+"t": "05:10",
+"to": "",
+"s": 310,
+"what": "editar el faceplate: propiedad del tipo UDT"
+},
+{
+"t": "05:53",
+"to": "",
+"s": 353,
+"what": "llevar la UDT a la librería del proyecto para que la HMI la vea"
+},
+{
+"t": "07:19",
+"to": "",
+"s": 439,
+"what": "elegir la UDT en la interfaz del faceplate"
+},
+{
+"t": "10:16",
+"to": "",
+"s": 616,
+"what": "ligar slider y botones a la UDT"
+},
+{
+"t": "12:27",
+"to": "",
+"s": 747,
+"what": "liberar versión y ligar cada instancia a su válvula"
+},
+{
+"t": "13:53",
+"to": "",
+"s": 833,
+"what": "simular la HMI y PLCSIM"
+},
+{
+"t": "14:35",
+"to": "",
+"s": 875,
+"what": "prueba y una tercera válvula en segundos"
+}
+],
+"topic": "",
 "why": [
 "Además, el libro de Bee (caps. 9-12) y los videos de Hegamurl (H05, H06, H26) están hechos con Comfort: entender esa tecnología te permite aprovecharlos.",
 "Hegamurl, H26 \"HMI Faceplates Part 3 - UDT implementation\" [minuto no verificado]."
@@ -2584,8 +3186,10 @@
 "from": 0
 },
 "para": "Faceplates en Comfort ligados a UDT.",
-"fijate": "Cómo se modifica un faceplate existente. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified."
+"fijate": "Cómo se modifica un faceplate existente y se liberan versiones nuevas a sus instancias (12:27).",
+"vnote": "Está grabado en TIA Portal V16 aprox., años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones. Usa un panel WinCC Comfort, no Unified.",
+"approx": false,
+"nomap": ""
 }
 ]
 },
@@ -2754,13 +3358,57 @@
 "id": "H21",
 "title": "TIA Portal: IO-Devices / PLC-PLC Communication",
 "url": "https://www.youtube.com/watch?v=ZcgyhDg97oM",
-"times": [],
-"unverified": true,
+"times": [
+{
+"t": "07:01",
+"to": "08:04",
+"s": 421,
+"note": "activar el modo I-device y las áreas de transferencia"
+},
+{
+"t": "09:03",
+"to": "09:53",
+"s": 543,
+"note": "qué salida del controlador llega a qué entrada del dispositivo"
+}
+],
+"unverified": false,
 "dur": "15:47",
 "ver": "V16",
 "year": "~2020",
-"map": [],
-"topic": "I-device PROFINET (según descripción: todas las S7-1500 y S7-1200 desde FW 4.0).",
+"map": [
+{
+"t": "00:20",
+"to": "",
+"s": 20,
+"what": "IO controller e IO device"
+},
+{
+"t": "01:16",
+"to": "",
+"s": 76,
+"what": "interfaz PROFINET del dispositivo"
+},
+{
+"t": "07:01",
+"to": "08:04",
+"s": 421,
+"what": "activar el modo I-device y las áreas de transferencia"
+},
+{
+"t": "09:03",
+"to": "09:53",
+"s": 543,
+"what": "qué salida del controlador llega a qué entrada del dispositivo"
+},
+{
+"t": "12:19",
+"to": "12:53",
+"s": 739,
+"what": "carga y prueba de los dos PLC"
+}
+],
+"topic": "",
 "why": [
 "H21 \"IO-Devices / PLC-PLC Communication\" [minuto no verificado], grabado en V16; H09 \"PLC Simulation (PLCSIM S7-1500 V20)\", 09:35 (Softbus de PLCSIM)."
 ],
@@ -2769,8 +3417,10 @@
 "from": 0
 },
 "para": "Ver la configuración de un I-device para comunicación PLC-PLC.",
-"fijate": "Cómo define las áreas de transferencia de cada lado. No hay índice: velo completo.",
-"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones."
+"fijate": "Cómo define las áreas de transferencia de cada lado.",
+"vnote": "Está grabado en TIA Portal V16, años antes de V21: la idea es la misma, pero algunos menús y pantallas se ven distintos. Sigue el concepto, no la posición de los botones.",
+"approx": true,
+"nomap": ""
 },
 {
 "id": "H09",

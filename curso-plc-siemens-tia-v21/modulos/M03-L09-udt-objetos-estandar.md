@@ -276,7 +276,7 @@ Llénala antes de programar cualquier objeto nuevo y guárdala en `docs/objetos/
 ## Para profundizar
 
 - **Bee** (B01): cap. 3, págs. 64-89 (structs y UDT, buenas prácticas, inconvenientes y abuso de UDT); cap. 6, págs. 184-211 (objetos de control estándar: planeación de interfaces, flexibilidad, extensión). Es el mejor complemento de esta lección. Bee usa V17; el concepto es idéntico en V21. En el PDF, suma 17.
-- **Hegamurl**: H20 "Data Types and How to know what you need!" [minuto no verificado] (V16).
+- **Hegamurl**: H20 "Data Types and How to know what you need!" [sin minutos: el subtítulo automático del video no es legible] (V16).
 - **Siemens**: Programming Guideline (S09), 3.6.4-3.6.5; Programming Styleguide (S10), 4.1.5 y 4.2.4.
 
 ## Estado de verificación

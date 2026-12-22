@@ -252,7 +252,7 @@ Criterio de aceptación: tras STOP/RUN la receta y el contador de producción se
 ## Para profundizar
 
 - **Bee** (B01): cap. 2, págs. 54-56 (datos optimizados y no optimizados); cap. 13, págs. 343-350 (retener datos, descarga sin reinicialización, snapshots). Bee usa V17 y S7-1500; la acción "Keep actual values" del diálogo "Load preview" es posterior al libro (V21, S7-1500 FW V4.1). En el PDF, suma 17.
-- **Hegamurl**: H18 "DB's (Data Blocks)... why and how?!" [minuto no verificado]; H19 "Function Block Instances (Single, Multi, Parameter)" [minuto no verificado]. Ambos en V15/V16.
+- **Hegamurl**: H18 "DB's (Data Blocks)... why and how?!" (aprox. 03:09-03:50 DB global frente a DB de instancia; 13:29-15:22 snapshots de valores actuales; 16:06 valores de arranque) [minutos aproximados: el subtítulo automático del video está mal reconocido]; H19 "Function Block Instances (Single, Multi, Parameter)" (aprox. 03:22 instancia única (single instance); 08:52-10:00 instancia como parámetro; 15:23 multiinstancia) [minutos aproximados: el subtítulo automático del video está mal reconocido]. Ambos en V15/V16.
 - **Siemens**: Programming Guideline (S09), 2.6, 3.2.7-3.2.8, 3.5 y 4.2.
 
 ## Estado de verificación

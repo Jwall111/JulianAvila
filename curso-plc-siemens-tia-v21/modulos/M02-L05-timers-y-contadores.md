@@ -194,7 +194,7 @@ Entregable: `FB_Station` con supervisión de atasco, retardo de arranque y conta
 ## Para profundizar
 
 - **Bee (B01)**: cap. 15, págs. 372-374 impresas (PDF 389-391): temporizadores de retardo en la práctica. Cap. 4, pág. 112 (PDF 129): temporizadores en Siemens frente a otros PLC.
-- **Hegamurl**: H16 "How to use Timers (TON, TOF, TP, TONR)" (V15/V16) [minuto no verificado].
+- **Hegamurl**: H16 "How to use Timers (TON, TOF, TP, TONR)" (V15/V16) [sin minutos: el subtítulo automático del video no es legible].
 
 ## Estado de verificación
 
