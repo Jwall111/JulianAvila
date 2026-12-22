@@ -242,6 +242,14 @@ REGION Salidas por estado (tabla de salidas)
   "DB_Hmi".valveFill.cmd.manMode := #tempManual;
   "DB_Hmi".capper.cmd.manMode := #tempManual;
 
+  // Fuera de MANUAL no queda ningun pedido manual pendiente: tras un paro de
+  // emergencia y un reset, nada arranca hasta que el operador lo pida otra vez.
+  IF NOT #tempManual THEN
+    "DB_Hmi".conveyor.cmd.manRun := FALSE;
+    "DB_Hmi".valveFill.cmd.manOpen := FALSE;
+    "DB_Hmi".capper.cmd.manExtend := FALSE;
+  END_IF;
+
   "DB_Hmi".conveyor.cmd.reset := #statResetReq;
   "DB_Hmi".valveFill.cmd.reset := #statResetReq;
   "DB_Hmi".capper.cmd.reset := #statResetReq;
@@ -285,6 +293,7 @@ Cómo leerlo como integrador:
 - **El `ELSE` del CASE.** La guía de estilo lo exige para detectar errores en tiempo de ejecución (S10, 4.3.2).
 - **Lanzar la falla de tiempo de paso** con `statStepTimeout` hace que la siguiente evaluación global lleve a FAULT; el reset la borra.
 - **Botella perdida.** Si B2 cae durante FILL o CAP, el interbloqueo cierra la válvula en ese mismo ciclo, pero el cronómetro del estado seguiría y la máquina taparía sin botella o soltaría una a medio llenar. `statBottleLost` lo convierte en falla. Tras el reset, retira la botella incompleta antes de dar marcha: si se queda en B2, se llenaría otra vez.
+- **Los pedidos manuales no sobreviven a MANUAL.** `manRun`, `manOpen` y `manExtend` son por nivel (L09). Si no se borraran, este caso terminaría mal: banda en manual, paro de emergencia, se libera el botón, reset, la estación regresa a MANUAL y la banda arranca sola. Quitar una emergencia o una falla nunca debe poner nada en movimiento: hace falta un pedido nuevo.
 - **Reset en dos ciclos.** En el ciclo del flanco, `statResetReq` manda `cmd.reset` a los equipos, que borran sus fallas si la causa ya no existe. En el ciclo siguiente se vuelve a evaluar `tempFaultCond`: si ya no hay causa, se pasa a IDLE; si la causa sigue, el pedido de reset se descarta. Así la máquina nunca se recupera sola cuando la causa desaparece más tarde.
 
 ## Qué pasa al volver de STOP a RUN
@@ -311,6 +320,8 @@ Valores iniciales: `eStopOk` = 1, `stopPb` = 1 (NC sin presionar), `autoSel` = 1
 | 8 | `bottleAtFill` = 0, `bottleAtExit` = 1 | 10 WAIT_BOTTLE | `sts.bottleCount` +1; stopper 1 |
 | 9 | `bottleAtExit` = 0 | 10 | Botella retirada de la salida |
 
+> **Hazlo con calma: sube los tiempos antes de probar a mano.** El tapador tiene 3 s (`moveTimeout`) desde que entra a CAP para llegar abajo, y otros 3 s para volver arriba; RELEASE tiene 8 s. Si te tardas más cambiando valores en la tabla, la estación se va a FAULT y no es un error tuyo de programación. Para recorrer la secuencia a mano, pon `"DB_Hmi".capper.par.moveTimeout` en `T#30S` y ten listos los valores del paso 8. Al terminar, regrésalo a `T#3S`: las pruebas de falla de abajo cuentan con ese valor.
+
 Pruebas de falla:
 
 | Caso | Cómo provocarlo | Esperado |
@@ -326,6 +337,7 @@ Pruebas de falla:
 | Tapador que no regresa, con reset | En IDLE, `capperUp` = 0 más de 3 s; pulso en `resetPb` | FAULT, y el reset no la saca de ahí mientras `capperUp` siga en 0 |
 | Paro a fin de ciclo | `stopPb` = 0 durante FILL, luego 1 | Termina la botella y queda en IDLE al llegar a WAIT_BOTTLE |
 | Manual | `autoSel` = 0 en cualquier estado | 800 MANUAL; los equipos obedecen sus `cmd.man*` |
+| Reset en manual | `autoSel` = 0, `"DB_Hmi".conveyor.cmd.manRun` = 1 y espera a que la banda marche; `eStopOk` = 0, luego 1 y pulso en `resetPb` | Regresa a 800 MANUAL con `manRun` = 0 y la banda parada |
 | STOP/RUN a mitad | En FILL, pasa la CPU a STOP y a RUN | 0 IDLE, válvula cerrada |
 
 Con "Monitoring on/off" en el editor SCL verás junto a cada línea el valor de las variables y el resultado True/False de cada IF; las líneas que no se ejecutan aparecen en gris (S46, "Program status display for SCL programs"). Así sabes qué rama del CASE está activa.

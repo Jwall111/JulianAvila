@@ -101,13 +101,13 @@ El Trace graba señales en la CPU, ciclo a ciclo, y luego las ves en una gráfic
 | Momento de grabación | Al final del OB elegido, después del programa de usuario | "Recording levels" |
 | Persistencia | La configuración se conserva al apagar; los valores grabados se pierden al reiniciar | "Lifetime..." |
 
-Lo que no encontré en V21 es una página que confirme el Trace contra una instancia de S7-PLCSIM [no verificado en PLCSIM]. Pruébalo en el ejemplo; si tu simulación no lo admite, usa como plan B una tabla de observación con "Monitor with trigger" y anota los valores, o la evidencia del Activity Log de L14.
+No se encontró en V21 una página que confirme el Trace contra una instancia de S7-PLCSIM [no verificado en PLCSIM]. Pruébalo en el ejemplo; si tu simulación no lo admite, usa como plan B una tabla de observación con "Monitor with trigger" y anota los valores, o la evidencia del Activity Log de L14.
 
 > **Si usas S7-1200 G2:** la tabla de V21 habla de "S7-1200" (desde FW V4.0): 21 traces instalados, **16 señales** por configuración, **sin** trace de largo plazo, y sin los tipos LWORD, LINT, ULINT, LTIME, LTOD y LDT (S55). No nombra por separado a la G2 [no verificado para G2], aunque la guía de migración de la G2 sí incluye pasar "Trace Tables" de una S7-1200 a la G2, lo que indica que la G2 tiene Trace (S16).
 
 **Disparadores (trigger events)** documentados en V21 (S55): para bits, =TRUE, =FALSE, Rising edge, Falling edge; para números, Rising signal, Falling signal, In the range, Outside of the range, = bit pattern, <> bit pattern; para enteros, = value y <> value; y Value change para todos los tipos. Las detecciones de flanco necesitan al menos dos ciclos tras activar.
 
-**Configuración**: la editas offline; online se muestra solo lectura (S55, "Layout of the trace user interface"). En la pestaña "Configuration" están las áreas Signals, Event recording y Recording conditions. La ruta exacta para crear un Trace nuevo en el árbol del proyecto y los nombres de los botones para transferirlo a la CPU y activarlo no aparecen como texto en las páginas V21 que leí [ruta no verificada en V21]: búscalos como iconos en la barra del editor de Trace.
+**Configuración**: la editas offline; online se muestra solo lectura (S55, "Layout of the trace user interface"). En la pestaña "Configuration" están las áreas Signals, Event recording y Recording conditions. La ruta exacta para crear un Trace nuevo en el árbol del proyecto y los nombres de los botones para transferirlo a la CPU y activarlo no aparecen como texto en las páginas V21 consultadas [ruta no verificada en V21]: búscalos como iconos en la barra del editor de Trace.
 
 **Novedad V21**: el Trace también puede registrar eventos de objetos tecnológicos de Motion Control V9.0 o superior (S01). No aplica a la estación, pero es de lo que te preguntarán si la integradora hace motion.
 

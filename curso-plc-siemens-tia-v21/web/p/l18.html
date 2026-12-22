@@ -124,21 +124,21 @@ en <code>DB_Hmi</code> y se pasan al InOut de su
 <code>FB_Valve</code>:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Tag en <code>DB_Hmi</code></th>
 <th>Tipo</th>
 <th>Conectado a</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>valveFill</code></td>
 <td><code>typeValve</code></td>
 <td>InOut de <code>instFillValve</code> (<code>FB_Valve</code>) dentro
 de <code>FB_Station</code>; salida física
 <code>fillValveOpen</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>valveTest</code></td>
 <td><code>typeValve</code></td>
 <td>InOut de <code>instTestValve</code>, segunda instancia solo para
@@ -167,14 +167,14 @@ emergente</h2>
 pop-up"):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Desde</th>
 <th>Función</th>
 <th>Cierre</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Fuera de un tipo de faceplate (p. ej., un botón en la pantalla
 <code>Main</code>)</td>
 <td><code>UI.OpenFaceplateInPopup(...)</code> con tipo y versión
@@ -184,7 +184,7 @@ parámetro con los tags e interfaces</td>
 abierta hasta cerrarla o hasta salir del runtime, salvo que actives el
 cierre al salir de la pantalla</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Dentro de un tipo (un faceplate pequeño abre su detalle)</td>
 <td><code>Faceplate.OpenFaceplateInPopup(...)</code>; ambos tipos deben
 tener tags e interfaces con los mismos nombres y tipos</td>
@@ -222,7 +222,7 @@ destino.</p>
 Siemens):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Pantalla</th>
 <th>Contenido</th>
 <th>Navega a</th>
@@ -230,31 +230,31 @@ Siemens):</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>Main</code></td>
 <td>Estado, marcha/paro, nivel, contador, iconos de válvula y banda</td>
 <td>Todas</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>Manual</code></td>
 <td>Faceplates en modo manual, solo si <code>autoSel</code> = 0</td>
 <td><code>Main</code></td>
 <td>Botón "Inicio"</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>Recipes</code></td>
 <td>Parámetros de <code>DB_Recipe</code></td>
 <td><code>Main</code></td>
 <td>Botón "Inicio"</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>Alarms</code></td>
 <td>Control de alarmas (L19)</td>
 <td><code>Main</code></td>
 <td>Botón "Inicio"</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>Diagnostics</code></td>
 <td><code>DB_Diag</code> de L16, contador de fallas</td>
 <td><code>Main</code></td>
@@ -430,62 +430,62 @@ Comfort).</li>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Afirmación / ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Conceptos de faceplate (tipo, container, versiones, interfaces,
 scripts)</td>
 <td>Verificado en V21</td>
 <td>S58</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Dispositivos compatibles: "SIMATIC Unified Panels" (incluye tu
 Unified Comfort Panel)</td>
 <td>Verificado en V21; inclusión del Unified Basic Panel alternativo es
 interpretación</td>
 <td>S58</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Procedimiento PLCUDT ("Types", "HMI tags", "Faceplate types" &gt;
 "Tag interface", "Interfaces" &gt; "Static value")</td>
 <td>Verificado en V21</td>
 <td>S58</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>UI.OpenFaceplateInPopup</code>,
 <code>Faceplate.OpenFaceplateInPopup</code>, <code>po.Close()</code>,
 <code>Faceplate.Close()</code></td>
 <td>Verificado en V21</td>
 <td>S58</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>"Click left mouse button" + "Code templates &gt; HMIRuntime &gt;
 Screen" &gt; "Change base screen"</td>
 <td>Verificado en V21</td>
 <td>S58</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Límites del Unified Basic Panel alternativo (5 controls por
 pantalla, 50 scripts)</td>
 <td>[verificado en V20, pendiente confirmar en V21]</td>
 <td>S52</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Límites de configuración del MTP700 Unified Comfort</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Screen windows, historial de navegación, pantalla de inicio</td>
 <td>Solo títulos vistos; contenido no verificado</td>
 <td>S58 (navegación)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Cómo cuentan los scripts de tipos de faceplate en el límite</td>
 <td>No verificado</td>
 <td>—</td>
@@ -495,7 +495,7 @@ pantalla, 50 scripts)</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -503,7 +503,7 @@ pantalla, 50 scripts)</td>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>S58</td>
 <td>Siemens AG</td>
 <td>WinCC Unified V21: Configuring screens (faceplates: Basics, Device
@@ -514,7 +514,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/
 ; <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/triggering-events-rt-unified/example-configure-the-system-function-screen-change-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/configuring-screens-rt-unified/triggering-events-rt-unified/example-configure-the-system-function-screen-change-rt-unified</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S52</td>
 <td>Siemens AG</td>
 <td>Unified Basic Panels, Betriebsanleitung TIA V20 (12/2024) (solo para
@@ -522,35 +522,35 @@ la alternativa Unified Basic)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf">https://cache.industry.siemens.com/dl/files/042/109977042/att_1309016/v1/HWUnifiedBasicPanelsdeDE_de-DE.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S03</td>
 <td>Siemens AG</td>
 <td>Liesmich TIA Portal Updates (V21)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates">https://docs.tia.siemens.cloud/r/de-de/v21-updates/liesmich-tia-portal-updates</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>K05</td>
 <td>Hans Schrynemakers</td>
 <td>PLC Skill Tree – Store (secuencia PLC → HMI)</td>
 <td><a
 href="https://www.plcskilltree.com/store">https://www.plcskilltree.com/store</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H05</td>
 <td>Hegamurl</td>
 <td>TIA Portal: HMI/TP Integration</td>
 <td><a
 href="https://www.youtube.com/watch?v=cUN7lic-1hE">https://www.youtube.com/watch?v=cUN7lic-1hE</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H26</td>
 <td>Hegamurl</td>
 <td>TIA Portal: HMI Faceplates Part 3 - UDT implementation</td>
 <td><a
 href="https://www.youtube.com/watch?v=vxVSMVLh2Mw">https://www.youtube.com/watch?v=vxVSMVLh2Mw</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17), caps.

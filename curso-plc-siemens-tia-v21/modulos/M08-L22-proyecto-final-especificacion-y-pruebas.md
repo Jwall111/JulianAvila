@@ -83,7 +83,7 @@ llenado, las llena por tiempo según receta, las tapa con un cilindro y las libe
 | POSITION | stopperExtend | botella estable __ ms y nivel suficiente | FILL (botella retirada: WAIT_BOTTLE; paro: IDLE) | Sin tiempo máximo: con nivel bajo espera aquí (L12) |
 | FILL | stopperExtend, fillValveOpen | tiempo de receta cumplido | CAP (botella retirada: FAULT) | — |
 | CAP | stopperExtend, capperExtend | capperDown y luego capperUp | RELEASE (botella retirada: FAULT) | __ s |
-| RELEASE | conveyorRun | bottleAtExit | WAIT_BOTTLE (con paro pedido, de ahí a IDLE) | __ s |
+| RELEASE | conveyorRun | bottleAtExit = 1 y bottleAtFill = 0 | WAIT_BOTTLE (con paro pedido, de ahí a IDLE) | __ s |
 | FAULT | lampFault | resetPb y causa eliminada | IDLE | — |
 
 ## 5. Interbloqueos y estado seguro
@@ -100,7 +100,7 @@ llenado, las llena por tiempo según receta, las tapa con un cilindro y las libe
 | 2 | Cilindro no llega a capperDown en __ s | Falla | FAULT | Revisar aire y B5 |
 | 3 | Nivel de tanque bajo | Advertencia | No llena: espera en POSITION | Rellenar tanque |
 | 4 | Falla de estación IO_Estacion (DB_Diag.ioStationOk = 0) | Falla | FAULT | Revisar red y alimentación |
-| 5 | Enlace con supervisor caído (instLineLink.linkOk = 0) | Advertencia | Termina ciclo y queda en IDLE | Revisar supervisor |
+| 5 | Enlace con supervisor caído (useSupervisor = 1 y instLineLink.linkOk = 0) | Advertencia | Termina ciclo y queda en IDLE | Revisar supervisor |
 | 6 | Botella retirada en FILL o CAP | Falla | FAULT | Retirar la botella incompleta y revisar B2 |
 | 7 | Señal de nivel en zona de falla | Falla | FAULT | Revisar LT1 y su cableado |
 
@@ -155,7 +155,7 @@ Un **criterio de aceptación** es una condición observable que decide si la pru
 
 Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 
-> **De dónde vienen tus casos P-xx.** En L14-L19 fuiste creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs T01-T19; al copiarla, pasa cada P-xx a su T correspondiente y anota el ID anterior en la columna Evidencia para no perder el rastro. Si en L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T20 en adelante.
+> **De dónde vienen tus casos P-xx.** En L14-L19 fuiste creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs T01-T20; al copiarla, pasa cada P-xx a su T correspondiente y anota el ID anterior en la columna Evidencia para no perder el rastro. Si en L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T21 en adelante.
 >
 > | Caso de M05-M06 | Lección | Pasa a |
 > |---|---|---|
@@ -184,11 +184,12 @@ Cópiala en `docs/pruebas.md`. Mínimo 15 casos; estos cubren lo esencial.
 | T12 | Cambio de modo | Ciclo en FILL | `autoSel` = 0 | Comportamiento definido | Según especificación 3 | Trace | |
 | T13 | Arranque | Instancia de PLCSIM apagada a mitad de ciclo | Encender y RUN | Arranque seguro | Estado inicial IDLE; solo `stopperExtend` = 1, las demás salidas en 0 | Buffer + captura | |
 | T14 | Red | Ciclo en marcha | Evento de PLCSIM "Rack or station failure (OB 86)" sobre `IO_Estacion` (L20) | FAULT | `DB_Diag.ioStationOk` = 0 y alarma | Buffer de diagnóstico | |
-| T15 | Supervisor | Enlace vivo | Detener heartbeat | Advertencia, no inicia ciclo nuevo | `linkOk` = 0 a los 2 s | SIM table | |
+| T15 | Supervisor | `useSupervisor` = 1, `lineEnable` = 1, enlace vivo | Detener heartbeat | Advertencia, no inicia ciclo nuevo | `linkOk` = 0 a los 2 s | SIM table | |
 | T16 | Analógica | Auto, WAIT_BOTTLE, tanque en nivel normal | `tankLevelRaw` a valor de nivel bajo y llega una botella | Advertencia; no llena | Estado se queda en POSITION con `fillValveOpen` = 0; al subir el nivel, llena | Alarma HMI | |
 | T17 | Receta | IDLE | Cambiar receta en HMI | Nuevo tiempo de llenado | Medido en Trace | Trace | |
 | T18 | Falla | Ciclo en FILL | `bottleAtFill` = 0 | A07 botella retirada | `fillValveOpen` = 0 en el mismo ciclo, FAULT en el siguiente; `capperExtend` nunca pasa a 1 | Trace | |
 | T19 | Paro | POSITION en espera por nivel bajo | `stopPb` = 0 | Paro inmediato | Estado IDLE sin abrir la válvula | Trace | |
+| T20 | Rearranque | MANUAL con la banda pedida desde la HMI | `eStopOk` = 0, luego 1 y `resetPb` | Nada se mueve solo | Regresa a MANUAL con `manRun` = 0 y `conveyorRun` = 0 hasta un pedido nuevo | Trace | |
 
 Hegamurl muestra cómo armar una secuencia de inicialización para que cada prueba arranque del mismo estado (H10, 10:28-12:25): úsala al inicio de cada caso para que las pruebas sean repetibles.
 

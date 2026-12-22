@@ -43,50 +43,50 @@ con transiciones gestionadas (B01, cap. 15). La especificación los
 vuelve verificables.</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Sección</th>
 <th>Pregunta que contesta</th>
 <th>De dónde sale</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Alcance y exclusiones</td>
 <td>¿Qué hace la máquina y qué no?</td>
 <td>Decisiones del curso (D8, D10)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Lista de E/S</td>
 <td>¿Qué señales hay y en qué estado eléctrico normal?</td>
 <td><code>convenciones.md</code>, L03, L20</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Modos de operación</td>
 <td>¿Qué hacen Auto, Manual, paro y reset?</td>
 <td>L10</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Secuencia</td>
 <td>¿Qué estados, transiciones y salidas por estado?</td>
 <td>L10</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Interbloqueos y estado seguro</td>
 <td>¿Qué nunca debe pasar? ¿A qué estado van las salidas ante
 falla?</td>
 <td>L10, L16</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Alarmas</td>
 <td>¿Qué fallas detecta y qué hace el operador?</td>
 <td>L19</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Interfaces</td>
 <td>HMI, supervisor, red</td>
 <td>L17, L21</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Limitaciones</td>
 <td>¿Qué no se probó o no está cubierto?</td>
 <td>Este documento</td>
@@ -127,23 +127,23 @@ class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>(Copia la tabla de convenciones.md con las direcciones reales de tu ET 200SP.)</span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Modos de operación</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Modo <span class="pp">|</span> Cómo se entra <span class="pp">|</span> Qué permite <span class="pp">|</span> Cómo se sale <span class="pp">|</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Auto <span class="pp">|</span> autoSel = 1, sin fallas, startPb <span class="pp">|</span> Ciclo completo <span class="pp">|</span> stopPb, falla, autoSel = 0 <span class="pp">|</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Manual <span class="pp">|</span> autoSel = 0 en cualquier estado salvo FAULT <span class="pp">|</span> Mover cada actuador desde la HMI con interbloqueos <span class="pp">|</span> autoSel = 1 <span class="pp">|</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Falla <span class="pp">|</span> Cualquier condición de la sección 6 <span class="pp">|</span> Nada; salidas a estado seguro <span class="pp">|</span> resetPb con la causa eliminada <span class="pp">|</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>| Modo | Cómo se entra | Qué permite | Cómo se sale |</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>| Auto | autoSel = 1, sin fallas, startPb | Ciclo completo | stopPb, falla, autoSel = 0 |</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>| Manual | autoSel = 0 en cualquier estado salvo FAULT | Mover cada actuador desde la HMI con interbloqueos | autoSel = 1 |</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>| Falla | Cualquier condición de la sección 6 | Nada; salidas a estado seguro | resetPb con la causa eliminada |</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Secuencia (FB_Station)</span></span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>(Diagrama mermaid de L10 + tabla de transiciones.)</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Estado <span class="pp">|</span> Salidas activas <span class="pp">|</span> Condición de transición <span class="pp">|</span> Siguiente <span class="pp">|</span> Tiempo máximo <span class="pp">|</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> IDLE <span class="pp">|</span> — <span class="pp">|</span> startPb, autoSel, stopPb sin presionar y sin fallas <span class="pp">|</span> WAIT_BOTTLE <span class="pp">|</span> — <span class="pp">|</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> WAIT_BOTTLE <span class="pp">|</span> conveyorRun, stopperExtend <span class="pp">|</span> bottleAtFill <span class="pp">|</span> POSITION <span class="pp">|</span> Sin tiempo máximo: esperar botella es operación normal (L10, L14 caso 2). El atasco lo vigila <span class="in">`FB_Conveyor`</span> en la salida B3 (<span class="in">`par.jamTime`</span>) <span class="pp">|</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> POSITION <span class="pp">|</span> stopperExtend <span class="pp">|</span> botella estable __ ms y nivel suficiente <span class="pp">|</span> FILL (botella retirada: WAIT_BOTTLE; paro: IDLE) <span class="pp">|</span> Sin tiempo máximo: con nivel bajo espera aquí (L12) <span class="pp">|</span></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> FILL <span class="pp">|</span> stopperExtend, fillValveOpen <span class="pp">|</span> tiempo de receta cumplido <span class="pp">|</span> CAP (botella retirada: FAULT) <span class="pp">|</span> — <span class="pp">|</span></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> CAP <span class="pp">|</span> stopperExtend, capperExtend <span class="pp">|</span> capperDown y luego capperUp <span class="pp">|</span> RELEASE (botella retirada: FAULT) <span class="pp">|</span> __ s <span class="pp">|</span></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> RELEASE <span class="pp">|</span> conveyorRun <span class="pp">|</span> bottleAtExit <span class="pp">|</span> WAIT_BOTTLE (con paro pedido, de ahí a IDLE) <span class="pp">|</span> __ s <span class="pp">|</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> FAULT <span class="pp">|</span> lampFault <span class="pp">|</span> resetPb y causa eliminada <span class="pp">|</span> IDLE <span class="pp">|</span> — <span class="pp">|</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>| Estado | Salidas activas | Condición de transición | Siguiente | Tiempo máximo |</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|---|</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>| IDLE | — | startPb, autoSel, stopPb sin presionar y sin fallas | WAIT_BOTTLE | — |</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>| WAIT_BOTTLE | conveyorRun, stopperExtend | bottleAtFill | POSITION | Sin tiempo máximo: esperar botella es operación normal (L10, L14 caso 2). El atasco lo vigila <span class="in">`FB_Conveyor`</span> en la salida B3 (<span class="in">`par.jamTime`</span>) |</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>| POSITION | stopperExtend | botella estable __ ms y nivel suficiente | FILL (botella retirada: WAIT_BOTTLE; paro: IDLE) | Sin tiempo máximo: con nivel bajo espera aquí (L12) |</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>| FILL | stopperExtend, fillValveOpen | tiempo de receta cumplido | CAP (botella retirada: FAULT) | — |</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>| CAP | stopperExtend, capperExtend | capperDown y luego capperUp | RELEASE (botella retirada: FAULT) | __ s |</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>| RELEASE | conveyorRun | bottleAtExit = 1 y bottleAtFill = 0 | WAIT_BOTTLE (con paro pedido, de ahí a IDLE) | __ s |</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>| FAULT | lampFault | resetPb y causa eliminada | IDLE | — |</span>
 <span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Interbloqueos y estado seguro</span></span>
 <span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>fillValveOpen solo con bottleAtFill = 1 y stopperExtend = 1.</span>
@@ -153,15 +153,15 @@ class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  botella en curso y queda en IDLE. Solo eStopOk = 0 o una falla cortan el llenado.</span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## 6. Fallas y alarmas</span></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Código <span class="pp">|</span> Condición <span class="pp">|</span> Clase <span class="pp">|</span> Reacción <span class="pp">|</span> Acción del operador <span class="pp">|</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|---|</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 1 <span class="pp">|</span> Botella en B3 más de __ s con la banda en marcha <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Retirar la botella y revisar B3 <span class="pp">|</span></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2 <span class="pp">|</span> Cilindro no llega a capperDown en __ s <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar aire y B5 <span class="pp">|</span></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 3 <span class="pp">|</span> Nivel de tanque bajo <span class="pp">|</span> Advertencia <span class="pp">|</span> No llena: espera en POSITION <span class="pp">|</span> Rellenar tanque <span class="pp">|</span></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 4 <span class="pp">|</span> Falla de estación IO_Estacion (DB_Diag.ioStationOk = 0) <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar red y alimentación <span class="pp">|</span></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 5 <span class="pp">|</span> Enlace con supervisor caído (instLineLink.linkOk = 0) <span class="pp">|</span> Advertencia <span class="pp">|</span> Termina ciclo y queda en IDLE <span class="pp">|</span> Revisar supervisor <span class="pp">|</span></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 6 <span class="pp">|</span> Botella retirada en FILL o CAP <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Retirar la botella incompleta y revisar B2 <span class="pp">|</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 7 <span class="pp">|</span> Señal de nivel en zona de falla <span class="pp">|</span> Falla <span class="pp">|</span> FAULT <span class="pp">|</span> Revisar LT1 y su cableado <span class="pp">|</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>| Código | Condición | Clase | Reacción | Acción del operador |</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>|---|---|---|---|---|</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>| 1 | Botella en B3 más de __ s con la banda en marcha | Falla | FAULT | Retirar la botella y revisar B3 |</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>| 2 | Cilindro no llega a capperDown en __ s | Falla | FAULT | Revisar aire y B5 |</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>| 3 | Nivel de tanque bajo | Advertencia | No llena: espera en POSITION | Rellenar tanque |</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>| 4 | Falla de estación IO_Estacion (DB_Diag.ioStationOk = 0) | Falla | FAULT | Revisar red y alimentación |</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>| 5 | Enlace con supervisor caído (useSupervisor = 1 y instLineLink.linkOk = 0) | Advertencia | Termina ciclo y queda en IDLE | Revisar supervisor |</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>| 6 | Botella retirada en FILL o CAP | Falla | FAULT | Retirar la botella incompleta y revisar B2 |</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>| 7 | Señal de nivel en zona de falla | Falla | FAULT | Revisar LT1 y su cableado |</span>
 <span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="fu">## 7. Interfaces</span></span>
 <span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>HMI (HMI_Estacion, Unified Comfort Panel): DB_Hmi (comandos y estados), DB_Recipe.</span>
@@ -229,56 +229,56 @@ cubren lo esencial.</p>
 <blockquote>
 <p><strong>De dónde vienen tus casos P-xx.</strong> En L14-L19 fuiste
 creando casos con IDs P-01 a P-13. Esta matriz los reúne con IDs
-T01-T19; al copiarla, pasa cada P-xx a su T correspondiente y anota el
+T01-T20; al copiarla, pasa cada P-xx a su T correspondiente y anota el
 ID anterior en la columna Evidencia para no perder el rastro. Si en
-L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T20
+L14-L15 creaste casos P-02 a P-06 propios, agrégalos al final como T21
 en adelante.</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Caso de M05-M06</th>
 <th>Lección</th>
 <th>Pasa a</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>P-01 Ciclo normal en automático</td>
 <td>L14</td>
 <td>T01</td>
 </tr>
-<tr>
+<tr class="even">
 <td>P-07 Falla de módulo durante <code>FILL</code></td>
 <td>L16</td>
 <td>T14 (agrega una fila T14b si quieres distinguir módulo y
 estación)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>P-08 Falla de estación en <code>IDLE</code></td>
 <td>L16</td>
 <td>T14</td>
 </tr>
-<tr>
+<tr class="even">
 <td>P-09 Marcha y paro desde HMI</td>
 <td>L17</td>
 <td>T01 y T03</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>P-10 Operación manual de válvula desde faceplate</td>
 <td>L18</td>
 <td>T11</td>
 </tr>
-<tr>
+<tr class="even">
 <td>P-11 Alarma discreta</td>
 <td>L19</td>
 <td>T06 o T07</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>P-12 Alarma analógica</td>
 <td>L19</td>
 <td>T16</td>
 </tr>
-<tr>
+<tr class="even">
 <td>P-13 Alarma de PLC por falla de E/S</td>
 <td>L19</td>
 <td>T14</td>
@@ -288,7 +288,7 @@ estación)</td>
 </blockquote>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Tipo</th>
 <th>Precondición</th>
@@ -300,7 +300,7 @@ estación)</td>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>T01</td>
 <td>Normal</td>
 <td>IDLE, Auto, sin fallas, receta 1</td>
@@ -310,7 +310,7 @@ estación)</td>
 <td>Trace + captura HMI</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T02</td>
 <td>Normal</td>
 <td>Ciclo en FILL</td>
@@ -320,7 +320,7 @@ estación)</td>
 <td>Trace</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T03</td>
 <td>Paro</td>
 <td>Ciclo en FILL</td>
@@ -331,7 +331,7 @@ toma otra</td>
 <td>Trace</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T04</td>
 <td>Paro</td>
 <td>Ciclo en CAP</td>
@@ -341,7 +341,7 @@ toma otra</td>
 <td>Trace</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T05</td>
 <td>Seguridad simulada</td>
 <td>Ciclo en marcha</td>
@@ -353,7 +353,7 @@ toma otra</td>
 <td>Tabla de observación</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T06</td>
 <td>Falla</td>
 <td>WAIT_BOTTLE con botella en la salida</td>
@@ -364,7 +364,7 @@ marcha</td>
 <td>Buffer/alarma HMI</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T07</td>
 <td>Falla</td>
 <td>CAP</td>
@@ -374,7 +374,7 @@ marcha</td>
 <td>Alarma HMI</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T08</td>
 <td>Falla de sensor</td>
 <td>Cualquiera</td>
@@ -384,7 +384,7 @@ marcha</td>
 <td>Captura</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T09</td>
 <td>Reset</td>
 <td>FAULT por T06</td>
@@ -394,7 +394,7 @@ marcha</td>
 <td>Trace</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T10</td>
 <td>Reset inválido</td>
 <td>FAULT con causa activa</td>
@@ -404,7 +404,7 @@ marcha</td>
 <td>Captura</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T11</td>
 <td>Manual</td>
 <td>IDLE, <code>autoSel</code> = 0</td>
@@ -414,7 +414,7 @@ marcha</td>
 <td>Captura HMI</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T12</td>
 <td>Cambio de modo</td>
 <td>Ciclo en FILL</td>
@@ -424,7 +424,7 @@ marcha</td>
 <td>Trace</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T13</td>
 <td>Arranque</td>
 <td>Instancia de PLCSIM apagada a mitad de ciclo</td>
@@ -435,7 +435,7 @@ salidas en 0</td>
 <td>Buffer + captura</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T14</td>
 <td>Red</td>
 <td>Ciclo en marcha</td>
@@ -446,17 +446,18 @@ salidas en 0</td>
 <td>Buffer de diagnóstico</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T15</td>
 <td>Supervisor</td>
-<td>Enlace vivo</td>
+<td><code>useSupervisor</code> = 1, <code>lineEnable</code> = 1, enlace
+vivo</td>
 <td>Detener heartbeat</td>
 <td>Advertencia, no inicia ciclo nuevo</td>
 <td><code>linkOk</code> = 0 a los 2 s</td>
 <td>SIM table</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T16</td>
 <td>Analógica</td>
 <td>Auto, WAIT_BOTTLE, tanque en nivel normal</td>
@@ -468,7 +469,7 @@ subir el nivel, llena</td>
 <td>Alarma HMI</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T17</td>
 <td>Receta</td>
 <td>IDLE</td>
@@ -478,7 +479,7 @@ subir el nivel, llena</td>
 <td>Trace</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>T18</td>
 <td>Falla</td>
 <td>Ciclo en FILL</td>
@@ -489,13 +490,24 @@ siguiente; <code>capperExtend</code> nunca pasa a 1</td>
 <td>Trace</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>T19</td>
 <td>Paro</td>
 <td>POSITION en espera por nivel bajo</td>
 <td><code>stopPb</code> = 0</td>
 <td>Paro inmediato</td>
 <td>Estado IDLE sin abrir la válvula</td>
+<td>Trace</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>T20</td>
+<td>Rearranque</td>
+<td>MANUAL con la banda pedida desde la HMI</td>
+<td><code>eStopOk</code> = 0, luego 1 y <code>resetPb</code></td>
+<td>Nada se mueve solo</td>
+<td>Regresa a MANUAL con <code>manRun</code> = 0 y
+<code>conveyorRun</code> = 0 hasta un pedido nuevo</td>
 <td>Trace</td>
 <td></td>
 </tr>
@@ -573,46 +585,46 @@ id="checklist-de-revisión-antes-de-dar-por-cerrado-el-proyecto">Checklist
 de revisión antes de dar por cerrado el proyecto</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>#</th>
 <th>Pregunta</th>
 <th>Sí/No</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>1</td>
 <td>¿La especificación se escribió antes de la última ronda de cambios y
 está al día?</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>2</td>
 <td>¿Cada salida se escribe una sola vez?</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>3</td>
 <td>¿Todos los estados y el ELSE del CASE están cubiertos por al menos
 una prueba?</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>4</td>
 <td>¿Hay prueba de paro, reset válido, reset inválido y arranque?</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>5</td>
 <td>¿Cada alarma tiene texto, clase y acción del operador?</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td>6</td>
 <td>¿Las limitaciones (seguridad, simulación) están escritas?</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>7</td>
 <td>¿Las versiones de TIA, PLCSIM y firmware están anotadas?</td>
 <td></td>
@@ -686,42 +698,42 @@ falla que la matriz debe atrapar).</li>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Elemento</th>
 <th>Estado</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Plantillas, criterios y matriz</td>
 <td>Contenido propio del curso, basado en S10, K03, K04 y B01</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Funciones de PLCSIM, Trace y tablas usadas en las pruebas</td>
 <td>Verificadas en sus lecciones (L14-L16); esta lección no agrega rutas
 de menú</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Apagar y encender la instancia de PLCSIM (T13)</td>
 <td>Función de PLCSIM descrita en L08/L14</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Arquitectura con CPU 1511-1 PN, ET 200SP, Unified Comfort Panel e
 I-device</td>
 <td>Configuración verificada en L20-L21 (S66, S90); comportamiento ante
 falla del enlace (S91, edición 11/2022)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Orden de arranque de simulaciones</td>
 <td>Con una PLC: S06 (WinCC Unified V21). Con varias PLC y HMI: S50,
 8.22 (PLCSIM V21). Las dos recomendaciones se combinan como se indica en
 el paso 3</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Recuadro S7-1200 G2 (retención de entradas, 31/30 IO devices)</td>
 <td>S61 (manual G2, época V20)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Nombres de instancia <code>instConveyor</code>,
 <code>instFillValve</code>, <code>instCapper</code>,
 <code>instTank</code>, <code>instLineLink</code></td>
@@ -732,7 +744,7 @@ el paso 3</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -740,28 +752,28 @@ el paso 3</td>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>S10</td>
 <td>Siemens AG</td>
 <td>Programming Styleguide for S7-1200/S7-1500, V1.1</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500, V1.6</td>
 <td><a
 href="https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf">https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S20</td>
 <td>Siemens AG (SCE)</td>
 <td>SCE course overview 2026</td>
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S66</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Configuring the I-device; Rules for creating transfer
@@ -769,7 +781,7 @@ areas</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/configuring-the-i-device">https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/special-profinet-configurations/configuring-i-devices/configuring-the-i-device</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S90</td>
 <td>Siemens AG</td>
 <td>Hoja técnica SIPLUS S7-1500 CPU 1511-1 PN 6AG1511-1AL03-2AB0 (basada
@@ -777,7 +789,7 @@ en 6ES7511-1AL03-0AB0), 13-feb-2026</td>
 <td><a
 href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S91</td>
 <td>Siemens AG</td>
 <td>PROFINET with STEP 7, Function Manual, 11/2022 (A5E03444486-AM),
@@ -785,14 +797,14 @@ href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-onli
 <td><a
 href="https://cache.industry.siemens.com/dl/files/856/49948856/att_897210/v1/profinet_step7_v18_function_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/856/49948856/att_897210/v1/profinet_step7_v18_function_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S06</td>
 <td>Siemens AG</td>
 <td>Simulating a project (RT Unified), WinCC Unified V21</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified">https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/simulating-unified-pc-rt-unified/simulating-a-project-rt-unified</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S50</td>
 <td>Siemens AG</td>
 <td>S7-PLCSIM online help, Operating Manual, V21, 11/2025
@@ -800,14 +812,14 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/simulate-runtime-rt-unified/sim
 <td><a
 href="https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf">https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S61</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 System Manual V1.0.1</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>K03</td>
 <td>Hans Schrynemakers</td>
 <td>Why Your TIA Portal Projects are Always A Mess (And How to Fix
@@ -815,7 +827,7 @@ It)</td>
 <td><a
 href="https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess">https://www.plcskilltree.com/blog/why-your-tia-portal-projects-are-always-a-mess</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>K04</td>
 <td>Hans Schrynemakers</td>
 <td>7 Strategies for Designing Troubleshooting-Friendly PLC
@@ -823,21 +835,21 @@ Applications</td>
 <td><a
 href="https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications">https://www.plcskilltree.com/blog/7-tips-for-designing-troubleshooting-friendly-PLC-applications</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H10</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation Sequences (PLCSIM S7-1500 V20)</td>
 <td><a
 href="https://www.youtube.com/watch?v=Xw1Wt-HuHis">https://www.youtube.com/watch?v=Xw1Wt-HuHis</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H12</td>
 <td>Hegamurl</td>
 <td>TIA Portal: FREE AI-Code Generation</td>
 <td><a
 href="https://www.youtube.com/watch?v=MZkDtS6_bGs">https://www.youtube.com/watch?v=MZkDtS6_bGs</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal</td>

@@ -115,7 +115,7 @@ Más IO devices y equipos lentos alargan el arranque; si el tiempo de configurac
 2. **Asignar el IO controller**. En la estación, clic derecho en el enlace "Not assigned" > "Assign new IO controller" y elige `PLC_Estacion` (S61). La vista de redes muestra la subred y el sistema IO.
 3. **Plan de red**. Ejemplo de `convenciones.md`: `PLC_Estacion` 192.168.0.1; `IO_Estacion` 192.168.0.2; `HMI_Estacion` 192.168.0.10; `PLC_Supervisor` 192.168.0.20 (se usa en L21). Anota el nombre convertido de cada equipo.
 4. **Mover los tags**. En la tabla `IO_Estacion`, reasigna las direcciones de los tags a las del ET 200SP. Como el programa usa nombres simbólicos (L03), no cambias una sola red.
-5. **Diagnóstico de la estación**. Agrega el OB de falla de rack o estación ("Rack or Station Failure", OB 86) y el DB global `DB_Diag` con un Bool `ioStationOk` (valor de arranque TRUE). Código abajo.
+5. **Diagnóstico de la estación**. En L16 creaste OB 86 ("Rack or Station Failure") y `DB_Diag.ioStationOk` (valor de arranque TRUE). Ahora que existe `IO_Estacion`, cambia el código de OB 86 por el de abajo, que además comprueba **qué** estación falló.
 6. **Compilar y simular**. Compila hardware y software. Selecciona `PLC_Estacion` y usa "Online" > "Simulation" > "Start" (S65). Carga en la instancia de PLCSIM y pasa a RUN.
 7. **Probar E/S**. En una SIM table, cambia `bottleAtFill` y confirma en el programa que la entrada llega con su nombre simbólico.
 8. **Provocar la falla**. En una SIM view de PLCSIM V21, agrega un evento "Rack or station failure (OB 86)", enlázalo a la instancia de `PLC_Estacion`, pon en LADDR el identificador de hardware (Hardware Identifier) de la estación, que encuentras en las constantes de sistema de sus propiedades, y elige la causa "Rack or station error occurred" (S50, 6.4.1-6.4.4). Dispara el evento. Observa: entrada en el buffer de diagnóstico, ejecución del OB 86, `"DB_Diag".ioStationOk` en FALSE y `FB_Station` pasando a `FAULT`.
@@ -133,14 +133,12 @@ Más IO devices y equipos lentos alargan el arranque; si el tiempo de configurac
 // usa el que generó TIA en tu proyecto.
 IF #LADDR = "IO_Estacion~IODevice" THEN
     // 16#39 = evento entrante (la estación falló); 16#38 = saliente.
-    // Valores documentados en el manual del S7-1200 G2 (S61). Para S7-1500,
-    // Siemens confirma que el OB 86 se llama en el evento entrante y en el
-    // saliente (S92); los pasos 8 y 9 de arriba comprueban el valor en tu CPU.
+    // Valores documentados para S7-1500 en la ayuda de STEP 7 V21 (S93).
     "DB_Diag".ioStationOk := (#Event_Class <> 16#39);
 END_IF;
 ```
 
-Cómo validar el código con el simulador: si en el paso 8 `ioStationOk` no cae a FALSE, o en el paso 9 no regresa a TRUE, revisa primero que LADDR del evento sea el de la estación y, después, el valor de `Event_Class` en la ayuda del OB 86 de tu CPU (selecciona el OB y presiona F1). En `FB_Station`, la condición de falla incluye `NOT "DB_Diag".ioStationOk` (la transición a `FAULT` la definiste en L10).
+Cómo validar el código con el simulador: si en el paso 8 `ioStationOk` no cae a FALSE, o en el paso 9 no regresa a TRUE, revisa primero que LADDR del evento sea el de la estación. En `FB_Station` no agregas nada: desde L16, `DB_Diag.ioFault` incluye `NOT "DB_Diag".ioStationOk`, así que la pérdida de la estación lleva a `FAULT` y dispara la alarma A02 de L19.
 
 ## Práctica
 
@@ -219,7 +217,7 @@ Entregable que hace crecer el proyecto `EstacionLlenado` y el portafolio:
 | Límites de la CPU 1511-1 PN (128/64 IO devices, 1 interfaz con 2 puertos, shared device con 4 IO controllers) | Hoja técnica Siemens de la variante SIPLUS basada en 6ES7511-1AL03-0AB0 (S90) [fuente única; confirma con la hoja de la referencia exacta de tu L03] |
 | Ruta del catálogo ET 200SP, "Assign new IO controller" | Manual del S7-1200 G2 V1.0.1 (S61) [pendiente confirmar en V21 con S7-1500] |
 | "Advanced options > Realtime settings > IO cycle" | S61 [pendiente confirmar en V21] |
-| `Event_Class` 16#39 (entrante) y 16#38 (saliente) | Documentado para S7-1200 G2 (S61). Para S7-1500 solo se confirmó que el OB 86 se llama en ambos eventos (S92); el valor se valida con los pasos 8 y 9 [no verificado en documentación S7-1500] |
+| `Event_Class` 16#39 (entrante) y 16#38 (saliente) | Verificado en V21 para S7-1500 (S93); también en el manual del S7-1200 G2 (S61) |
 | Nombre de la constante de sistema de la estación | No verificado: el código usa un nombre ilustrativo |
 | Límites de la 1214C G2 (31/30/29) | S61, S60 (manual de la época V20) |
 
@@ -230,6 +228,7 @@ Entregable que hace crecer el proyecto `EstacionLlenado` y el portafolio:
 | S66 | Siemens AG | STEP 7 V21, Editing devices and networks: Assigning addresses and names to PROFINET devices; Assigning the device name and IP address; GSD files for IO devices; Installing the GSD file; Overview of the topology view | https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-the-device-name-and-ip-address · https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-addresses-and-names-to-profinet-devices · https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices · https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/installing-the-gsd-file · https://docs.tia.siemens.cloud/r/en-us/v21/editing-devices-and-networks/configure-networks/displaying-and-configuring-topology/overview-of-the-topology-view |
 | S50 | Siemens AG | S7-PLCSIM online help, Operating Manual, V21, 11/2025 (A5E46238743-AJ), 4.7.2 y 6.4 | https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf |
 | S90 | Siemens AG | Hoja técnica SIPLUS S7-1500 CPU 1511-1 PN 6AG1511-1AL03-2AB0 (basada en 6ES7511-1AL03-0AB0), 13-feb-2026 (en alemán) | https://docs.rs-online.com/356c/A700000015310977.pdf |
+| S93 | Siemens AG | STEP 7 V21: Functional description of S7-1500 CPUs, Diagnostic interrupt OB, Pull/plug interrupt OB, Rack error OB (start information) | https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1500-cpus-s7-1500/organization-blocks-s7-1500/description-of-all-types-of-organization-blocks-s7-1500/diagnostic-interrupt-ob-s7-1500 |
 | S92 | Siemens AG (Application Example 98210758) | Diagnostics in User Program with S7-1500, V2.0, 09/2025 (TIA Portal V20), cap. 4.8 "Rack or station failure [OB86]" | https://cache.industry.siemens.com/dl/files/758/98210758/att_1343037/v1/98210758_Alarm_instructions_in_the_User_Program_with_S7_1500_TIAV20_V20_en.pdf |
 | S15 | Siemens AG | GSD files for IO devices (STEP 7 V21.1) | https://docs.tia.siemens.cloud/r/en-us/v21.1/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices?contentId=PHM_apy_TPKROGK2QnYy~A |
 | S61 | Siemens AG | SIMATIC S7-1200 G2 Programmable Logic Controller, System Manual V1.0.1 (04/2025), cap. 5.6 PROFINET | https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf |

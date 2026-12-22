@@ -92,27 +92,27 @@ verificada en V21; la sección existe en STEP 7 según S11 y S31]. Valores
 documentados para la S7-1500 (S11):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Parámetro</th>
 <th>Valor por defecto en S7-1500</th>
 <th>Qué hace</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Tiempo máximo de ciclo (cycle monitoring time)</td>
 <td>150 ms</td>
 <td>La CPU vigila el ciclo; si lo excede, llama al OB de error de tiempo
 (OB 80).</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Tiempo mínimo de ciclo</td>
 <td>1 ms</td>
 <td>La CPU espera al terminar el programa hasta cumplirlo. Sirve para
 reducir la variación del ciclo y dejar tiempo a la comunicación. Revisa
 en tu V21 si la casilla viene activada [no verificado en V21].</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Carga de comunicación (Communication load)</td>
 <td>50%</td>
 <td>Porcentaje del tiempo de procesamiento reservado a comunicación
@@ -162,7 +162,7 @@ eventos de la S7-1500 (S70; cantidades de la CPU 1511-1 PN según
 S74):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Evento / OB</th>
 <th>Números de OB</th>
 <th>Prioridad (por defecto)</th>
@@ -171,70 +171,70 @@ S74):</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Ciclo de programa (<code>Main</code>, OB1)</td>
 <td>1, ≥ 123 (hasta 100)</td>
 <td>1</td>
 <td>—</td>
 <td>Toda la lógica normal</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Arranque (Startup)</td>
 <td>100, ≥ 123 (hasta 100)</td>
 <td>1</td>
 <td>—</td>
 <td>Inicializar valores al pasar de STOP a RUN</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Interrupción cíclica (Cyclic interrupt)</td>
 <td>30 a 38, ≥ 123 (hasta 20)</td>
 <td>2 a 24 (8 a 17, según la frecuencia)</td>
 <td>—</td>
 <td>Lazos con periodo fijo (PID), muestreo analógico</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Interrupción de hardware (Hardware interrupt)</td>
 <td>40 a 47, ≥ 123 (hasta 50)</td>
 <td>2 a 26 (18)</td>
 <td>Se ignora</td>
 <td>Flanco de un sensor rápido</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Error de tiempo</td>
 <td>80</td>
 <td>22</td>
 <td><strong>STOP</strong> si se excede el tiempo máximo de ciclo</td>
 <td>Reaccionar a ciclo excedido</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Interrupción de diagnóstico</td>
 <td>82</td>
 <td>2 a 26 (5)</td>
 <td>Se ignora</td>
 <td>Falla de canal o módulo (L16)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Extraer/insertar módulos</td>
 <td>83</td>
 <td>2 a 26 (6)</td>
 <td>Se ignora</td>
 <td>L16</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Falla de rack o estación</td>
 <td>86</td>
 <td>2 a 26 (6)</td>
 <td>Se ignora</td>
 <td>Periferia PROFINET (L16, L20)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Error de programación (manejo global)</td>
 <td>121</td>
 <td>2 a 26 (7)</td>
 <td><strong>STOP</strong></td>
 <td>Errores dentro del código</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Error de acceso a E/S (manejo global)</td>
 <td>122</td>
 <td>2 a 26 (7)</td>
@@ -281,60 +281,60 @@ S7-1200 clásica no tenía (S31, S12, S30).</p>
 (K02); la columna de criterio es de este curso.</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Studio 5000</th>
 <th>TIA Portal</th>
 <th>Lo que cambia y te puede morder</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Continuous task</td>
 <td>OB de ciclo (<code>Main</code>, OB1)</td>
 <td>En TIA puedes tener varios OB de ciclo; corren en orden de
 número.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Periodic task</td>
 <td>OB de interrupción cíclica</td>
 <td>Prioridad por defecto 8-17 en S7-1500; si su código dura más que su
 periodo, los eventos se acumulan y aparece el error de tiempo.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Event task</td>
 <td>OB de interrupción de hardware</td>
 <td>Se liga a un evento de un canal (flanco de entrada, contador).</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Program (contenedor dentro de una tarea)</td>
 <td>Grupo de bloques (carpeta)</td>
 <td>Según K02, los grupos solo organizan, nunca "se ejecutan", y se
 ordenan alfabéticamente. Lo que se ejecuta es lo que llama el OB.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Routine</td>
 <td>FC o FB</td>
 <td>En TIA nada corre si no se llama desde un OB (o desde un bloque que
 un OB llama).</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Add-On Instruction</td>
 <td>FB con DB de instancia</td>
 <td>Los datos persistentes del FB viven en su DB de instancia (L07,
 L08).</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Controller tags</td>
 <td>DB globales (y tabla de tags para E/S)</td>
 <td>Siemens recomienda DB globales en lugar de marcas <code>%M</code>
 (S09).</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Program tags</td>
 <td>Variables Static de un FB y Temp</td>
 <td>Temp se pierde al terminar el bloque (L07).</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>UDT</td>
 <td>PLC data type (UDT)</td>
 <td>L09.</td>
@@ -373,7 +373,7 @@ módulos.</li>
 <p>Lógica en <code>Main</code> (OB1), LAD:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Red</th>
 <th>Contactos/condiciones</th>
 <th>Bobina/instrucción</th>
@@ -381,20 +381,20 @@ módulos.</li>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>1</td>
 <td>(siempre)</td>
 <td><code>ADD</code> <code>"DB_ScanDemo".cycleCount</code> + 1 →
 <code>"DB_ScanDemo".cycleCount</code></td>
 <td>Cuenta ciclos de OB1</td>
 </tr>
-<tr>
+<tr class="even">
 <td>2</td>
 <td><code>startPb</code> NA</td>
 <td><code>lampRun</code> (bobina)</td>
 <td>Primera escritura</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>3</td>
 <td><code>resetPb</code> NA</td>
 <td><code>lampRun</code> (bobina)</td>
@@ -405,7 +405,7 @@ módulos.</li>
 <p>Lógica en el OB cíclico de 100 ms:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Red</th>
 <th>Contactos/condiciones</th>
 <th>Bobina/instrucción</th>
@@ -413,21 +413,21 @@ módulos.</li>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>1</td>
 <td>(siempre)</td>
 <td><code>ADD</code> <code>cyclicCount</code> + 1 →
 <code>cyclicCount</code></td>
 <td>Cuenta llamadas del OB cíclico</td>
 </tr>
-<tr>
+<tr class="even">
 <td>2</td>
 <td>(siempre)</td>
 <td><code>SUB</code> <code>cycleCount</code> -
 <code>lastCycleCount</code> → <code>cyclesPer100ms</code></td>
 <td>Ciclos de OB1 en los últimos 100 ms</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>3</td>
 <td>(siempre)</td>
 <td><code>MOVE</code> <code>cycleCount</code> →
@@ -499,48 +499,48 @@ tags temporales, guarda y crea un <code>.zap21</code> fechado.</li>
 <h2 id="errores-comunes">Errores comunes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Error</th>
 <th>Por qué ocurre</th>
 <th>Cómo evitarlo</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Creer que la instrucción lee el sensor "en ese momento"</td>
 <td>El programa trabaja con la imagen de proceso (S70)</td>
 <td>Razonar siempre con la foto del ciclo; <code>:P</code> solo si de
 verdad se justifica</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Escribir una salida en dos redes o en dos OB</td>
 <td>La última escritura del ciclo manda</td>
 <td>Una sola escritura por salida (regla que se formaliza en L06)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Poner lógica lenta o bucles en un OB cíclico rápido</td>
 <td>Los eventos se acumulan y aparece el error de tiempo (S70)</td>
 <td>Periodo realista y código corto en OB cíclicos</td>
 </tr>
-<tr>
+<tr class="even">
 <td>No cargar OB 80 "porque nunca se excede el ciclo"</td>
 <td>En la S7-1500, el primer exceso sin OB 80 manda a STOP (S11,
 S70)</td>
 <td>Decidir conscientemente: OB 80 con reacción documentada, o aceptar
 el STOP</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Subir el tiempo máximo de ciclo para "quitar" el STOP</td>
 <td>Esconde un problema de diseño</td>
 <td>Encontrar qué alarga el ciclo</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Suponer que el orden de OB1 es como el orden de programas en
 Rockwell</td>
 <td>En TIA solo corre lo que se llama, en el orden de las llamadas</td>
 <td>Diagrama de llamadas en el README (L23)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Copiar números de OB o valores por defecto de material de otra
 familia</td>
 <td>Prioridades y reacciones cambian entre S7-1500, S7-1200 G2 y
@@ -553,40 +553,40 @@ S7-300/400</td>
 ¿en qué OB va esta lógica?</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Si la lógica...</th>
 <th>Ponla en</th>
 <th>Por qué</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Es secuencia, interbloqueos, modos, HMI</td>
 <td>OB de ciclo (<code>Main</code>) a través de
 <code>FB_Station</code></td>
 <td>Es la mayoría del programa</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Necesita periodo constante (PID, filtro, integración de caudal)</td>
 <td>OB de interrupción cíclica</td>
 <td>El tiempo entre ejecuciones es fijo</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Debe reaccionar a un flanco más corto que el ciclo</td>
 <td>OB de interrupción de hardware</td>
 <td>No depende del ciclo</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Debe inicializar valores al arrancar</td>
 <td>OB de arranque</td>
 <td>Corre una vez en STOP → RUN</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Debe decidir qué hacer si el ciclo se excede</td>
 <td>OB 80</td>
 <td>Sin él, la S7-1500 va a STOP al primer exceso</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Debe reaccionar a una tarjeta o estación que falla</td>
 <td>OB de diagnóstico / falla de rack</td>
 <td>Se programa en L16</td>
@@ -659,80 +659,80 @@ PLC. Bee usa S7-1500 y V17, igual que la CPU base del curso.</li>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Afirmación o ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Definición y fases del ciclo de la S7-1500</td>
 <td>Verificado (manual de ciclo, ed. 02/2014; existe ed. 2023 no
 leída)</td>
 <td>S11</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Tiempo máximo 150 ms, mínimo 1 ms, carga de comunicación 50%,
 prioridad 15 de comunicación, <code>RE_TRIGR</code>, STOP sin OB 80</td>
 <td>Verificado (manual de ciclo 2014 y manual de sistema 2014)
 [pendiente confirmar en V21]</td>
 <td>S11, S70</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Si la casilla de tiempo mínimo viene activada por defecto en
 S7-1500</td>
 <td>No verificado en V21</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Tabla de eventos, números de OB, prioridades y reacción sin OB de la
 S7-1500</td>
 <td>Verificado (manual de sistema S7-1500, ed. 12/2014) [pendiente
 confirmar en V21]</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Cantidad de OB de la CPU 1511-1 PN (100 de ciclo, 20 cíclicos, 50 de
 hardware, 100 de arranque); 32 imágenes parciales</td>
 <td>Verificado (hoja de datos 02/2026 de la variante SIPLUS basada en
 6ES7511-1AL03-0AB0)</td>
 <td>S74</td>
 </tr>
-<tr>
+<tr class="even">
 <td>PIP0 a PIP31, acceso <code>:P</code>, arranque sin vigilancia de
 ciclo</td>
 <td>Verificado (manual de sistema S7-1500, 2014)</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Parámetros "Enable time error" y "Event threshold for time
 error"</td>
 <td>Verificado en manual 2014, [ruta no verificada en V21]</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Sección "Cycle" en propiedades de la CPU; pestaña "Cyclic interrupt"
 del OB</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Datos de la S7-1200 G2 en los recuadros</td>
 <td>Verificado en manual G2 (colección V20) y guía de migración</td>
 <td>S31, S12, S16, S30</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Equivalencias Studio 5000 → TIA</td>
 <td>[fuente única] para el mapeo de nombres</td>
 <td>K02</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Ciclos de 1 ms vs 10 ms y FB modificables sin STOP</td>
 <td>[fuente única]</td>
 <td>K02</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Bloques <code>DB_ScanDemo</code>, OB cíclico de demostración y tags
 temporales</td>
 <td>Agregados por esta lección, solo para demostración; se borran en la
@@ -744,7 +744,7 @@ práctica</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -752,21 +752,21 @@ práctica</td>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21: SIMATIC STEP 7</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500 V1.6</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf">https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S11</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1500 Cycle and response times, Function Manual 02/2014
@@ -774,7 +774,7 @@ href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/813
 <td><a
 href="https://cache.industry.siemens.com/dl/files/558/59193558/att_112303/v1/s71500_cycle_and_reaction_times_function_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/558/59193558/att_112303/v1/s71500_cycle_and_reaction_times_function_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S12</td>
 <td>Siemens AG</td>
 <td>S7-1200 G2: Program cycle OB; Event execution priorities and
@@ -782,21 +782,21 @@ queuing; Startup OB</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/organization-blocks-obs/program-cycle-ob">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/organization-blocks-obs/program-cycle-ob</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S16</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Migration Guideline V1.3</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S30</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Technical Data and Applications (2026)</td>
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S31</td>
 <td>Siemens AG</td>
 <td>S7-1200 G2 Programmable Logic Controller, System Manual V1.0 01/2025
@@ -804,7 +804,7 @@ href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-
 <td><a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/processing-the-scan-cycle-in-run-mode">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/processing-the-scan-cycle-in-run-mode</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S70</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1500, ET 200MP Automation System, System Manual 12/2014
@@ -813,7 +813,7 @@ Operating modes</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71500_et200mp_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71500_et200mp_system_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S74</td>
 <td>Siemens AG</td>
 <td>Datenblatt 6AG1511-1AL03-2AB0, SIPLUS S7-1500 CPU 1511-1 PN basada
@@ -821,7 +821,7 @@ en 6ES7511-1AL03-0AB0 (13.02.2026; copia en RS, alemán)</td>
 <td><a
 href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>K02</td>
 <td>Hans Schrynemakers</td>
 <td>Structuring PLC Applications: Rockwell Studio 5000 vs. Siemens TIA
@@ -829,21 +829,21 @@ Portal</td>
 <td><a
 href="https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal">https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H01</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Programming (Beginner Intro)</td>
 <td><a
 href="https://www.youtube.com/watch?v=40wUdqGZ2rw">https://www.youtube.com/watch?v=40wUdqGZ2rw</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H09</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)</td>
 <td><a
 href="https://www.youtube.com/watch?v=tG7XShPeHG8">https://www.youtube.com/watch?v=tG7XShPeHG8</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal</td>

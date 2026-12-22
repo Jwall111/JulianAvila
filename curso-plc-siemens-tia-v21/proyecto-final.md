@@ -34,7 +34,7 @@ Nombres, direcciones IP y tipos completos: `convenciones.md`.
 | 3 | L07-L10 | FB y FC con interfaces limpias, DB de instancia y globales, UDT de los objetos estándar, máquina de estados con modos |
 | 4 | L11-L16 | Lógica en SCL, escalado analógico y recetas, primeros casos de prueba P-xx con secuencias de PLCSIM, Trace y diagnóstico de fallas |
 | 5 | L17-L21 | HMI Unified con faceplates y alarmas, ET 200SP por PROFINET, enlace con el supervisor |
-| 6 | L22-L25 | Especificación funcional, matriz de pruebas T01-T19, repositorio en GitHub, video y bitácora de IA |
+| 6 | L22-L25 | Especificación funcional, matriz de pruebas T01-T20, repositorio en GitHub, video y bitácora de IA |
 
 ## Entregables del repositorio
 
@@ -45,7 +45,7 @@ Nombres, direcciones IP y tipos completos: `convenciones.md`.
 | Diagrama de arquitectura | Bloques (OB, FB, FC, DB, UDT) y flujo de datos PLC-HMI-supervisor | L22 |
 | Lista de E/S | Tag, dirección, tipo, descripción y estado eléctrico normal | L03 |
 | Máquina de estados | Diagrama y tabla de transiciones y salidas por estado | L10, L22 |
-| Pruebas en PLCSIM | Matriz T01-T19 con criterio de aceptación, resultado y evidencia; los casos P-xx de L14-L19 se renumeran con la tabla de L22 | L22 |
+| Pruebas en PLCSIM | Matriz T01-T20 con criterio de aceptación, resultado y evidencia; los casos P-xx de L14-L19 se renumeran con la tabla de L22 | L22 |
 | Catálogo de alarmas | `docs/alarmas.md` con texto, clase y acción del operador | L19 |
 | Manual de operador HMI | Pantallas, modos, alarmas y qué hacer ante cada una | L17-L19 |
 | Código fuente | Exportación SIMATIC SD de bloques y tipos y el `.zap21` del proyecto como respaldo | L23 |

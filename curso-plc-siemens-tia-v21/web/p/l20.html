@@ -267,10 +267,11 @@ Anota el nombre convertido de cada equipo.</li>
 <code>IO_Estacion</code>, reasigna las direcciones de los tags a las del
 ET 200SP. Como el programa usa nombres simbólicos (L03), no cambias una
 sola red.</li>
-<li><strong>Diagnóstico de la estación</strong>. Agrega el OB de falla
-de rack o estación ("Rack or Station Failure", OB 86) y el DB global
-<code>DB_Diag</code> con un Bool <code>ioStationOk</code> (valor de
-arranque TRUE). Código abajo.</li>
+<li><strong>Diagnóstico de la estación</strong>. En L16 creaste OB 86
+("Rack or Station Failure") y <code>DB_Diag.ioStationOk</code> (valor de
+arranque TRUE). Ahora que existe <code>IO_Estacion</code>, cambia el
+código de OB 86 por el de abajo, que además comprueba
+<strong>qué</strong> estación falló.</li>
 <li><strong>Compilar y simular</strong>. Compila hardware y software.
 Selecciona <code>PLC_Estacion</code> y usa "Online" &gt; "Simulation"
 &gt; "Start" (S65). Carga en la instancia de PLCSIM y pasa a RUN.</li>
@@ -306,18 +307,16 @@ marcha.</p>
 // usa el que generó TIA en tu proyecto.
 IF #LADDR = &quot;IO_Estacion~IODevice&quot; THEN
     // 16#39 = evento entrante (la estación falló); 16#38 = saliente.
-    // Valores documentados en el manual del S7-1200 G2 (S61). Para S7-1500,
-    // Siemens confirma que el OB 86 se llama en el evento entrante y en el
-    // saliente (S92); los pasos 8 y 9 de arriba comprueban el valor en tu CPU.
+    // Valores documentados para S7-1500 en la ayuda de STEP 7 V21 (S93).
     &quot;DB_Diag&quot;.ioStationOk := (#Event_Class &lt;&gt; 16#39);
 END_IF;</code></pre>
 <p>Cómo validar el código con el simulador: si en el paso 8
 <code>ioStationOk</code> no cae a FALSE, o en el paso 9 no regresa a
-TRUE, revisa primero que LADDR del evento sea el de la estación y,
-después, el valor de <code>Event_Class</code> en la ayuda del OB 86 de
-tu CPU (selecciona el OB y presiona F1). En <code>FB_Station</code>, la
-condición de falla incluye <code>NOT "DB_Diag".ioStationOk</code> (la
-transición a <code>FAULT</code> la definiste en L10).</p>
+TRUE, revisa primero que LADDR del evento sea el de la estación. En
+<code>FB_Station</code> no agregas nada: desde L16,
+<code>DB_Diag.ioFault</code> incluye
+<code>NOT "DB_Diag".ioStationOk</code>, así que la pérdida de la
+estación lleva a <code>FAULT</code> y dispara la alarma A02 de L19.</p>
 <h2 id="práctica">Práctica</h2>
 <p>Entregable que hace crecer el proyecto <code>EstacionLlenado</code> y
 el portafolio:</p>
@@ -521,9 +520,8 @@ S7-1500]</td>
 </tr>
 <tr class="odd">
 <td><code>Event_Class</code> 16#39 (entrante) y 16#38 (saliente)</td>
-<td>Documentado para S7-1200 G2 (S61). Para S7-1500 solo se confirmó que
-el OB 86 se llama en ambos eventos (S92); el valor se valida con los
-pasos 8 y 9 [no verificado en documentación S7-1500]</td>
+<td>Verificado en V21 para S7-1500 (S93); también en el manual del
+S7-1200 G2 (S61)</td>
 </tr>
 <tr class="even">
 <td>Nombre de la constante de sistema de la estación</td>
@@ -581,6 +579,15 @@ en 6ES7511-1AL03-0AB0), 13-feb-2026 (en alemán)</td>
 href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
 </tr>
 <tr class="even">
+<td>S93</td>
+<td>Siemens AG</td>
+<td>STEP 7 V21: Functional description of S7-1500 CPUs, Diagnostic
+interrupt OB, Pull/plug interrupt OB, Rack error OB (start
+information)</td>
+<td><a
+href="https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1500-cpus-s7-1500/organization-blocks-s7-1500/description-of-all-types-of-organization-blocks-s7-1500/diagnostic-interrupt-ob-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1500-cpus-s7-1500/organization-blocks-s7-1500/description-of-all-types-of-organization-blocks-s7-1500/diagnostic-interrupt-ob-s7-1500</a></td>
+</tr>
+<tr class="odd">
 <td>S92</td>
 <td>Siemens AG (Application Example 98210758)</td>
 <td>Diagnostics in User Program with S7-1500, V2.0, 09/2025 (TIA Portal
@@ -588,14 +595,14 @@ V20), cap. 4.8 "Rack or station failure [OB86]"</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/758/98210758/att_1343037/v1/98210758_Alarm_instructions_in_the_User_Program_with_S7_1500_TIAV20_V20_en.pdf">https://cache.industry.siemens.com/dl/files/758/98210758/att_1343037/v1/98210758_Alarm_instructions_in_the_User_Program_with_S7_1500_TIAV20_V20_en.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>S15</td>
 <td>Siemens AG</td>
 <td>GSD files for IO devices (STEP 7 V21.1)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21.1/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices?contentId=PHM_apy_TPKROGK2QnYy~A">https://docs.tia.siemens.cloud/r/en-us/v21.1/editing-devices-and-networks/creating-configurations/configuring-profinet-io/using-gsd-files/gsd-files-for-io-devices?contentId=PHM_apy_TPKROGK2QnYy~A</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>S61</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Programmable Logic Controller, System Manual
@@ -603,7 +610,7 @@ V1.0.1 (04/2025), cap. 5.6 PROFINET</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S71200_G2_system_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>S60</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Technical Data and Applications (presentación,
@@ -611,7 +618,7 @@ href="https://cache.industry.siemens.com/dl/files/293/109988293/att_1327503/v1/S
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>S65</td>
 <td>Siemens AG</td>
 <td>TIA Portal V21: Simulating devices with S7-PLCSIM / Starting the
@@ -619,28 +626,28 @@ simulation</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation">https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>S20</td>
 <td>Siemens AG (SCE)</td>
 <td>SCE course overview 2026 (PROFINET en la progresión oficial)</td>
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:55862ae4-35dc-4fef-93b6-d1a3403de7c5/sce-course-overview-en.pdf</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>H03</td>
 <td>Hegamurl</td>
 <td>TIA Portal: Hardware Configuration</td>
 <td><a
 href="https://www.youtube.com/watch?v=lqHIKYUWXvs">https://www.youtube.com/watch?v=lqHIKYUWXvs</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>H11</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation Hardware Events (PLCSIM S7-1500 V20)</td>
 <td><a
 href="https://www.youtube.com/watch?v=UWGL6ilusJs">https://www.youtube.com/watch?v=UWGL6ilusJs</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal</td>

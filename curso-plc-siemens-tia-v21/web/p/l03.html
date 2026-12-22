@@ -37,58 +37,58 @@ qué no</h2>
 6ES7511-1AL03-0AB0) y del manual de sistema S7-1500 (S70):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Característica</th>
 <th>CPU 1511-1 PN</th>
 <th>Nota para el integrador</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>E/S integradas</td>
 <td><strong>No tiene</strong></td>
 <td>Todas las señales llegan por módulos centrales (en el mismo riel) o
 por periferia descentralizada (L20)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Módulos por rack</td>
 <td>32 como máximo (CPU + 31 módulos), en una sola fila</td>
 <td>S70: el sistema S7-1500 tiene hasta 32 módulos que ocupan slots</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Potencia al bus de fondo</td>
 <td>La CPU alimenta 10 W</td>
 <td>Si los módulos piden más, hace falta una fuente de sistema (PS)
 (S70, S74). TIA muestra el balance; en simulación no te detiene</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Memoria de trabajo</td>
 <td>300 KB programa, 1.5 MB datos</td>
 <td>Requiere SIMATIC Memory Card</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Memoria retentiva</td>
 <td>Hasta 216 KB en total (1.5 MB con la fuente PS 60W 24/48/60 V DC
 HF)</td>
 <td>Para marcas, tiempos, contadores, DB y datos tecnológicos (S49,
 colección de manuales S7-1500 V21)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Imagen de proceso</td>
 <td>32 KB de entradas / 32 KB de salidas; 32 imágenes parciales</td>
 <td>Todas las E/S están dentro de la imagen de proceso</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>PROFINET</td>
 <td>1 interfaz, 2 puertos con switch; IO-Controller e IO-Device</td>
 <td>Se usa en L20 y L21</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Marcas de reloj</td>
 <td>8 bits en un byte</td>
 <td>Ver propiedades de la CPU</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Servidor web y servidor OPC UA</td>
 <td>Sí</td>
 <td>No se usan en el curso</td>
@@ -103,7 +103,7 @@ de buscador]).</p>
 la familia S7-1500 cubres todo y quedas con reserva:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Slot</th>
 <th>Módulo</th>
 <th>Número de artículo</th>
@@ -112,14 +112,14 @@ la familia S7-1500 cubres todo y quedas con reserva:</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>1</td>
 <td>CPU 1511-1 PN (<code>PLC_Estacion</code>)</td>
 <td>6ES7511-1AL03-0AB0</td>
 <td>Procesamiento, PROFINET</td>
 <td>S74, S75</td>
 </tr>
-<tr>
+<tr class="even">
 <td>2</td>
 <td>DI 16x24VDC HF</td>
 <td>6ES7521-1BH00-0AB0</td>
@@ -127,14 +127,14 @@ la familia S7-1500 cubres todo y quedas con reserva:</p>
 ms, 3.2 ms por defecto</td>
 <td>S72</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>3</td>
 <td>DQ 16x24VDC/0.5A HF</td>
 <td>6ES7522-1BH01-0AB0</td>
 <td>16 salidas digitales; reacción configurable a STOP de la CPU</td>
 <td>S73</td>
 </tr>
-<tr>
+<tr class="even">
 <td>4</td>
 <td>AI 8xU/I/RTD/TC ST</td>
 <td>6ES7531-7KF00-0AB0</td>
@@ -177,7 +177,7 @@ datos y 20 KB retentivos; 2 puertos PROFINET y hasta 31 dispositivos
 <h2 id="asignación-de-la-lista-de-es">Asignación de la lista de E/S</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Tag</th>
 <th>Tipo</th>
 <th>Equipo</th>
@@ -186,119 +186,119 @@ datos y 20 KB retentivos; 2 puertos PROFINET y hasta 31 dispositivos
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>startPb</code></td>
 <td>Bool</td>
 <td>S1</td>
 <td>DI 16 HF, canal 0</td>
 <td>NA: 1 = presionado</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>stopPb</code></td>
 <td>Bool</td>
 <td>S2</td>
 <td>DI 16 HF, canal 1</td>
 <td>NC: 1 = no presionado</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>resetPb</code></td>
 <td>Bool</td>
 <td>S3</td>
 <td>DI 16 HF, canal 2</td>
 <td>NA</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>autoSel</code></td>
 <td>Bool</td>
 <td>S4</td>
 <td>DI 16 HF, canal 3</td>
 <td>1 = Auto</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>eStopOk</code></td>
 <td>Bool</td>
 <td>S0</td>
 <td>DI 16 HF, canal 4 (simulada; ver nota de seguridad)</td>
 <td>1 = cadena cerrada</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>bottleAtInfeed</code></td>
 <td>Bool</td>
 <td>B1</td>
 <td>DI 16 HF, canal 5</td>
 <td>1 = hay botella</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>bottleAtFill</code></td>
 <td>Bool</td>
 <td>B2</td>
 <td>DI 16 HF, canal 6</td>
 <td>1 = hay botella</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>bottleAtExit</code></td>
 <td>Bool</td>
 <td>B3</td>
 <td>DI 16 HF, canal 7</td>
 <td>1 = hay botella</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>capperUp</code></td>
 <td>Bool</td>
 <td>B4</td>
 <td>DI 16 HF, canal 8</td>
 <td>1 = en posición</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>capperDown</code></td>
 <td>Bool</td>
 <td>B5</td>
 <td>DI 16 HF, canal 9</td>
 <td>1 = en posición</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>tankLevelRaw</code></td>
 <td>Int</td>
 <td>LT1</td>
 <td>AI 8 ST, canal 0 (4-20 mA, 2 hilos)</td>
 <td>0 a 27648 en rango nominal (S71)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>conveyorRun</code></td>
 <td>Bool</td>
 <td>M1</td>
 <td>DQ 16 HF, canal 0</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>stopperExtend</code></td>
 <td>Bool</td>
 <td>Y1</td>
 <td>DQ 16 HF, canal 1</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>fillValveOpen</code></td>
 <td>Bool</td>
 <td>Y2</td>
 <td>DQ 16 HF, canal 2</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>capperExtend</code></td>
 <td>Bool</td>
 <td>Y3</td>
 <td>DQ 16 HF, canal 3</td>
 <td></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>lampRun</code></td>
 <td>Bool</td>
 <td>H1</td>
 <td>DQ 16 HF, canal 4</td>
 <td></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>lampFault</code></td>
 <td>Bool</td>
 <td>H2</td>
@@ -355,14 +355,14 @@ analógico también es 0 a 27648 en corriente y -27648 a 27648 en tensión
 de la CPU que no se dejan sin revisar</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Propiedad (sección del inspector)</th>
 <th>Qué revisar</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Protection &amp; Security</td>
 <td>Al insertar una S7-1500 con FW V2.9 o posterior, el asistente de
 seguridad configura la protección de datos confidenciales de
@@ -375,35 +375,35 @@ déjalo desactivado salvo que un intercambio lo exija; documenta la
 decisión.</td>
 <td>S76, S70</td>
 </tr>
-<tr>
+<tr class="even">
 <td>System and clock memory</td>
 <td>Si las activas, cada una ocupa un byte de marcas <code>%M</code>; la
 de reloj da 8 bits de frecuencias fijas (S74). Nada debe escribir en
 esos bytes.</td>
 <td>S74, S31</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Cycle</td>
 <td>Tiempo máximo 150 ms, mínimo 1 ms (L02)</td>
 <td>S11</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Communication load</td>
 <td>50% por defecto (L02)</td>
 <td>S11</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Startup</td>
 <td>Comportamiento tras encender; qué hacer si la configuración real no
 coincide con la configurada (S70)</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="even">
 <td>PROFINET interface</td>
 <td>Dirección IP y nombre de dispositivo; se trata en L20</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>OPC UA y Web server</td>
 <td>La CPU los soporta (S74); quedan desactivados en el curso. No los
 actives "para probar" en una CPU de planta.</td>
@@ -448,7 +448,7 @@ tags").</li>
 <p>Criterio de integrador para las tres columnas de HMI:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Tipo de tag</th>
 <th>Visible en ingeniería HMI</th>
 <th>Accesible</th>
@@ -456,20 +456,20 @@ tags").</li>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Entradas físicas (<code>startPb</code>, sensores)</td>
 <td>Sí (para mostrar estado)</td>
 <td>Sí</td>
 <td><strong>No</strong>: la HMI nunca escribe una entrada</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Salidas físicas (<code>conveyorRun</code>, válvulas)</td>
 <td>Sí</td>
 <td>Sí</td>
 <td><strong>No</strong>: los comandos van por <code>DB_Hmi</code> (L08,
 L17)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Analógica cruda (<code>tankLevelRaw</code>)</td>
 <td>No (la HMI usa el valor escalado)</td>
 <td>No (actívalo solo si un sistema externo, como OPC UA, necesita el
@@ -556,61 +556,61 @@ reloj (y en qué byte).</li>
 <h2 id="errores-comunes">Errores comunes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Error</th>
 <th>Consecuencia</th>
 <th>Cómo evitarlo</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Programar con <code>%I0.6</code> en lugar de
 <code>bottleAtFill</code></td>
 <td>Un cambio de cableado obliga a reescribir el programa</td>
 <td>Símbolos siempre (S09, cap. 3.6)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Todo en la tabla estándar, sin comentarios</td>
 <td>Nadie encuentra nada en planta</td>
 <td>Tablas por función y comentario con número de equipo</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Dejar el canal AI en ±10 V con un transmisor de 4-20 mA</td>
 <td>Lecturas sin sentido o diagnóstico de canal (S71)</td>
 <td>Configurar tipo y rango igual al del transmisor</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Dejar canales analógicos sin uso activados</td>
 <td>Ciclo de módulo más largo y diagnósticos falsos (S71)</td>
 <td>Desactivarlos</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Salidas con "Keep last value" en STOP sin analizarlo</td>
 <td>Una válvula puede quedarse abierta con la CPU parada (S73)</td>
 <td>"Turn off" salvo justificación documentada</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Ignorar el balance de potencia del bus de fondo</td>
 <td>En una máquina real, módulos sin alimentación suficiente (S70,
 S74)</td>
 <td>Revisarlo en TIA y agregar PS si hace falta</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Elegir un firmware distinto al del equipo real</td>
 <td>La carga falla o pierdes funciones (S01)</td>
 <td>Firmware del equipo real; V4.1 en el curso</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Activar marcas de reloj y escribir en ese byte</td>
 <td>Funciones corrompidas</td>
 <td>Documentar el byte y no escribirlo</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Dejar <code>Writable from HMI</code> en entradas y salidas</td>
 <td>La HMI puede forzar la máquina</td>
 <td>Comandos HMI solo por <code>DB_Hmi</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Abrir el acceso completo o PUT/GET "para que no moleste" y
 olvidarlo</td>
 <td>CPU sin protección en planta (S70, S76)</td>
@@ -714,113 +714,113 @@ desde Excel), 11:07 (accesibilidad desde HMI/OPC UA). H02 (S7-1500),
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Afirmación o ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>CPU 1511-1 PN: sin E/S integradas, memoria, imagen de proceso,
 PROFINET, 10 W al bus, OPC UA y web server</td>
 <td>Verificado (hoja de datos 02/2026, variante SIPLUS basada en
 6ES7511-1AL03-0AB0)</td>
 <td>S74</td>
 </tr>
-<tr>
+<tr class="even">
 <td>CPU 1511-1 PN: memoria de trabajo 300 KB / 1.5 MB y área retentiva
 de 216 KB (1.5 MB con PS 60W HF)</td>
 <td>Verificado en la colección de manuales S7-1500 V21 (corregido: antes
 decía 256 KB)</td>
 <td>S49</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Hasta 32 módulos por rack; fuente de sistema si la potencia de la
 CPU no alcanza</td>
 <td>Verificado (manual de sistema S7-1500, 2014)</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="even">
 <td>DI 16x24VDC HF 6ES7521-1BH00-0AB0: 16 canales, retardo 0.05-20 ms
 (3.2 ms por defecto), 2 bytes (+2 con QI)</td>
 <td>Verificado (manual de equipo 11/2026)</td>
 <td>S72</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>DQ 16x24VDC/0.5A HF 6ES7522-1BH01-0AB0: reacción a STOP (Turn off
 por defecto, último valor, sustituto)</td>
 <td>Verificado (manual 11/2015)</td>
 <td>S73</td>
 </tr>
-<tr>
+<tr class="even">
 <td>AI 8xU/I/RTD/TC ST 6ES7531-7KF00-0AB0: ±10 V por defecto, 4-20 mA
 2WMT, tabla 0/27648/32511/32767/-4864</td>
 <td>Verificado (manual 07/2014)</td>
 <td>S71</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Asignación automática de direcciones, direcciones cambiables, HW
 identifier fijo, PIP0 por defecto</td>
 <td>Verificado (manual de sistema S7-1500, 2014)</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Device overview como lugar para cambiar direcciones</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Si los tags se ajustan solos al cambiar la dirección de un
 módulo</td>
 <td>No verificado en V21 (la práctica 3 lo comprueba)</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Asistente de seguridad en S7-1500 FW V2.9+</td>
 <td>[verificado en material de V17, pendiente confirmar en V21]</td>
 <td>S76</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Cuatro niveles de acceso; desactivar PUT/GET como medida</td>
 <td>Verificado (manual de sistema S7-1500, 2014)</td>
 <td>S70</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Valor por defecto de PUT/GET en S7-1500 con V21</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Secciones del inspector (Protection &amp; Security, System and clock
 memory, Cycle, Startup) en V21</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Datos de la S7-1200 G2 en los recuadros</td>
 <td>Verificado (manual G2 V1.0, guía de migración, presentación técnica
 2026); comunicación segura no desactivable [fuente única]</td>
 <td>S31, S16, S30</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Columnas de la tabla de tags, tabla estándar, "All tags", "Monitor
 all"</td>
 <td>Verificado en V21</td>
 <td>S37</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Importación desde Excel: botón Import, sincronización, formato
 <code>.xlsx</code></td>
 <td>Verificado en V21</td>
 <td>S37</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Botón de exportar de la tabla de tags (nombre exacto)</td>
 <td>[ruta no verificada en V21]</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="even">
 <td>SIM table "load project tags"</td>
 <td>Solo en video (V15/V20)</td>
 <td>H02, H09</td>
@@ -830,7 +830,7 @@ all"</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -838,14 +838,14 @@ all"</td>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21: SIMATIC STEP 7</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500 V1.6 (cap. 3.6 Symbolic
@@ -853,7 +853,7 @@ addressing)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf">https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S11</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1500 Cycle and response times, Function Manual
@@ -861,21 +861,21 @@ href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/813
 <td><a
 href="https://cache.industry.siemens.com/dl/files/558/59193558/att_112303/v1/s71500_cycle_and_reaction_times_function_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/558/59193558/att_112303/v1/s71500_cycle_and_reaction_times_function_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S16</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Migration Guideline V1.3</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf">https://cache.industry.siemens.com/dl/files/503/109986503/att_1345406/v4/109986503_S7-1200G2_MigrationGuideline_DOC_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S30</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1200 G2 Technical Data and Applications (2026)</td>
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-8403-788d1565105c/SIMATIC-S7-1200-G2-Technical-data-and-applications_original.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S31</td>
 <td>Siemens AG</td>
 <td>S7-1200 G2 Programmable Logic Controller, System Manual V1.0
@@ -883,7 +883,7 @@ href="https://assets.new.siemens.com/siemens/assets/api/uuid:b443c8fb-1a8c-42cc-
 <td><a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/general-technical-specifications">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/technical-specifications/general-technical-specifications</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S37</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21, Declaring PLC tags: tag tables, import, formato
@@ -891,7 +891,7 @@ href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-plc-tags/structure-of-the-plc-tag-tables">https://docs.tia.siemens.cloud/r/en-us/v21/declaring-plc-tags/structure-of-the-plc-tag-tables</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S49</td>
 <td>Siemens AG</td>
 <td>Manual Collection S7-1500/ET 200MP (V21): CPU 1511-1 PN
@@ -899,7 +899,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-plc-tags/structure-of
 <td><a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications">https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S70</td>
 <td>Siemens AG</td>
 <td>SIMATIC S7-1500, ET 200MP Automation System, System Manual 12/2014
@@ -908,7 +908,7 @@ protección</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71500_et200mp_system_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71500_et200mp_system_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S71</td>
 <td>Siemens AG</td>
 <td>Analog input module AI 8xU/I/RTD/TC ST (6ES7531-7KF00-0AB0), Manual
@@ -916,7 +916,7 @@ href="https://cache.industry.siemens.com/dl/files/792/59191792/att_856649/v1/s71
 <td><a
 href="https://cache.industry.siemens.com/dl/files/205/59193205/att_112065/v1/s71500_ai_8xu_i_rtd_tc_st_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/205/59193205/att_112065/v1/s71500_ai_8xu_i_rtd_tc_st_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S72</td>
 <td>Siemens AG</td>
 <td>DI 16x24VDC HF Digital Input Module (6ES7521-1BH00-0AB0), Equipment
@@ -924,7 +924,7 @@ Manual 11/2026 (A5E03485952-AJ)</td>
 <td><a
 href="https://support.industry.siemens.com/cs/attachments/59193001/s71500_di_16x24vdc_hf_manual_en-US_en-US.pdf">https://support.industry.siemens.com/cs/attachments/59193001/s71500_di_16x24vdc_hf_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S73</td>
 <td>Siemens AG</td>
 <td>Digital output module DQ 16x24VDC/0.5A HF (6ES7522-1BH01-0AB0),
@@ -932,7 +932,7 @@ Manual 11/2015 (A5E35683409-AA)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/717/109480717/att_861355/v1/s71500_dq_16x24vdc_0_5a_hf_manual_en-US_en-US.pdf">https://cache.industry.siemens.com/dl/files/717/109480717/att_861355/v1/s71500_dq_16x24vdc_0_5a_hf_manual_en-US_en-US.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S74</td>
 <td>Siemens AG</td>
 <td>Datenblatt 6AG1511-1AL03-2AB0, SIPLUS S7-1500 CPU 1511-1 PN basada
@@ -940,7 +940,7 @@ en 6ES7511-1AL03-0AB0 (13.02.2026; copia en RS)</td>
 <td><a
 href="https://docs.rs-online.com/356c/A700000015310977.pdf">https://docs.rs-online.com/356c/A700000015310977.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S75</td>
 <td>Siemens AG</td>
 <td>Hoja de datos 6ES7511-1AL03-0AB0, CPU 1511-1 PN (inglés; copia
@@ -948,7 +948,7 @@ Mouser; solo extracto de buscador)</td>
 <td><a
 href="https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf">https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S76</td>
 <td>Siemens AG (DI FA)</td>
 <td>TIA Portal V17 Launch Webinar: Technical Highlights (05/2021),
@@ -956,35 +956,35 @@ href="https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pd
 <td><a
 href="https://assets.new.siemens.com/siemens/assets/api/uuid:1dbdbf0e-eb1c-429b-b043-2e78e818d8b2/v17-launch-webinar-tia-portal-v17-technical-highlights.pdf">https://assets.new.siemens.com/siemens/assets/api/uuid:1dbdbf0e-eb1c-429b-b043-2e78e818d8b2/v17-launch-webinar-tia-portal-v17-technical-highlights.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H02</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation (PLCSIM S7-1500)</td>
 <td><a
 href="https://www.youtube.com/watch?v=c6RNn3z00Fs">https://www.youtube.com/watch?v=c6RNn3z00Fs</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H03</td>
 <td>Hegamurl</td>
 <td>TIA Portal: Hardware Configuration</td>
 <td><a
 href="https://www.youtube.com/watch?v=lqHIKYUWXvs">https://www.youtube.com/watch?v=lqHIKYUWXvs</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H04</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Tags</td>
 <td><a
 href="https://www.youtube.com/watch?v=eE-zqSo6biI">https://www.youtube.com/watch?v=eE-zqSo6biI</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H09</td>
 <td>Hegamurl</td>
 <td>TIA Portal: PLC Simulation (PLCSIM S7-1500 V20)</td>
 <td><a
 href="https://www.youtube.com/watch?v=tG7XShPeHG8">https://www.youtube.com/watch?v=tG7XShPeHG8</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal</td>

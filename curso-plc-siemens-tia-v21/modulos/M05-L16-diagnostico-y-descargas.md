@@ -71,30 +71,53 @@ Hegamurl muestra estos eventos con PLCSIM V20 en una S7-1500, la misma familia q
 
 Criterio de integrador: **un OB de error no "arregla" nada; deja constancia y le avisa a la secuencia.** La decisión de parar la máquina la toma `FB_Station`, que ya tiene el estado `FAULT` (900) con salidas en estado seguro.
 
-Agrega estos tags a `DB_Diag`, el DB global de diagnóstico de `convenciones.md` (L20 le agrega `ioStationOk`). Son una extensión de esta lección:
+Crea `DB_Diag`, el DB global de diagnóstico de `convenciones.md`, con estos tags. Cada OB escribe **su propio** bit; si los tres compartieran uno, reparar un módulo borraría la falla de otro:
 
 | Tag | Tipo | Uso |
 |---|---|---|
-| `DB_Diag.ioFault` | Bool | 1 = hay falla de E/S pendiente |
+| `DB_Diag.moduleFault` | Bool | 1 = un módulo reporta error (lo escribe OB82) |
+| `DB_Diag.modulePulled` | Bool | 1 = módulo retirado o que no responde (lo escribe OB83) |
+| `DB_Diag.ioStationOk` | Bool, arranque TRUE | 0 = se perdió una estación de periferia (lo escribe OB86) |
+| `DB_Diag.ioFault` | Bool | Resumen: hay alguna falla de E/S pendiente (lo escribe solo `FB_Station`) |
 | `DB_Diag.lastFaultLaddr` | El mismo tipo que muestre `LADDR` en la interfaz de tu OB82 | Identificador de hardware del último módulo con falla |
 | `DB_Diag.faultCount` | UInt | Contador de eventos de E/S |
 
-Código de ejemplo para el OB de diagnóstico (OB82) en SCL. Los nombres de la sección Input los genera TIA al crear el OB; verifica en tu OB que exista `LADDR` con ese nombre antes de copiar:
+Código de los tres OB en SCL. Los parámetros de entrada son los que documenta STEP 7 V21 para S7-1500 (S93): OB82 recibe `IO_State` (Word: bit 0 = bueno, bit 4 = error, bit 5 = no disponible) y `LADDR`; OB83 y OB86 reciben `LADDR` y `Event_Class` (`16#39` = falla entrante, `16#38` = regreso):
 
 ```scl
 // OB82 Diagnostic error interrupt - PLC_Estacion
 // Solo registra y avisa; la reaccion de la maquina la decide FB_Station.
-// Version minima: marca la falla en cada evento. Para borrarla con el evento
-// saliente, agrega la condicion con el parametro de tu OB que indique
-// entrante/saliente (ver el parrafo de abajo).
-"DB_Diag".ioFault := TRUE;
+// Bit 4 = error, bit 5 = no disponible. Cuando el modulo se repara, el OB se
+// llama otra vez con esos bits en 0 y la marca se borra sola.
+"DB_Diag".moduleFault := #IO_State.%X4 OR #IO_State.%X5;
 "DB_Diag".lastFaultLaddr := #LADDR;
 "DB_Diag".faultCount := "DB_Diag".faultCount + 1;
 ```
 
+```scl
+// OB83 Pull or plug of modules
+// 16#39 = retirado o no responde; 16#38 = insertado
+"DB_Diag".modulePulled := (#Event_Class = 16#39);
+"DB_Diag".lastFaultLaddr := #LADDR;
+```
+
+```scl
+// OB86 Rack or station failure (L20 le agrega el filtro por estacion)
+// 16#39 = fallo; 16#38 = regreso
+"DB_Diag".ioStationOk := (#Event_Class <> 16#39);
+"DB_Diag".lastFaultLaddr := #LADDR;
+```
+
+Límite de esta versión: hay un bit por tipo de falla, no por módulo. Si dos módulos fallan a la vez y reparas uno, `moduleFault` se borra antes de tiempo. Para esta estación basta; en una máquina grande se guarda el estado por módulo. Si el tipo de `lastFaultLaddr` no acepta el `LADDR` de alguno de los OB (cada uno lo declara con un tipo de identificador distinto), TIA lo marca al compilar: quita esa línea de OB83 y OB86.
+
 En `FB_Station` **no** agregas otra región que cambie el estado: L10 estableció que `#statState` cambia en un solo lugar. La falla de E/S entra como una causa más de `#tempFaultCond`, en la región "Entradas y condiciones globales" de L10:
 
 ```scl
+  // Unica escritura de ioFault: junta lo que registraron los tres OB
+  "DB_Diag".ioFault := "DB_Diag".moduleFault
+    OR "DB_Diag".modulePulled
+    OR NOT "DB_Diag".ioStationOk;
+
   #tempFaultCond := NOT "eStopOk"
     OR "DB_Hmi".conveyor.sts.fault
     OR "DB_Hmi".valveFill.sts.fault
@@ -105,7 +128,7 @@ En `FB_Station` **no** agregas otra región que cambie el estado: L10 estableci�
     OR #statBottleLost;
 ```
 
-Con eso la falla de E/S usa la misma mecánica que las demás: la prioridad global lleva a FAULT desde cualquier estado, y para salir hace falta que la causa haya desaparecido **y** un reset (L10). `DB_Diag.ioFault` se borra cuando llega el evento saliente: en OB82 cuando el diagnóstico pasa a "Good" o "Outgoing", en OB86 con "Rack or station error resolved" y en OB83 al insertar el módulo. Los nombres de los parámetros de entrada que indican si el evento es entrante o saliente los genera TIA en cada OB; revísalos en la interfaz de tu OB antes de programar esa condición [no verificado en V21].
+Con eso la falla de E/S usa la misma mecánica que las demás: la prioridad global lleva a FAULT desde cualquier estado, y para salir hace falta que la causa haya desaparecido **y** un reset (L10). `DB_Diag.ioFault` se borra cuando llega el evento de regreso: en OB82 con `IO_State` sin error, en OB83 al insertar el módulo y en OB86 cuando la estación vuelve (S93).
 
 **Sobre el STOP por falta de OB:** la guía de programación de Siemens (S09, 2.14) trata el comportamiento ante errores de S7-1200/1500, y L02 resume la tabla del manual de sistema de 2014 (sin OB82, el evento se ignora), pero no se verificó en una página V21 qué hace tu 1511-1 PN si llega un evento de diagnóstico sin OB82 cargado. No lo supongas (ni copies lo que pasaba en una S7-300): es el primer experimento del ejemplo.
 
@@ -147,8 +170,8 @@ Para guardar valores puedes usar dos herramientas: el **snapshot** de los valore
 
 1. **Preparar.** Elige uno de los módulos de E/S de `PLC_Estacion` que configuraste en L03 (por ejemplo, el de entradas digitales donde están los sensores B1-B5). Compila y descarga. En la vista de dispositivos, anota en las constantes de sistema (System constants) el Hardware Identifier de ese módulo.
 2. **Experimento sin OB82.** No cargues OB82 todavía. En PLCSIM crea el evento `EV_DiagModulo` (Diagnostic interrupt), LADDR = el identificador anotado, IO State = Error, canal 0, tipo "Wire break", dirección Incoming. Dispáralo. **Qué observar:** el estado RUN/STOP de la instancia y la nueva entrada en el buffer de diagnóstico. Anota el resultado: esa es la respuesta de tu 1511-1 PN simulada, y la que documentas.
-3. **Con OB82.** Agrega OB82 con el código de arriba y la región de fallas en `FB_Station`; descarga. Arranca `SEQ_01_CicloNormal` y, durante `FILL`, dispara el evento. **Resultado esperado:** `DB_Diag.ioFault` = 1, el estado pasa a `FAULT` (900), `fillValveOpen` = 0 y `lampFault` = 1. En el buffer, "Open in editor" te lleva al módulo.
-4. **Reparar.** Configura otro evento con IO State "Good" (o dirección Outgoing) y dispáralo; presiona `resetPb` en la SIM table. **Resultado esperado:** la máquina vuelve a `IDLE` solo después de la reparación y del reset.
+3. **Con OB82.** Agrega OB82 con el código de arriba y `ioFault` en `#tempFaultCond` de `FB_Station`; descarga. Arranca `SEQ_01_CicloNormal` y, durante `FILL`, dispara el evento. **Resultado esperado:** `DB_Diag.ioFault` = 1, el estado pasa a `FAULT` (900), `fillValveOpen` = 0 y `lampFault` = 1. En el buffer, "Open in editor" te lleva al módulo.
+4. **Reparar.** Configura otro evento con IO State "Good" y dispáralo (el código mira `IO_State`: si dejas "Error", la falla no se borra aunque la dirección sea Outgoing). Comprueba que `DB_Diag.moduleFault` regresa a 0; presiona `resetPb` en la SIM table. **Resultado esperado:** la máquina vuelve a `IDLE` solo después de la reparación y del reset.
 5. **Retirar módulo y falla de estación.** Repite con un evento "Pull or plug" (OB83, causa "IO module removed") y con uno "Rack or station error" (OB86). El de estación lo retomarás en L20 con la ET 200SP.
 6. **Descarga con "Keep actual values".** Escribe valores de prueba en `DB_Recipe` y guárdalos también en una tabla de observación (respaldo). Agrega un tag nuevo en medio de la estructura del DB (sin cambiar tipos ni retentividad) y descarga. **Qué observar:** en "Load preview", si aparece la acción "Keep actual values". Si aparece, elígela y verifica que los valores de prueba siguen ahí y que el tag nuevo tiene su valor de arranque. Si no aparece (reserva de memoria activa, firmware menor que V4.1 o la simulación no lo admite), anota la causa, descarga con reinicialización y restaura desde tu tabla.
 7. **Cambio excluido.** Cambia la longitud de un String de `DB_Recipe` (o la retentividad de un tag) y vuelve a descargar. **Resultado esperado según S01:** la acción ya no se ofrece. Restaura desde tu respaldo.
@@ -177,9 +200,9 @@ Para guardar valores puedes usar dos herramientas: el **snapshot** de los valore
 
 | Evento | OB | Qué registra | Estado de la máquina | Salidas | Condición de reset | Mensaje para el operador (L19) |
 |---|---|---|---|---|---|---|
-| Diagnóstico de módulo (entrante) | OB82 | `DB_Diag.ioFault`, `lastFaultLaddr`, contador | `FAULT` | Válvula cerrada, banda parada, stopper extendido | Evento saliente + `resetPb` | "Falla en módulo de E/S. Revise cableado del módulo indicado." |
-| Falla de estación | OB86 | Igual | `FAULT` | Igual | Estación recuperada + `resetPb` | "Se perdió la periferia descentralizada." |
-| Módulo retirado | OB83 | Igual | `FAULT` | Igual | Módulo insertado + `resetPb` | "Módulo retirado." |
+| Diagnóstico de módulo (entrante) | OB82 | `DB_Diag.moduleFault`, `lastFaultLaddr`, contador | `FAULT` | Válvula cerrada, banda parada, stopper extendido | Evento saliente + `resetPb` | "Falla en módulo de E/S. Revise cableado del módulo indicado." |
+| Falla de estación | OB86 | `DB_Diag.ioStationOk` = 0 | `FAULT` | Igual | Estación recuperada + `resetPb` | "Se perdió la periferia descentralizada." |
+| Módulo retirado | OB83 | `DB_Diag.modulePulled` | `FAULT` | Igual | Módulo insertado + `resetPb` | "Módulo retirado." |
 
 ## Puntos clave
 
@@ -235,13 +258,15 @@ Para guardar valores puedes usar dos herramientas: el **snapshot** de los valore
 | Borrado de snapshots | Disponible en V21.1, no en tu V21 | S02 |
 | Descarga sin reinicialización con reserva de memoria en G2 | No verificado | S09 (V15) |
 | Firmware 4.1.X recomendado para G2 con V21 | Verificado [fuente única, oficial] | S16 |
-| Nombre `LADDR` en la interfaz de OB82 | Verifícalo en tu OB | — |
+| Parámetros de OB82 (`IO_State`, `LADDR`), OB83 y OB86 (`LADDR`, `Event_Class`) en S7-1500 | Verificado en V21 | S93 |
+| Que los eventos de PLCSIM entreguen esos mismos valores al OB | No verificado (pasos 3 a 5 del ejemplo) | — |
 
 ## Fuentes
 
 | ID | Autor u organización | Título | Enlace |
 |---|---|---|---|
 | S53 | Siemens AG | STEP 7 V21 Help: Reading out the diagnostics buffer of a CPU; Testing with the watch table | https://docs.tia.siemens.cloud/r/en-us/v21/device-and-network-diagnostics/hardware-diagnostics/checking-a-module-for-defects/reading-out-the-diagnostics-buffer-of-a-cpu ; https://docs.tia.siemens.cloud/r/en-us/v21/testing-the-user-program |
+| S93 | Siemens AG | STEP 7 V21: Functional description of S7-1500 CPUs, Diagnostic interrupt OB, Pull/plug interrupt OB, Rack error OB (start information) | https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1500-cpus-s7-1500/organization-blocks-s7-1500/description-of-all-types-of-organization-blocks-s7-1500/diagnostic-interrupt-ob-s7-1500 |
 | S50 | Siemens AG | S7-PLCSIM online help V21 (cap. 6.4 Event simulation) | https://cache.industry.siemens.com/dl/files/161/109997161/att_1348284/v1/S7-PLCSIM_Help_en-US.pdf |
 | S01 | Siemens AG | What's new in V21 – SIMATIC STEP 7 (Keep actual values) | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7 |
 | S88 | Siemens AG (hoja de datos generada por Siemens, copia de distribuidor) | Datasheet 6ES7511-1AL03-0AB0, CPU 1511-1 PN (FW V4.1; "configurable/integrated from version V21 (FW V4.1) / V18 (FW V3.0)"); solo extracto del buscador | https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf |

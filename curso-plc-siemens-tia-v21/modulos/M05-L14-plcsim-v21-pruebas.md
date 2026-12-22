@@ -74,7 +74,7 @@ Para el curso basta la opción A **solo en el proyecto de simulación**; en un p
 
 Hegamurl muestra el mismo arranque en V20 con una S7-1500 y advierte que, mientras simulas, la descarga va solo por la interfaz de PLCSIM (H09, 06:45-08:38 y 10:30).
 
-> **Si usas S7-1200 G2:** el procedimiento de arranque es el mismo y la G2 también admite instancia *Standard* (S50, 5.3). La tabla de control de acceso de S50 8.2 no trae una fila para la G2 (lista S7-1500 y S7-1200 clásica hasta V4.7) [no verificado para G2]: si tu SIM table no escribe, revisa ahí primero. El Readme de PLCSIM V21 documenta además una restricción para "Upload as new station" con instancias G2 (1212/1214, V4.1), que exige poner la instancia en modo de comunicación "TCP/IP" (S05); cómo se combina eso con que los modos TCP/IP sean de instancias Advanced (S50, 5.5) no lo verifiqué.
+> **Si usas S7-1200 G2:** el procedimiento de arranque es el mismo y la G2 también admite instancia *Standard* (S50, 5.3). La tabla de control de acceso de S50 8.2 no trae una fila para la G2 (lista S7-1500 y S7-1200 clásica hasta V4.7) [no verificado para G2]: si tu SIM table no escribe, revisa ahí primero. El Readme de PLCSIM V21 documenta además una restricción para "Upload as new station" con instancias G2 (1212/1214, V4.1), que exige poner la instancia en modo de comunicación "TCP/IP" (S05); cómo se combina eso con que los modos TCP/IP sean de instancias Advanced (S50, 5.5) no está verificado.
 
 ## SIM tables: estimular la máquina a mano
 
@@ -248,6 +248,7 @@ Y una lista rápida antes de cada sesión:
 | S53 | Siemens AG | STEP 7 V21 Help: Starting the simulation / Testing the user program | https://docs.tia.siemens.cloud/r/en-us/v21/using-online-and-diagnostics-functions/simulating-devices-with-s7-plcsim/starting-the-simulation |
 | S05 | Siemens AG | S7-PLCSIM Readme V21 | https://cache.industry.siemens.com/dl/files/163/109997163/att_1348297/v1/Readme_enUS_en-US.pdf |
 | S88 | Siemens AG (hoja de datos generada por Siemens, copia de distribuidor) | Datasheet 6ES7511-1AL03-0AB0, CPU 1511-1 PN (FW V4.1); solo extracto del buscador | https://www.mouser.lt/datasheet/3/5917/10/6ES75111AL030AB0_datasheet_en.pdf |
+| S01 | Siemens AG | What's new in V21 – SIMATIC STEP 7 | https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7 |
 | H09 | Hegamurl | TIA Portal: PLC Simulation (PLCSIM S7-1500 V20) | https://www.youtube.com/watch?v=tG7XShPeHG8 |
 | H10 | Hegamurl | TIA Portal: PLC Simulation Sequences (PLCSIM S7-1500 V20) | https://www.youtube.com/watch?v=Xw1Wt-HuHis |
 | H02 | Hegamurl | TIA Portal: PLC Simulation (PLCSIM S7-1500), V15 | https://www.youtube.com/watch?v=c6RNn3z00Fs |

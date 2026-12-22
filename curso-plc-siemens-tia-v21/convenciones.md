@@ -109,7 +109,7 @@ Los valores numéricos se declaran una sola vez (constantes o tipo de valores co
 
 | Objeto | Tipo | Función | Aparece en |
 |---|---|---|---|
-| `DB_Diag` | DB global | Estado de diagnóstico (`ioStationOk` Bool, arranque TRUE) | L20 |
+| `DB_Diag` | DB global | Estado de diagnóstico (`ioStationOk` Bool, arranque TRUE) | L16, L20 |
 | OB86 "Rack or Station Failure" | OB | Reacción a falla de estación PROFINET | L20 |
 | `FB_LineLink` / `instLineLink` | FB / multiinstancia en `FB_Station` | Intercambio con `PLC_Supervisor`, con `instWatchdog : TON_TIME` | L21 |
 | Tabla de tags `IO_Linea` | Tags | Entradas desde supervisor: `lineHeartbeat`, `lineRecipeId`, `lineEnable`, `lineFaultReset`; salidas: `staHeartbeatEcho`, `staState`, `staBottleCount`, `staFaultCode` | L21 |
@@ -121,10 +121,10 @@ Plan de IP de ejemplo: 192.168.0.1 `PLC_Estacion`, 192.168.0.2 `IO_Estacion`, 19
 ## Nombres agregados en Fase 2 (lote L14-L19A)
 
 - HMI de referencia: Unified Comfort Panel (D2 actualizado); el MTP700 Unified Basic queda como alternativa económica. IP HMI: 192.168.0.10.
-- `DB_Diag`: además `ioFault`, `lastFaultLaddr`, `faultCount` (L16).
-- `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.faultActive`, `sts.bottleCount` (DInt, copia de `prodCounter`), `prodCounter` (L08); `conveyor`, `valveFill`, `capper`, `tank` (L09; el nivel está en `tank.sts.levelLiters`); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19).
+- `DB_Diag`: además `moduleFault` (OB82), `modulePulled` (OB83), `ioFault` (resumen, lo escribe `FB_Station`), `lastFaultLaddr`, `faultCount` (L16).
+- `DB_Hmi`: `cmd.start`, `cmd.stop`, `cmd.reset` (la PLC los regresa a FALSE), `sts.state`, `sts.faultActive`, `sts.bottleCount` (DInt, copia de `prodCounter`), `prodCounter` (L08); `conveyor`, `valveFill`, `capper`, `tank` (L09; el nivel está en `tank.sts.levelLiters`); `valveFill`, `valveTest` : `typeValve` (L18); `alarms.word1` (L19); `useSupervisor` (L21: 0 = estación sola, 1 = obedece al supervisor).
 - `typeValve` usa `sts.isOpen` en L18 (alinear con L09).
-- Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13 en L14-L19; en el proyecto final (L22) se renumeran como T01-T19 con la tabla de equivalencias de L22.
+- Secuencias PLCSIM: `SEQ_00_Init`, `SEQ_01_CicloNormal`; casos de prueba P-01 a P-13 en L14-L19; en el proyecto final (L22) se renumeran como T01-T20 con la tabla de equivalencias de L22.
 - Variable de estado en `FB_Station`: `#statState`; constantes de estado con los nombres de la tabla de estados (p. ej. `#FAULT`).
 
 ## Nombres agregados en Fase 2 (lote L01-L06)

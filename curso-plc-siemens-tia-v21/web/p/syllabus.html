@@ -85,7 +85,7 @@ dependencias.</li>
 observables)</h3>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Nodo</th>
 <th>Rama / nivel</th>
 <th>Competencia ("puede...")</th>
@@ -94,7 +94,7 @@ observables)</h3>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>F1</td>
 <td>Fundamentos 1</td>
 <td>Instalar TIA Portal V21 y PLCSIM desde fuentes oficiales, crear,
@@ -102,7 +102,7 @@ archivar y recuperar un proyecto.</td>
 <td>—</td>
 <td>L01</td>
 </tr>
-<tr>
+<tr class="even">
 <td>F2</td>
 <td>Fundamentos 1</td>
 <td>Explicar el ciclo de scan (imagen de proceso, ejecución, escritura
@@ -111,7 +111,7 @@ dada.</td>
 <td>F1</td>
 <td>L02</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>F3</td>
 <td>Fundamentos 2</td>
 <td>Explicar el modelo de ejecución por OB (cíclico, interrupción
@@ -120,7 +120,7 @@ tareas de Studio 5000.</td>
 <td>F2</td>
 <td>L02</td>
 </tr>
-<tr>
+<tr class="even">
 <td>F4</td>
 <td>Fundamentos 2</td>
 <td>Configurar CPU y módulos, asignar direcciones y construir la tabla
@@ -128,7 +128,7 @@ de tags a partir de una lista de E/S.</td>
 <td>F1</td>
 <td>L03</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>L1</td>
 <td>Lenguajes 1</td>
 <td>Programar lógica de bits en LAD (NA/NC según el sensor real,
@@ -136,14 +136,14 @@ set/reset, flancos) sin bobinas duplicadas.</td>
 <td>F2, F4</td>
 <td>L04</td>
 </tr>
-<tr>
+<tr class="even">
 <td>L2</td>
 <td>Lenguajes 1</td>
 <td>Usar temporizadores y contadores IEC como multiinstancia.</td>
 <td>L1</td>
 <td>L05</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>L3</td>
 <td>Lenguajes 2</td>
 <td>Escribir Ladder mantenible: redes con título, comentarios, nombres
@@ -151,7 +151,7 @@ según guía de estilo, sin accesos solapados.</td>
 <td>L1</td>
 <td>L06</td>
 </tr>
-<tr>
+<tr class="even">
 <td>E1</td>
 <td>Estructura 1</td>
 <td>Decidir entre FC y FB y declarar interfaces
@@ -159,7 +159,7 @@ según guía de estilo, sin accesos solapados.</td>
 <td>L2</td>
 <td>L07</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>E2</td>
 <td>Estructura 1</td>
 <td>Usar DB globales y de instancia, bloques optimizados, retentividad y
@@ -167,7 +167,7 @@ multiinstancias.</td>
 <td>E1</td>
 <td>L08</td>
 </tr>
-<tr>
+<tr class="even">
 <td>E3</td>
 <td>Estructura 2</td>
 <td>Modelar un equipo con PLC data types (UDT) y crear un objeto de
@@ -175,7 +175,7 @@ control estándar reutilizable.</td>
 <td>E2</td>
 <td>L09</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>E4</td>
 <td>Estructura 3</td>
 <td>Implementar una máquina de estados con estados nombrados,
@@ -183,7 +183,7 @@ transiciones gestionadas y modos Manual/Auto.</td>
 <td>E3, L4</td>
 <td>L10</td>
 </tr>
-<tr>
+<tr class="even">
 <td>L4</td>
 <td>Lenguajes 2</td>
 <td>Programar en SCL con IF, CASE y REGION siguiendo la guía de
@@ -191,14 +191,14 @@ estilo.</td>
 <td>E1</td>
 <td>L11</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>L5</td>
 <td>Lenguajes 3</td>
 <td>Manipular arreglos con FOR y escalar señales analógicas en SCL.</td>
 <td>L4</td>
 <td>L12</td>
 </tr>
-<tr>
+<tr class="even">
 <td>L6</td>
 <td>Lenguajes 3</td>
 <td>Elegir el lenguaje por caso de uso y combinar SCL dentro de
@@ -206,14 +206,14 @@ LAD.</td>
 <td>L3, L5</td>
 <td>L13</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>E5</td>
 <td>Estructura 3</td>
 <td>Guardar bloques como tipos de librería con versiones.</td>
 <td>E3</td>
 <td>L13</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D1</td>
 <td>Diagnóstico 1</td>
 <td>Simular la CPU en PLCSIM V21, estimular entradas con SIM tables y
@@ -221,7 +221,7 @@ automatizar pruebas con secuencias.</td>
 <td>F4, L1</td>
 <td>L14</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>D2</td>
 <td>Diagnóstico 2</td>
 <td>Monitorear y modificar con tablas de observación, forzar con
@@ -229,7 +229,7 @@ criterio, grabar Trace y comparar online/offline.</td>
 <td>D1</td>
 <td>L15</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D3</td>
 <td>Diagnóstico 3</td>
 <td>Leer el buffer de diagnóstico, provocar fallas de hardware
@@ -237,7 +237,7 @@ simuladas, programar OB de error y elegir el tipo de descarga.</td>
 <td>D2, F3</td>
 <td>L16</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H1</td>
 <td>HMI 1</td>
 <td>Crear una HMI WinCC Unified conectada a la PLC y simularla junto con
@@ -245,14 +245,14 @@ PLCSIM.</td>
 <td>E2, D1</td>
 <td>L17</td>
 </tr>
-<tr>
+<tr class="even">
 <td>H2</td>
 <td>HMI 2</td>
 <td>Diseñar navegación y reutilizar faceplates ligados a UDT.</td>
 <td>H1, E3</td>
 <td>L18</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H3</td>
 <td>HMI 2</td>
 <td>Configurar alarmas discretas y analógicas, clases, acuse y alarmas
@@ -260,7 +260,7 @@ generadas desde el PLC.</td>
 <td>H1</td>
 <td>L19</td>
 </tr>
-<tr>
+<tr class="even">
 <td>R1</td>
 <td>Redes 1</td>
 <td>Configurar una red PROFINET: IP, nombre de dispositivo, GSDML,
@@ -268,7 +268,7 @@ topología.</td>
 <td>F4</td>
 <td>L20</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>R2</td>
 <td>Redes 2</td>
 <td>Intercambiar datos PLC-PLC con I-device y áreas de
@@ -276,7 +276,7 @@ transferencia.</td>
 <td>R1, E2</td>
 <td>L21</td>
 </tr>
-<tr>
+<tr class="even">
 <td>P1</td>
 <td>Profesional 1</td>
 <td>Escribir la especificación funcional, la lista de E/S y el plan de
@@ -284,7 +284,7 @@ pruebas de una máquina.</td>
 <td>E4, D2, H3</td>
 <td>L22</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>P2</td>
 <td>Profesional 2</td>
 <td>Publicar un proyecto en GitHub con fuentes SIMATIC SD, README,
@@ -292,7 +292,7 @@ diagramas y video.</td>
 <td>P1</td>
 <td>L23</td>
 </tr>
-<tr>
+<tr class="even">
 <td>IA1</td>
 <td>IA 1</td>
 <td>Explicar MCP, TIA Portal Openness, Talk2Tia y Eigen Engineering
@@ -300,7 +300,7 @@ Agent, y sus riesgos.</td>
 <td>P1</td>
 <td>L24</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>IA2</td>
 <td>IA 2</td>
 <td>Operar un flujo de IA de solo lectura sobre una copia del proyecto
@@ -369,54 +369,54 @@ con PLCSIM como único destino y revisión humana.</td>
 <h2 id="3-arco-narrativo">3. Arco narrativo</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Módulo</th>
 <th>Papel en la historia (una frase)</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>M01 Fundamentos y entorno</td>
 <td>Antes de escribir una sola red, entiendes cómo piensa la CPU (ciclo
 y OB) y traduces lo que ya sabes de Studio 5000 al mundo TIA.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>M02 Ladder bien hecho</td>
 <td>Tomas tu Ladder básico y lo vuelves de nivel profesional: correcto
 frente al sensor real, sin bobinas duplicadas y legible para el técnico
 de mantenimiento.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>M03 Programación estructurada</td>
 <td>Dejas de programar "un OB1 gigante" y modelas la máquina con FB, DB
 y UDT, hasta llegar a una máquina de estados.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>M04 SCL</td>
 <td>Agregas el lenguaje de texto para lo que Ladder hace mal (datos,
 arreglos, cálculos) y aprendes a elegir lenguaje por caso.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>M05 Pruebas y diagnóstico con PLCSIM</td>
 <td>Pruebas todo sin hardware y aprendes a encontrar fallas como lo
 harías en planta.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>M06 HMI con WinCC Unified</td>
 <td>Le das cara a la máquina: operación, navegación y alarmas que un
 operador entiende.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>M07 PROFINET e integración</td>
 <td>Sales de la CPU aislada: red, dispositivos y comunicación entre PLC,
 el trabajo diario de una integradora.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>M08 Proyecto final y portafolio</td>
 <td>Juntas todo en una máquina documentada que puedes enseñar en una
 entrevista.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>M09 IA en automatización</td>
 <td>Usas IA como asistente de análisis con reglas de seguridad de
 integrador: solo lectura, solo simulación, revisión humana siempre.</td>
@@ -1389,50 +1389,50 @@ de módulo/estación simulada.</li>
 portafolio (repositorio GitHub)</h3>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Entregable</th>
 <th>Contenido</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>README</td>
 <td>Qué hace la máquina, versión exacta de TIA/PLCSIM, cómo reproducir
 la simulación, capturas, enlace al video.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Diagrama de arquitectura</td>
 <td>Bloques (OB/FB/FC/DB/UDT) y flujo de datos PLC-HMI-supervisor
 (mermaid).</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Lista de E/S</td>
 <td>Tabla con tag, dirección, tipo, descripción y estado eléctrico
 normal.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Máquina de estados</td>
 <td>Diagrama mermaid + tabla de transiciones y salidas por estado.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Pruebas en PLCSIM</td>
 <td>Matriz de casos con criterio de aceptación, resultado y evidencia
 (secuencias, Trace, capturas).</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Manual de operador HMI</td>
 <td>Pantallas, modos, alarmas y qué hacer ante cada una.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Código fuente</td>
 <td>Exportación SIMATIC SD (<code>.s7dcl</code>/<code>.s7res</code>) de
 bloques y tipos + .zap del proyecto como respaldo.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Bitácora de IA</td>
 <td>Resultado del laboratorio L25 (qué se aceptó/rechazó).</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Video demo</td>
 <td>3-5 minutos: ciclo normal, falla y recuperación, alarmas en la
 HMI.</td>
@@ -1444,7 +1444,7 @@ HMI.</td>
 Supuestos y decisiones abiertas (para tu aprobación)</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>#</th>
 <th>Tema</th>
 <th>Opciones</th>
@@ -1453,7 +1453,7 @@ Supuestos y decisiones abiertas (para tu aprobación)</h2>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>D1</td>
 <td>CPU de referencia</td>
 <td>(a) S7-1500 (p. ej. CPU 1511-1 PN) · (b) S7-1200 G2 (p. ej. 1214C) ·
@@ -1465,7 +1465,7 @@ diagnóstico Web API de Talk2Tia soporta S7-1500/G2/PLCSIM Advanced
 (O02); PLCSIM V21 simula ambas (S05, S17). Falta confirmar qué firmware
 de CPU ofrece V21 para el modelo elegido.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D2</td>
 <td>HMI</td>
 <td>(a) WinCC Unified (Unified Comfort Panel o PC) · (b) WinCC Comfort
@@ -1477,7 +1477,7 @@ S02); Comfort sigue en V21 (S03). Bee y Hegamurl usan Comfort, así que
 el curso marcará diferencias. La simulación de Unified requiere el
 runtime Unified instalado; sin licencia corre en modo demo (S06).</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>D3</td>
 <td>Simulador</td>
 <td>(a) S7-PLCSIM (incluido con STEP 7 según Hegamurl) · (b) S7-PLCSIM
@@ -1490,7 +1490,7 @@ I-device entre dos PLCSIM estándar. Corregido el 2026-12-22 con S19 V6.0
 Upd1 (antes decía que Advanced era opcional para L21). PLCSIM Advanced
 V8.0 con G2 es [fuente única] (S21).</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D4</td>
 <td>Versión de TIA</td>
 <td>(a) V21 · (b) V21.1</td>
@@ -1501,7 +1501,7 @@ V21; Openness dice que apps V21 corren en V21.1 (S07), sin confirmación
 del autor. Si Talk2Tia no funciona en V21.1, L25 se hará con V21 o se
 limitará a la parte conceptual.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>D5</td>
 <td>Licencias</td>
 <td>(a) Trial de 21 días · (b) Licencia de empresa/escuela (SCE) · (c)
@@ -1513,7 +1513,7 @@ integradora o la universidad</td>
 verificó si incluye la opción TIA Portal Openness (necesaria para
 Talk2Tia). Las licencias de prueba son para uso no productivo.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D6</td>
 <td>Tamaño del curso</td>
 <td>25 lecciones / 9 módulos (la guía Deep sugiere 12-18 lecciones y 4-7
@@ -1523,7 +1523,7 @@ módulos; el brief permite 18-26)</td>
 SCL, HMI, diagnóstico, redes, proyecto, IA). Agruparlas en 7 módulos
 mezclaría temas que se evalúan por separado.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>D7</td>
 <td>Idioma de la interfaz</td>
 <td>TIA en inglés · TIA en español</td>
@@ -1531,7 +1531,7 @@ mezclaría temas que se evalúan por separado.</td>
 <td>Así se usa en la industria en México y coincide con Bee y
 Hegamurl.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D8</td>
 <td>Safety</td>
 <td>Mencionar · Profundizar</td>
@@ -1539,7 +1539,7 @@ Hegamurl.</td>
 advertencia)</td>
 <td>Fuera de alcance por el brief.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>D9</td>
 <td>GRAPH</td>
 <td>Demostración en L10 · Lección propia</td>
@@ -1548,7 +1548,7 @@ advertencia)</td>
 alumno que viene de Rockwell; GRAPH se ve en Bee cap. 5 y Hegamurl
 H08.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D10</td>
 <td>Simulación 3D (Factory I/O u otras)</td>
 <td>Incluir · Excluir</td>
@@ -1556,7 +1556,7 @@ H08.</td>
 <td>No se investigó; Hegamurl la usa en H12, pero no es necesaria para
 los criterios de éxito.</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>D11</td>
 <td>Máquina del proyecto final</td>
 <td>Estación de llenado y tapado · otra (p. ej. clasificadora por color,
@@ -1566,7 +1566,7 @@ mezcladora)</td>
 acepta cambiarla si prefieres una máquina parecida a la de la
 integradora a la que aplicarás.</td>
 </tr>
-<tr>
+<tr class="even">
 <td>D12</td>
 <td>Requisitos de PC</td>
 <td>—</td>

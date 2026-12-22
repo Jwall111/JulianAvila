@@ -38,24 +38,24 @@ recomendaciones más importantes (S09, cap. 7).</p>
 <h2 id="puente-desde-studio-5000">Puente desde Studio 5000</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Studio 5000</th>
 <th>TIA Portal</th>
 <th>Nota</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Controller tags</td>
 <td>DB global</td>
 <td>Accesible desde todo el programa (K02)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Tag de respaldo de una AOI</td>
 <td>DB de instancia o multiinstancia</td>
 <td>Su estructura la define el FB, no tú</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Program tags</td>
 <td>Static/Temp del bloque</td>
 <td></td>
@@ -71,34 +71,34 @@ explícitamente.</p>
 programming of data blocks"):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th></th>
 <th>DB global</th>
 <th>DB de instancia</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Quién lo usa</td>
 <td>Cualquier bloque</td>
 <td>Un FB concreto (una llamada)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Quién define su estructura</td>
 <td>Tú, en su tabla de declaración, o un PLC data type</td>
 <td>La interfaz del FB; no se edita en el DB</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Qué contiene</td>
 <td>Solo datos estáticos</td>
 <td>Input, Output, InOut y Static del FB; las Temp no aparecen</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Qué sí puedes cambiar ahí</td>
 <td>Todo</td>
 <td>Valores de arranque específicos de esa instancia</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>En la estación</td>
 <td><code>DB_Hmi</code>, <code>DB_Recipe</code></td>
 <td><code>instStation</code> (y adentro, <code>instConveyor</code>)</td>
@@ -121,44 +121,44 @@ defecto (S45, "Setting up block access"). La diferencia (S45, "Basics of
 block access"; S09, 2.6):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th></th>
 <th>Optimizado</th>
 <th>Estándar</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Dirección fija (columna "Offset")</td>
 <td>No; solo nombre simbólico</td>
 <td>Sí, p. ej. <code>DB1.DBW2</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Retentividad</td>
 <td>Por tag individual</td>
 <td>Todo el DB o nada</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Indexado de ARRAY</td>
 <td>Sí</td>
 <td>No</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Superposición con AT</td>
 <td>No</td>
 <td>Sí</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Reserva de memoria para descargar sin reinicializar</td>
 <td>Sí (100 bytes por defecto)</td>
 <td>No</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Errores por acceso absoluto desde HMI</td>
 <td>No posibles</td>
 <td>Posibles</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Por qué existe</td>
 <td>Es el modo nativo de S7-1200/1500</td>
 <td>Compatibilidad con S7-300/400</td>
@@ -178,45 +178,45 @@ defecto, valor de arranque y valor actual</h2>
 calma (S44, "Structure of the declaration table for data blocks"):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Columna</th>
 <th>Qué es</th>
 <th>Dónde se cambia</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Default value</td>
 <td>El valor que trae el tag desde la interfaz del FB o desde el PLC
 data type</td>
 <td>Solo en el FB o en el UDT</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Start value</td>
 <td>El valor que toma el tag al arrancar la CPU</td>
 <td>En el DB (en DB de instancia, por instancia)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Monitor value</td>
 <td>El valor actual en la CPU</td>
 <td>Solo se ve en línea con "Monitor"</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Snapshot</td>
 <td>Copia de los valores actuales tomada desde la CPU</td>
 <td>Botón "Snapshot"</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Retain</td>
 <td>Marca el tag como retentivo</td>
 <td>En el DB global optimizado, por tag</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Accessible / Writable from HMI/OPC UA/Web API</td>
 <td>Si la HMI y otros clientes pueden leerlo o escribirlo</td>
 <td>Por tag</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Setpoint</td>
 <td>Marca valores que se ajustan en puesta en marcha</td>
 <td>Por tag</td>
@@ -251,35 +251,35 @@ tecnología (S49). Sobra para recetas y contadores, pero eso no es razón
 para guardar todo "por si acaso" (ver errores comunes).</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Evento</th>
 <th>Tag retentivo</th>
 <th>Tag no retentivo</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>STOP → RUN</td>
 <td>Conserva su valor</td>
 <td>Toma su valor de arranque (S44)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Corte de energía y arranque</td>
 <td>Conserva su valor (S09, 3.5)</td>
 <td>Toma su valor de arranque</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Descarga del programa</td>
 <td>Si cambias la estructura del DB, se reinicializa salvo que uses la
 reserva de memoria o "Keep actual values" (ver abajo; L16)</td>
 <td>Igual</td>
 </tr>
-<tr>
+<tr class="even">
 <td>"Load start values as actual values" (en línea)</td>
 <td>Se sobrescribe con el valor de arranque</td>
 <td>Se sobrescribe (S44)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Restablecer a valores de fábrica / borrado total</td>
 <td>Se pierde (S09, 3.5)</td>
 <td>Se pierde</td>
@@ -330,37 +330,37 @@ medio de una estructura, sin reinicializar los valores actuales (S01)
 [fuente única, oficial]. Condiciones que da Siemens:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Requisito o límite</th>
 <th>Detalle (S01)</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Hardware</td>
 <td>S7-1500 con firmware V4.1</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Bloques</td>
 <td>DB con acceso optimizado; si eliges la acción, aplica a todos los DB
 que se cargan</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Tipos de datos</td>
 <td>Elementales, String, arreglos, estructuras, multiinstancias, UDT y
 named value data types</td>
 </tr>
-<tr>
+<tr class="even">
 <td>No se ofrece si cambias</td>
 <td>Dimensiones de arreglo, longitud de String, tipo de dato o
 retentividad</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>No se ofrece si</td>
 <td>La reserva de memoria está activa; el DB contiene referencias o
 tipos de parámetro; hay tags con "Set in IDB"</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Efectos</td>
 <td>El tiempo de ciclo puede subir durante la carga; con HMI, Web server
 u OPC UA quizá tengas que volver a cargar</td>
@@ -385,7 +385,7 @@ reinicialización (S44; S40).</p>
 types", "Add new data type"; S48):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Nombre</th>
 <th>Tipo</th>
 <th>Default</th>
@@ -393,25 +393,25 @@ types", "Add new data type"; S48):</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>name</code></td>
 <td>String[20]</td>
 <td><code>'BOT500'</code></td>
 <td>Nombre corto de la receta</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>fillTime</code></td>
 <td>Time</td>
 <td><code>T#3S</code></td>
 <td>Tiempo de válvula abierta</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>fillVolumeMl</code></td>
 <td>Real</td>
 <td><code>500.0</code></td>
 <td>Volumen nominal (informativo hasta L12)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>settleTime</code></td>
 <td>Time</td>
 <td><code>T#500MS</code></td>
@@ -422,7 +422,7 @@ types", "Add new data type"; S48):</p>
 <li><p>Crea el DB global <code>DB_Recipe</code> (optimizado) con:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Nombre</th>
 <th>Tipo</th>
 <th>Start value</th>
@@ -430,19 +430,19 @@ types", "Add new data type"; S48):</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>activeRecipe</code></td>
 <td><code>"typeRecipe"</code></td>
 <td>(del UDT)</td>
 <td>Sí</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>recipeNo</code></td>
 <td>Int</td>
 <td>1</td>
 <td>Sí</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>testCounter</code></td>
 <td>DInt</td>
 <td>0</td>
@@ -481,7 +481,7 @@ interfaz con la HMI. Primera versión, con los nombres que usarán
 L17-L19:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Nombre</th>
 <th>Tipo</th>
 <th>Retain</th>
@@ -489,55 +489,55 @@ L17-L19:</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>cmd</code></td>
 <td>Struct</td>
 <td>No</td>
 <td>Comandos que escribe la HMI</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>cmd.start</code></td>
 <td>Bool</td>
 <td></td>
 <td>Marcha (pulso: el PLC lo regresa a FALSE tras leerlo)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>cmd.stop</code></td>
 <td>Bool</td>
 <td></td>
 <td>Paro (pulso)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>cmd.reset</code></td>
 <td>Bool</td>
 <td></td>
 <td>Reset de fallas (pulso)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>sts</code></td>
 <td>Struct</td>
 <td>No</td>
 <td>Estados que la HMI solo lee</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>sts.state</code></td>
 <td>Int</td>
 <td></td>
 <td>Estado actual de la secuencia (L10)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>sts.faultActive</code></td>
 <td>Bool</td>
 <td></td>
 <td>Hay una falla activa</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>sts.bottleCount</code></td>
 <td>DInt</td>
 <td></td>
 <td>Copia del contador de producción para la HMI</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>prodCounter</code></td>
 <td>DInt</td>
 <td><strong>Sí</strong></td>
@@ -593,58 +593,58 @@ como con <code>DB_Hmi</code>; no queda ninguna %M sin justificar.</p>
 <h2 id="errores-comunes">Errores comunes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Error</th>
 <th>Consecuencia</th>
 <th>Corrección</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Usar marcas %M para todo</td>
 <td>Programa atado al hardware, sin estructura</td>
 <td>DB globales y Static (S09, 4.2)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>DB global "basurero" con 300 tags sueltos</td>
 <td>Nadie sabe qué es de quién</td>
 <td>Un DB por función (<code>DB_Hmi</code>, <code>DB_Recipe</code>) y
 estructuras/UDT</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Confundir valor de arranque con valor actual</td>
 <td>Cambias el start value en TIA y crees que la CPU ya lo tiene</td>
 <td>El start value aplica al arrancar o al cargarlo explícitamente</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Descargar con cambios estructurales sin revisar "Load preview"</td>
 <td>Se reinicializan los valores de puesta en marcha</td>
 <td>Snapshot antes; "Keep actual values" (S7-1500 FW V4.1) o reserva de
 memoria; anotar ajustes</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Todo retentivo "por si acaso"</td>
 <td>Consumes el área retentiva (216 KB en la 1511-1 PN, 20 KB en la
 1214C G2) y la máquina arranca en estados viejos</td>
 <td>Solo recetas, contadores y ajustes</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Una secuencia (estado) retentiva</td>
 <td>Tras un corte la máquina "sigue" a medio llenado</td>
 <td>El estado no es retentivo; arranca en IDLE (L10)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>"Set in IDB" en FB</td>
 <td>Más tiempo de ciclo, y en S7-1500 impide la carga con "Keep actual
 values"</td>
 <td>Decidir en el FB (S09, 3.5; S01)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Mezclar acceso optimizado y estándar sin razón</td>
 <td>Copias ocultas, datos de HMI sobrescritos</td>
 <td>Mismo acceso en bloques que se comunican (S09, 2.6.5)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Escribir en el DB de instancia de otro FB</td>
 <td>Dependencias ocultas</td>
 <td>Intercambio por interfaz (S09, 3.4.1)</td>
@@ -655,54 +655,54 @@ values"</td>
 dato?</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Pregunta</th>
 <th>Sí</th>
 <th>Destino</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>¿Solo lo usa un equipo y debe sobrevivir entre ciclos?</td>
 <td></td>
 <td>Static del FB del equipo</td>
 </tr>
-<tr>
+<tr class="even">
 <td>¿Es intermedio y se usa en el mismo ciclo?</td>
 <td></td>
 <td>Temp</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>¿Lo leen o escriben la HMI u otro bloque?</td>
 <td></td>
 <td><code>DB_Hmi</code> (o el DB global de su función)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>¿Es un ajuste de proceso que el operador cambia?</td>
 <td></td>
 <td><code>DB_Recipe</code>, retentivo</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>¿Debe sobrevivir a un corte de energía?</td>
 <td></td>
 <td>Marca "Retain"; justifícalo en el comentario</td>
 </tr>
-<tr>
+<tr class="even">
 <td>¿Es el estado de una secuencia?</td>
 <td></td>
 <td>Static, <strong>no</strong> retentivo</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>¿Es un valor fijo?</td>
 <td></td>
 <td>Constante local o global, no un tag</td>
 </tr>
-<tr>
+<tr class="even">
 <td>¿Lo escribe solo la HMI?</td>
 <td></td>
 <td>Deja "Writable from HMI" activo solo en ese tag</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>¿Está en una %M?</td>
 <td></td>
 <td>Muévelo; si se queda, documenta por qué</td>
@@ -798,96 +798,96 @@ significa que la ruta o el comportamiento se leyó en la documentación
 verificaron en la documentación del G2 indicada.</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Afirmación o ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Tipos de DB, contenido del DB de instancia, ARRAY DB en S7-1500 y
 sin carga de ampliaciones sin reinicializar</td>
 <td>Verificado en V21</td>
 <td>S44</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Columnas de la tabla de declaración (Start value, Snapshot, Retain,
 Accessible/Writable from HMI/OPC UA/Web API, Setpoint)</td>
 <td>Verificado en V21</td>
 <td>S44</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Retentividad por tag en DB global optimizado; en estructuras aplica
 a todo</td>
 <td>Verificado en V21</td>
 <td>S44</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Retain / Non-retain / Set in IDB en la interfaz del FB; InOut
 estructurado nunca retentivo</td>
 <td>Verificado en V21</td>
 <td>S45</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Valores no retentivos toman su start value en STOP → RUN</td>
 <td>Verificado en V21</td>
 <td>S44 ("Loading snapshots as actual values")</td>
 </tr>
-<tr>
+<tr class="even">
 <td>"Snapshot", "Copy snapshots to start values &gt; All values", "Load
 start values as actual values"</td>
 <td>Verificado en V21</td>
 <td>S44</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Reserva de memoria 100 bytes; activación con el botón "Keep actual
 values" de la barra del bloque; S7-1200 V4+, S7-1500 y G2; excluye
 GRAPH, CEM, ProDiag y ARRAY DB</td>
 <td>Verificado en V21</td>
 <td>S44; S40</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Acción "Keep actual values" del diálogo "Load preview": requisitos
 (S7-1500 FW V4.1, DB optimizados), tipos soportados, exclusiones y
 restricciones</td>
 <td>Verificado en What's new V21 [fuente única, oficial]</td>
 <td>S01</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Que S7-PLCSIM V21 ofrezca la acción "Keep actual values" de "Load
 preview"</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Área retentiva de hasta 216 Kbytes en CPU 1511-1 PN (FW V4.1)</td>
 <td>Verificado en la colección de manuales S7-1500 V21</td>
 <td>S49</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Memoria retentiva de 20 Kbytes en CPU 1214C G2; la descarga no borra
 la memoria retentiva (recuadro)</td>
 <td>Verificado en manual G2 (colección V20)</td>
 <td>S47</td>
 </tr>
-<tr>
+<tr class="even">
 <td>G2 sin selector RUN/STOP (recuadro)</td>
 <td>Verificado en V21</td>
 <td>S40</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>"Add new data type" en "PLC data types"</td>
 <td>Verificado en V21</td>
 <td>S48</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Comportamiento de la retentividad al apagar/encender una instancia
 de S7-PLCSIM V21</td>
 <td>No verificado</td>
 <td>—</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Que cambiar solo el start value y descargar no altere el valor
 actual en todos los casos</td>
 <td>No verificado; la lección lo presenta como posibilidad y da el
@@ -899,7 +899,7 @@ método verificado ("Load start values as actual values")</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -907,28 +907,28 @@ método verificado ("Load start values as actual values")</td>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>S01</td>
 <td>Siemens AG</td>
 <td>What's new in V21 — SIMATIC STEP 7</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7">https://docs.tia.siemens.cloud/r/en-us/v21/what-s-new-in-tia-portal/what-s-new-in-v21/simatic-step-7</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500, V1.6</td>
 <td><a
 href="https://support.industry.siemens.com/cs/ww/en/view/81318674">https://support.industry.siemens.com/cs/ww/en/view/81318674</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S10</td>
 <td>Siemens AG</td>
 <td>Programming Styleguide for S7-1200/S7-1500, V1.1</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S40</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Automation system S7-1200 G2 compared with S7-1200 and
@@ -936,7 +936,7 @@ S7-1500</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1200-g2-cpus-s7-1200-g2/automation-system-s7-1200-g2-compared-with-s7-1200-and-s7-1500-s7-1200-g2</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S44</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Programming data blocks (principios, tabla de
@@ -955,7 +955,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/compiling-and-downloading-plc-p
 · <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/compiling-and-downloading-plc-programs/downloading-blocks-for-s7-1200/1500-s7-1200-s7-1500-s7-1200-g2/loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2/basic-information-on-loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/compiling-and-downloading-plc-programs/downloading-blocks-for-s7-1200/1500-s7-1200-s7-1500-s7-1200-g2/loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2/basic-information-on-loading-block-extensions-without-reinitialization-s7-1200-s7-1500-s7-1200-g2</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S45</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Basics of block access; Setting up block access; Setting
@@ -965,7 +965,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/blocks-in-th
 · <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/rules-for-declaring-the-block-interface/setting-the-retentivity-of-local-tags">https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/rules-for-declaring-the-block-interface/setting-the-retentivity-of-local-tags</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S49</td>
 <td>Siemens AG</td>
 <td>Manual Collection S7-1500/ET 200MP (V21): CPU 1511-1 PN
@@ -973,7 +973,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/declaring-the-block-interface/r
 <td><a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications">https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/technical-specifications/technical-specifications</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S47</td>
 <td>Siemens AG</td>
 <td>S7-1200 G2 manual collection V20: CPU 1214C general specifications;
@@ -983,7 +983,7 @@ href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus
 · <a
 href="https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/cpu-memory/notes-about-retentive-memory">https://docs.tia.siemens.cloud/r/simatic_s7_1200_g2_manual_collection_enus_20/plc-concepts-configuration-and-programming/program-structure/cpu-memory/notes-about-retentive-memory</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S48</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21: Data types — Basics of PLC data types (UDT); Programming
@@ -993,7 +993,7 @@ href="https://docs.tia.siemens.cloud/r/en-us/v21/data-types/plc-data-types-udt/b
 · <a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-recommendations-s7-1200-s7-1500/using-plc-data-types-udt-s7-1200-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/programming-recommendations-s7-1200-s7-1500/using-plc-data-types-udt-s7-1200-s7-1500</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>K02</td>
 <td>Hans Schrynemakers</td>
 <td>Structuring PLC Applications: Rockwell Studio 5000 vs. Siemens TIA
@@ -1001,21 +1001,21 @@ Portal</td>
 <td><a
 href="https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal">https://www.plcskilltree.com/blog/structuring-plc-applications-rockwell-studio-5000-vs-siemens-tia-portal</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>H18</td>
 <td>Hegamurl</td>
 <td>TIA Portal: DB's (Data Blocks)... why and how?!</td>
 <td><a
 href="https://www.youtube.com/watch?v=osuiU0Rn4OM">https://www.youtube.com/watch?v=osuiU0Rn4OM</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H19</td>
 <td>Hegamurl</td>
 <td>TIA Portal: Function Block Instances (Single, Multi, Parameter)</td>
 <td><a
 href="https://www.youtube.com/watch?v=an3sUW6j0vY">https://www.youtube.com/watch?v=an3sUW6j0vY</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal (V17, 2022)</td>

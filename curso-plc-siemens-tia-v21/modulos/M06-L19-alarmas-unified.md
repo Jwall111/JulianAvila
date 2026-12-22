@@ -101,7 +101,7 @@ Diseño recomendado: alarm indicator y alarm line en la barra común (`FP_NavBar
 "DB_Hmi".alarms.word1.%X8 := "DB_Hmi".capper.flt.sensorConflict; // A10 B4 y B5 activos a la vez
 ```
 
-(`alarms.word1` es un `Word` nuevo en `DB_Hmi`. Las causas son las fallas que ya existen: `flt` de los objetos de L09 y las fallas de tiempo de paso y de botella perdida de L10. A06 es la alarma analógica de nivel alto, por eso no tiene bit.) Revisa que cada causa de `tempFaultCond` tenga su alarma: si la máquina puede parar por algo que la HMI no muestra, el operador se queda sin saber qué hacer. Un bit por alarma, nunca reutilizado, y el texto de la alarma documenta el número. Un bit reservado se queda reservado: no lo reasignes a otra alarma.
+(`alarms.word1` es un `Word` nuevo en `DB_Hmi`. La falla de E/S de L16 y L20 (módulo, módulo retirado o estación) entra por A02. Las demás causas son las fallas que ya existen: `flt` de los objetos de L09 y las fallas de tiempo de paso y de botella perdida de L10. A06 es la alarma analógica de nivel alto, por eso no tiene bit.) Revisa que cada causa de `tempFaultCond` tenga su alarma: si la máquina puede parar por algo que la HMI no muestra, el operador se queda sin saber qué hacer. Un bit por alarma, nunca reutilizado, y el texto de la alarma documenta el número. Un bit reservado se queda reservado: no lo reasignes a otra alarma.
 
 ## Alarmas desde el PLC: Program_Alarm y gestión central
 
@@ -181,7 +181,7 @@ Entregable: catálogo `docs/alarmas.md` con la plantilla de abajo (A01-A10 y dos
 | ID | Texto para el operador | Clase | Tipo y disparo | Causa probable | Acción del operador | Reacción de la máquina |
 |---|---|---|---|---|---|---|
 | A01 | Atasco en la salida: hay una botella en B3 desde hace más de 10 s con la banda en marcha | Alarm | Discreta, `alarms.word1` bit 0 (`conveyor.flt.jam`) | Botella no retirada, caída en la salida o sensor B3 sucio | Retirar la botella, limpiar B3, Reset | `FAULT`, banda parada |
-| A02 | Falla en módulo de E/S | Alarm (clase del PLC) | Alarma de PLC, `instAlarmIoFault` (`Program_Alarm`) disparada por `DB_Diag.ioFault`; bit 1 de `alarms.word1` reservado | Cableado o módulo dañado | Llamar a mantenimiento | `FAULT` |
+| A02 | Falla de E/S: módulo dañado, retirado o estación sin comunicación | Alarm (clase del PLC) | Alarma de PLC, `instAlarmIoFault` (`Program_Alarm`) disparada por `DB_Diag.ioFault`; bit 1 de `alarms.word1` reservado | Cableado o módulo dañado | Llamar a mantenimiento | `FAULT` |
 | A03 | Paro de emergencia activado | Alarm | Discreta, bit 2 | Botón de emergencia o cadena abierta | Verificar causa, liberar, Reset | Salidas en estado seguro |
 | A07 | Botella retirada durante el llenado o tapado | Alarm | Discreta, bit 5 (`statBottleLost`) | Botella caída o retirada, sensor B2 sucio | Retirar la botella incompleta, revisar B2, Reset | `FAULT`, válvula cerrada |
 | A08 | Señal del sensor de nivel LT1 en falla | Alarm | Discreta, bit 6 (`tank.flt.sensorRange`) | Cable roto o transmisor dañado | Llamar a mantenimiento; Reset con la señal normal | `FAULT` |

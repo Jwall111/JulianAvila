@@ -320,6 +320,32 @@ multiinstancia (<code>instLineLink</code>), y escribe en las salidas del
 conteo y el código de falla. Si <code>linkOk</code> es FALSE, la
 estación termina el ciclo en curso de forma segura y no arranca otro;
 esa regla va en la especificación de L22.</p>
+<p>La regla se programa en la región "Entradas y condiciones globales"
+de L10 y reutiliza el paro a fin de ciclo que ya existe. Agrega a
+<code>DB_Hmi</code> un Bool <code>useSupervisor</code> (arranque FALSE)
+y a <code>FB_Station</code> una Temp <code>tempLineOk</code>:</p>
+<pre class="scl"><code>  // Enlace con el supervisor: solo cuenta si la estacion trabaja en linea
+  #instLineLink(heartbeatIn := &quot;lineHeartbeat&quot;,
+                recipeIdIn := &quot;lineRecipeId&quot;,
+                lineEnableIn := &quot;lineEnable&quot;);
+  #tempLineOk := NOT &quot;DB_Hmi&quot;.useSupervisor
+    OR (#instLineLink.linkOk AND #instLineLink.lineEnable);
+
+  IF NOT #tempLineOk THEN
+    #statStopReq := TRUE;      // termina la botella y se detiene (L10)
+  END_IF;</code></pre>
+<p>Y en el estado IDLE, la marcha exige también
+<code>#tempLineOk</code>:</p>
+<pre class="scl"><code>      IF #instStartEdge.Q AND &quot;autoSel&quot; AND &quot;stopPb&quot; AND #tempLineOk
+         AND NOT #tempFaultCond THEN</code></pre>
+<p>¿Por qué el selector <code>useSupervisor</code>? Sin él, desde esta
+lección la estación no arrancaría en ninguna prueba donde nadie mueva
+<code>lineHeartbeat</code>, incluidas las secuencias de L14 y casi toda
+la matriz de L22. Con <code>useSupervisor</code> = 0 la estación trabaja
+sola (local); con 1 obedece al supervisor. Para que el operador sepa por
+qué se detuvo, agrega una advertencia (clase <code>Warning</code>) en el
+bit 9 de <code>alarms.word1</code>:
+<code>"DB_Hmi".alarms.word1.%X9 := "DB_Hmi".useSupervisor AND NOT #instLineLink.linkOk;</code>.</p>
 <h2 id="ejemplo-en-plcsim">Ejemplo en PLCSIM</h2>
 <p>Lo que la ayuda de S7-PLCSIM V21 sí confirma (S50): puedes encender
 como máximo <strong>dos</strong> instancias estándar a la vez (5.2),
@@ -348,8 +374,9 @@ con SIM tables.</strong></p>
 <ol type="1">
 <li>Arranca solo <code>PLC_Estacion</code> en PLCSIM ("Online" &gt;
 "Simulation" &gt; "Start", S65).</li>
-<li>En una SIM table agrega <code>lineHeartbeat</code>,
-<code>lineRecipeId</code>, <code>lineEnable</code> (son entradas del
+<li>Pon <code>"DB_Hmi".useSupervisor</code> = 1. En una SIM table agrega
+<code>lineHeartbeat</code>, <code>lineRecipeId</code>,
+<code>lineEnable</code> (pon esta última en 1; son entradas del
 I-device, así que las puedes estimular como cualquier entrada) y observa
 <code>"instStation".instLineLink.linkOk</code>.</li>
 <li>Cambia <code>lineHeartbeat</code> cada segundo a mano o con una
@@ -357,7 +384,8 @@ secuencia de PLCSIM (L14) que lo incremente. Resultado esperado:
 <code>linkOk</code> = TRUE y la receta se acepta.</li>
 <li>Detén el incremento. Resultado esperado: a los 2 s
 <code>linkOk</code> = FALSE, <code>recipeId</code> = 0 y la estación no
-arranca un ciclo nuevo.</li>
+arranca un ciclo nuevo (si estaba en marcha, termina la botella y queda
+en IDLE). Al terminar, regresa <code>useSupervisor</code> a 0.</li>
 <li>Repite en <code>PLC_Supervisor</code>: estimula sus entradas
 (<code>staHeartbeatEcho</code>, <code>staState</code>) y verifica su
 lógica.</li>
@@ -528,8 +556,11 @@ servidor web o comunicación TCP/IP entre instancias (S50, S19).</li>
 <li><strong>Bee</strong>: no cubre I-device. Repaso de conexiones en
 cap. 14, págs. 360-362.</li>
 <li><strong>Hegamurl</strong>: H21 "IO-Devices / PLC-PLC Communication"
-(aprox. 07:01-08:04 activar el modo I-device y las áreas de transferencia; 09:03-09:53 qué salida del controlador llega a qué entrada del dispositivo) [minutos aproximados: el subtítulo automático del video está mal reconocido], grabado en V16; H09 "PLC Simulation (PLCSIM
-S7-1500 V20)", 09:35 (Softbus de PLCSIM).</li>
+(aprox. 07:01-08:04 activar el modo I-device y las áreas de
+transferencia; 09:03-09:53 qué salida del controlador llega a qué
+entrada del dispositivo) [minutos aproximados: el subtítulo automático
+del video está mal reconocido], grabado en V16; H09 "PLC Simulation
+(PLCSIM S7-1500 V20)", 09:35 (Softbus de PLCSIM).</li>
 </ul>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>

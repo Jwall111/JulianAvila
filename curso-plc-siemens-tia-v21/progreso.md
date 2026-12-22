@@ -153,3 +153,17 @@ Se transcribió la lógica de L09, L10 y L12 a una simulación en Python y se co
 - **L19**: alarmas A07 a A10 para las fallas que paraban la máquina sin aviso.
 - **L22**: la especificación y los casos T03, T04, T05, T13 y T16 contradecían a L10; corregidos. Casos nuevos T18 y T19.
 - **PDF**: se genera con `web/build_pdf.mjs` a partir de los fragmentos de la web, sin pandoc.
+
+## Segunda revisión en la nube (2026-12-22)
+
+Se revisaron los 8 commits hechos desde la PC y se simuló la estación otra vez, con un programa distinto al de la sesión local. **Tampoco esto sustituye la prueba en PLCSIM.**
+
+- **L10 (seguridad)**: en MANUAL, con la banda pedida, un paro de emergencia seguido de liberar y reset la volvía a arrancar sola. Ahora los pedidos manuales se borran fuera de MANUAL. Prueba nueva en L10 y caso T20 en L22.
+- **L10**: aviso de subir `moveTimeout` para recorrer la secuencia a mano (con 3 s, la prueba manual cae en FAULT).
+- **L16**: el código de OB82 nunca borraba la falla, así que el paso "Reparar" era imposible. Código completo de OB82, OB83 y OB86 con los parámetros documentados para S7-1500 en V21 (S93), cada uno con su propio bit.
+- **L20**: la falla de estación entra por `ioFault` y ya tiene alarma (A02).
+- **L21**: la regla "sin enlace no arranca" estaba escrita pero no programada. Código agregado, con `useSupervisor` para poder probar la estación sola.
+- **L14, L15, L19A**: fuentes sin fila y frases en primera persona.
+- **Videos**: los 26 existen, son del canal Hegamurl y su título coincide (consulta a YouTube oEmbed).
+
+Pendiente, y solo se puede hacer con TIA Portal abierto: confirmar los puntos marcados como no verificados y correr las pruebas en PLCSIM.

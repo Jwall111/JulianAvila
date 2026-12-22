@@ -37,7 +37,7 @@ temporizadores IEC según V21</h2>
 S7-1200 G2 (S35):</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Instrucción</th>
 <th>Arranca con</th>
 <th>Q vale 1</th>
@@ -46,14 +46,14 @@ S7-1200 G2 (S35):</p>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>TON</code> (retardo a la conexión)</td>
 <td>Flanco positivo en IN</td>
 <td>Cuando ET llega a PT y mientras IN siga en 1</td>
 <td>Q y ET se resetean de inmediato</td>
 <td>Cuenta de 0 a PT</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>TOF</code> (retardo a la desconexión)</td>
 <td>Q sube con el flanco positivo de IN; el tiempo corre al
 <strong>caer</strong> IN</td>
@@ -62,7 +62,7 @@ S7-1200 G2 (S35):</p>
 sigue en 1</td>
 <td>Se queda en su último valor hasta que IN vuelve a 1</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>TP</code> (pulso)</td>
 <td>Flanco positivo en IN</td>
 <td>Durante PT exactos, pase lo que pase con IN</td>
@@ -70,7 +70,7 @@ sigue en 1</td>
 reinicia</td>
 <td>Se resetea al terminar PT, cuando IN ya está en 0</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>TONR</code> (acumulador)</td>
 <td>Flanco positivo en IN</td>
 <td>Cuando el tiempo acumulado llega a PT; se queda en 1 hasta R</td>
@@ -107,23 +107,23 @@ lo regresa".</li>
 <h2 id="contadores-iec">Contadores IEC</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Instrucción</th>
 <th>Comportamiento (S35)</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>CTU</code></td>
 <td>CV sube 1 en cada <strong>flanco positivo</strong> de CU; Q = 1
 cuando CV ≥ PV; mientras R = 1, CV se mantiene en 0; CV se detiene en el
 máximo de su tipo (32767 en INT)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>CTD</code></td>
 <td>Cuenta hacia abajo</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>CTUD</code></td>
 <td>Cuenta arriba y abajo</td>
 </tr>
@@ -165,24 +165,24 @@ confirmar en V21]. La opción de multiinstancia solo aparece si estás
 dentro de un FB.</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Opción</th>
 <th>Dónde queda la memoria</th>
 <th>Cuándo usarla en este curso</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Single instance</td>
 <td>Un DB de instancia nuevo por cada temporizador</td>
 <td>Nunca para temporizadores; solo para el FB de más alto nivel</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Multi instance</td>
 <td>Dentro del Static del FB que lo llama</td>
 <td>Siempre: timers, contadores, <code>R_TRIG</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Parameter instance</td>
 <td>La pasa quien llama por InOut</td>
 <td>No se usa en el curso</td>
@@ -208,45 +208,45 @@ llama desde <code>Main</code> con su DB de instancia único
 <p>Static de <code>FB_Station</code> al terminar la lección:</p>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Nombre</th>
 <th>Tipo</th>
 <th>Viene de</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>statConveyorMem</code></td>
 <td>Bool</td>
 <td><code>DB_Ladder.conveyorMem</code> (L04)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>statEdgeBottleAtExit</code></td>
 <td>Bool</td>
 <td><code>DB_Ladder.edgeBottleAtExit</code> (L04); ya no hace falta si
 usas <code>CTU</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>statJam</code></td>
 <td>Bool</td>
 <td>Nuevo: falla de atasco enclavada</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>instStartDelay</code></td>
 <td><code>TON_TIME</code></td>
 <td>Nuevo: retardo de arranque</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>instFillPulse</code></td>
 <td><code>TP_TIME</code></td>
 <td>Nuevo: pulso de llenado (demostración)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>instJamTimer</code></td>
 <td><code>TON_TIME</code></td>
 <td>Nuevo: supervisión de atasco</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>instBottleCounter</code></td>
 <td><code>CTU_INT</code></td>
 <td>Reemplaza a <code>DB_Ladder.pieceCount</code></td>
@@ -284,7 +284,7 @@ referencias de <code>DB_Ladder</code> por las Static
 </ol>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Red</th>
 <th>Contactos/condiciones</th>
 <th>Bobina/instrucción</th>
@@ -292,7 +292,7 @@ referencias de <code>DB_Ladder</code> por las Static
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>1</td>
 <td>S: <code>startPb</code> AND <code>bottleAtInfeed</code>. R1:
 <code>stopPb</code> NC OR <code>eStopOk</code> NC OR
@@ -300,20 +300,20 @@ referencias de <code>DB_Ladder</code> por las Static
 <td><code>SR</code> sobre <code>#statConveyorMem</code></td>
 <td>Marcha/paro de L04 más paro por atasco</td>
 </tr>
-<tr>
+<tr class="even">
 <td>2</td>
 <td><code>#statConveyorMem</code> (IN)</td>
 <td><code>#instStartDelay</code> (<code>TON</code>, PT :=
 <code>T#2s</code>)</td>
 <td>Retardo de arranque</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>3</td>
 <td><code>#instStartDelay.Q</code></td>
 <td><code>conveyorRun</code> (asignación)</td>
 <td>Única escritura de M1</td>
 </tr>
-<tr>
+<tr class="even">
 <td>4</td>
 <td><code>#statConveyorMem</code> AND <code>bottleAtFill</code>
 (IN)</td>
@@ -321,13 +321,13 @@ referencias de <code>DB_Ladder</code> por las Static
 <code>T#10s</code>)</td>
 <td>B2 ocupado demasiado tiempo con la banda en marcha</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>5</td>
 <td>S: <code>#instJamTimer.Q</code>. R1: <code>resetPb</code></td>
 <td><code>SR</code> sobre <code>#statJam</code></td>
 <td>Falla enclavada hasta reset</td>
 </tr>
-<tr>
+<tr class="even">
 <td>6</td>
 <td><code>stopPb</code> AND <code>bottleAtFill</code> (IN)</td>
 <td><code>#instFillPulse</code> (<code>TP</code>, PT :=
@@ -337,7 +337,7 @@ referencias de <code>DB_Ladder</code> por las Static
 <code>FILL</code>. Un <code>TP</code> termina su pulso aunque IN caiga;
 por eso el paro y la emergencia se ponen también en la bobina</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>7</td>
 <td>CU: <code>bottleAtExit</code>; R: <code>resetPb</code>; PV:
 1000</td>
@@ -348,7 +348,7 @@ falla borra el conteo; en una máquina real eso pierde el dato de
 producción, así que el reinicio del conteo debe ser un comando aparte
 (por ejemplo, desde la HMI)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>8</td>
 <td><code>eStopOk</code> NC OR <code>#statJam</code></td>
 <td><code>lampFault</code> (asignación)</td>
@@ -412,51 +412,51 @@ desconexión y un contador en tu proyecto de semáforo, y qué cambia ahora
 <h2 id="errores-comunes">Errores comunes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Error</th>
 <th>Qué pasa</th>
 <th>Cómo evitarlo</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Aceptar "Single instance" en cada temporizador</td>
 <td>Decenas de DB sueltos</td>
 <td>Temporizadores dentro de un FB, como multiinstancia (S10)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Llamar dos veces a la misma instancia</td>
 <td>Tiempos y flancos corruptos (S35)</td>
 <td>Una instancia por llamada, con nombre propio</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Esperar que un <code>TON</code> cuente con IN en 0</td>
 <td>Q nunca sube: el <code>TON</code> arranca con el flanco y se resetea
 al caer IN</td>
 <td>Revisar la condición de IN en monitoreo</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Confundir <code>TP</code> con <code>TON</code></td>
 <td>Pulsos donde querías retardos</td>
 <td>Frase de una línea por temporizador</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Escribir <code>T#10</code> sin unidad o con unidades
 equivocadas</td>
 <td>Error de compilación o tiempo distinto</td>
 <td><code>T#10s</code>, <code>T#500ms</code>, <code>T#1m30s</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Inicializar IN antes de la llamada en lugar de en la llamada</td>
 <td>El temporizador no ve el flanco (S35, recomendación IEC)</td>
 <td>Conectar IN en la propia instrucción</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Forzar o recargar valores de un temporizador en marcha</td>
 <td>Medición alterada; riesgo en máquina real (S35)</td>
 <td>Planta en estado seguro y temporizador terminado</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Un <code>CTU</code> alimentado desde dos redes</td>
 <td>Conteo incorrecto (S35)</td>
 <td>Un solo punto de llamada</td>
@@ -467,45 +467,45 @@ equivocadas</td>
 decisión: qué temporizador o contador</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Necesito...</th>
 <th>Uso</th>
 <th>Ejemplo en la estación</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Que algo ocurra solo si una condición se sostiene X tiempo</td>
 <td><code>TON</code></td>
 <td>Atasco: B2 ocupado más de 10 s</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Retrasar el arranque de un equipo</td>
 <td><code>TON</code></td>
 <td>Banda 2 s después de la orden</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Que algo siga activo X tiempo después de que la condición
 desaparece</td>
 <td><code>TOF</code></td>
 <td>Ventilador que sigue después de parar un motor</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Un pulso de duración fija por cada evento</td>
 <td><code>TP</code></td>
 <td>Apertura de válvula por tiempo (demostración)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Sumar tiempo de operación con pausas</td>
 <td><code>TONR</code></td>
 <td>Horas de uso de la banda para mantenimiento</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Contar eventos discretos</td>
 <td><code>CTU</code></td>
 <td>Botellas en B3</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Llevar un saldo que sube y baja</td>
 <td><code>CTUD</code></td>
 <td>Botellas dentro de la máquina (entran en B1, salen en B3)</td>
@@ -577,14 +577,14 @@ legible].</li>
 <h2 id="estado-de-verificación">Estado de verificación</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>Afirmación o ruta</th>
 <th>Estado</th>
 <th>Fuente</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Comportamiento de <code>TON</code>, <code>TOF</code>,
 <code>TP</code>, <code>TONR</code>; tipos
 <code>TIME</code>/<code>LTIME</code> e instancias
@@ -594,39 +594,39 @@ por llamada; advertencia de reinicialización</td>
 <td>Verificado en V21</td>
 <td>S35</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Comportamiento de <code>CTU</code>, tipos, uso en un solo punto</td>
 <td>Verificado en V21</td>
 <td>S35</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Recomendación de declarar timers IEC en el bloque que llama y no
 inicializar IN antes de la llamada</td>
 <td>Verificado en V21 (página de recomendaciones S7-1200/S7-1500)</td>
 <td>S35</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>LTIME</code> en S7-1200 G2 (recuadro)</td>
 <td>No verificado (la documentación lo lista solo para S7-1500)</td>
 <td>S35</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Diálogo "Call options" con Single/Multi/Parameter instance y "Change
 instance"</td>
 <td>[verificado en V20, pendiente confirmar en V21]</td>
 <td>S36</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Regla de multiinstancias y prefijo <code>inst</code></td>
 <td>Verificado (guía de estilo V1.1)</td>
 <td>S10</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Multiinstancias para timers, contadores y flancos</td>
 <td>Verificado (guía de programación V1.6)</td>
 <td>S09</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Creación de <code>FB_Station</code> en L05 y migración de
 <code>DB_Ladder</code> a Static</td>
 <td>Decisión del curso: <code>FB_Station</code> nace aquí y L07 le
@@ -638,7 +638,7 @@ agrega su interfaz (<code>convenciones.md</code>)</td>
 <h2 id="fuentes">Fuentes</h2>
 <div class="scroll"><table>
 <thead>
-<tr>
+<tr class="header">
 <th>ID</th>
 <th>Autor u organización</th>
 <th>Título</th>
@@ -646,7 +646,7 @@ agrega su interfaz (<code>convenciones.md</code>)</td>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>S09</td>
 <td>Siemens AG</td>
 <td>Programming Guideline for S7-1200/1500 V1.6 (cap. 3.2.5
@@ -654,7 +654,7 @@ Multi-instances)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf">https://cache.industry.siemens.com/dl/files/040/90885040/att_970576/v1/81318674_Programming_guideline_DOC_v16_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S10</td>
 <td>Siemens AG</td>
 <td>Programming Styleguide for S7-1200/S7-1500 V1.1 (4.1: prefijo inst,
@@ -662,7 +662,7 @@ multiinstancias)</td>
 <td><a
 href="https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf">https://cache.industry.siemens.com/dl/files/084/109478084/att_851379/v1/81318674_Programming_Styleguide_DOCU_v11_en.pdf</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S35</td>
 <td>Siemens AG</td>
 <td>STEP 7 V21, LAD: Timer operations (TP, TON, TOF, TONR) y Counter
@@ -671,14 +671,14 @@ counters</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/lad-s7-1200-s7-1500-s7-1200-g2/timer-operations-s7-1200-s7-1500-s7-1200-g2/ton-generate-on-delay-s7-1200-s7-1500-s7-1200-g2">https://docs.tia.siemens.cloud/r/en-us/v21/lad-s7-1200-s7-1500-s7-1200-g2/timer-operations-s7-1200-s7-1500-s7-1200-g2/ton-generate-on-delay-s7-1200-s7-1500-s7-1200-g2</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>S35</td>
 <td>Siemens AG</td>
 <td>(misma fuente) Using IEC timers and counters (S7-1200, S7-1500)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v21/programming-recommendations-s7-1200-s7-1500/using-iec-timers-and-counters-s7-1200-s7-1500">https://docs.tia.siemens.cloud/r/en-us/v21/programming-recommendations-s7-1200-s7-1500/using-iec-timers-and-counters-s7-1200-s7-1500</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>S36</td>
 <td>Siemens AG</td>
 <td>STEP 7: Displaying cross-references (V21) y Changing the instance
@@ -686,14 +686,14 @@ type, diálogo "Call options" (página V20)</td>
 <td><a
 href="https://docs.tia.siemens.cloud/r/en-us/v20/creating-fbd-programs/inserting-fbd-elements/inserting-block-calls-in-fbd/changing-the-instance-type">https://docs.tia.siemens.cloud/r/en-us/v20/creating-fbd-programs/inserting-fbd-elements/inserting-block-calls-in-fbd/changing-the-instance-type</a></td>
 </tr>
-<tr>
+<tr class="even">
 <td>H16</td>
 <td>Hegamurl</td>
 <td>TIA Portal: How to use Timers (TON, TOF, TP, TONR)</td>
 <td><a
 href="https://www.youtube.com/watch?v=9OmEf2rRYgw">https://www.youtube.com/watch?v=9OmEf2rRYgw</a></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>B01</td>
 <td>Liam Bee (Packt)</td>
 <td>PLC and HMI Development with Siemens TIA Portal</td>

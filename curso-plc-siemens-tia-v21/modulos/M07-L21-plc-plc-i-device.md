@@ -139,6 +139,30 @@ END_FUNCTION_BLOCK
 
 `FB_Station` llama a `FB_LineLink` como multiinstancia (`instLineLink`), y escribe en las salidas del área: `"staHeartbeatEcho" := "lineHeartbeat"`, el estado, el conteo y el código de falla. Si `linkOk` es FALSE, la estación termina el ciclo en curso de forma segura y no arranca otro; esa regla va en la especificación de L22.
 
+La regla se programa en la región "Entradas y condiciones globales" de L10 y reutiliza el paro a fin de ciclo que ya existe. Agrega a `DB_Hmi` un Bool `useSupervisor` (arranque FALSE) y a `FB_Station` una Temp `tempLineOk`:
+
+```scl
+  // Enlace con el supervisor: solo cuenta si la estacion trabaja en linea
+  #instLineLink(heartbeatIn := "lineHeartbeat",
+                recipeIdIn := "lineRecipeId",
+                lineEnableIn := "lineEnable");
+  #tempLineOk := NOT "DB_Hmi".useSupervisor
+    OR (#instLineLink.linkOk AND #instLineLink.lineEnable);
+
+  IF NOT #tempLineOk THEN
+    #statStopReq := TRUE;      // termina la botella y se detiene (L10)
+  END_IF;
+```
+
+Y en el estado IDLE, la marcha exige también `#tempLineOk`:
+
+```scl
+      IF #instStartEdge.Q AND "autoSel" AND "stopPb" AND #tempLineOk
+         AND NOT #tempFaultCond THEN
+```
+
+¿Por qué el selector `useSupervisor`? Sin él, desde esta lección la estación no arrancaría en ninguna prueba donde nadie mueva `lineHeartbeat`, incluidas las secuencias de L14 y casi toda la matriz de L22. Con `useSupervisor` = 0 la estación trabaja sola (local); con 1 obedece al supervisor. Para que el operador sepa por qué se detuvo, agrega una advertencia (clase `Warning`) en el bit 9 de `alarms.word1`: `"DB_Hmi".alarms.word1.%X9 := "DB_Hmi".useSupervisor AND NOT #instLineLink.linkOk;`.
+
 ## Ejemplo en PLCSIM
 
 Lo que la ayuda de S7-PLCSIM V21 sí confirma (S50): puedes encender como máximo **dos** instancias estándar a la vez (5.2), justo las dos CPU de esta lección; en el modo "S7-PLCSIM Softbus (internal only)" las instancias se comunican de forma local (5.5); después de la primera carga, STEP 7 descarga a la instancia que tiene la IP de la PLC del proyecto, así que cada CPU necesita IP propia (5.1); y si simulas varias PLC con una HMI, arranca todas las simulaciones de PLC antes que la HMI (8.22).
@@ -151,9 +175,9 @@ Lo que **no está confirmado** en documentación Siemens: que dos instancias est
 
 **Nivel B, siempre posible: probar cada lado contra el contrato con SIM tables.**
 1. Arranca solo `PLC_Estacion` en PLCSIM ("Online" > "Simulation" > "Start", S65).
-2. En una SIM table agrega `lineHeartbeat`, `lineRecipeId`, `lineEnable` (son entradas del I-device, así que las puedes estimular como cualquier entrada) y observa `"instStation".instLineLink.linkOk`.
+2. Pon `"DB_Hmi".useSupervisor` = 1. En una SIM table agrega `lineHeartbeat`, `lineRecipeId`, `lineEnable` (pon esta última en 1; son entradas del I-device, así que las puedes estimular como cualquier entrada) y observa `"instStation".instLineLink.linkOk`.
 3. Cambia `lineHeartbeat` cada segundo a mano o con una secuencia de PLCSIM (L14) que lo incremente. Resultado esperado: `linkOk` = TRUE y la receta se acepta.
-4. Detén el incremento. Resultado esperado: a los 2 s `linkOk` = FALSE, `recipeId` = 0 y la estación no arranca un ciclo nuevo.
+4. Detén el incremento. Resultado esperado: a los 2 s `linkOk` = FALSE, `recipeId` = 0 y la estación no arranca un ciclo nuevo (si estaba en marcha, termina la botella y queda en IDLE). Al terminar, regresa `useSupervisor` a 0.
 5. Repite en `PLC_Supervisor`: estimula sus entradas (`staHeartbeatEcho`, `staState`) y verifica su lógica.
 
 **Nivel C, experimento: las dos CPU a la vez.**
